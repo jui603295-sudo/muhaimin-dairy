@@ -169,7 +169,7 @@ jobs:
 
           const sw = fs.readFileSync('sw.js', 'utf8');
           new Function(sw);
-          if (!/const CACHE_NAME = "muhaimin-v4"/.test(sw) ||
+          if (!/const CACHE_NAME = "muhaimin-v5"/.test(sw) ||
               !/const SUPABASE_JS = "https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"/.test(sw) ||
               !/cache\.add\(SUPABASE_JS\)/.test(sw) ||
               !/url\.href === SUPABASE_JS/.test(sw)) {
