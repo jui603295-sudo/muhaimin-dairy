@@ -164,6 +164,15 @@ test("Inventory reconciliation compares purchase, sale, lot, allocation, total, 
   assert.equal(offline.verified,false);
 });
 
+test("Inventory queue replay allowlists tables, operations, record IDs and pending status", () => {
+  const sync = extractFunction("syncInventoryTransactionQueue");
+  assert.match(sync, /x\.status==="pending"/);
+  assert.match(sync, /hasOwnProperty\.call\(INVENTORY_TABLE_STATE,item\.table\)/);
+  assert.match(sync, /\["insert","update"\]\.includes\(item\.operation\)/);
+  assert.match(sync, /String\(item\.payload\?\.id\)!==String\(item\.record_id\)/);
+  assert.match(sync, /status:"needs_review"/);
+});
+
 test("Inventory IndexedDB queue resolves writes only after the transaction commits", () => {
   const source = extractFunction("inventoryQueueAction");
   assert.match(source, /request\.onsuccess=\(\)=>\{result=request\.result;\}/);
