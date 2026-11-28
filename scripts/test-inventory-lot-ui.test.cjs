@@ -171,7 +171,7 @@ test("Inventory queue replay allowlists tables, operations, record IDs and pendi
   assert.match(sync, /\["insert","update"\]\.includes\(item\.operation\)/);
   assert.match(sync, /String\(item\.payload\?\.id\)!==String\(item\.record_id\)/);
   assert.match(sync, /status:"needs_review"/);
-  assert.match(sync, /Record ID যাচাই ব্যর্থ[\\s\\S]*?break;/, "An invalid queue item must stop later replay to preserve transaction order.");
+  assert.match(sync, /last_error:.*স্বয়ংক্রিয় Sync বন্ধ।"}\);\s*break;/, "An invalid queue item must stop later replay to preserve transaction order.");
 });
 
 test("Inventory IndexedDB queue resolves writes only after the transaction commits", () => {
