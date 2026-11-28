@@ -12,7 +12,7 @@ The branch Preview URL currently used by the workflow is:
 
 https://muhaimin-dairy-git-fix-feed-agro-vet-busine-f796b6-chatgpt-36f0.vercel.app
 
-The workflow uses this URL by default. If Vercel changes the branch alias, add an optional TEST2_E2E_BASE_URL repository secret to override it.
+The workflow uses this branch Preview URL directly. If Vercel changes the branch alias, update the URL in the workflow and E2E script on this TEST-only branch.
 
 ## Required GitHub Actions secrets
 
