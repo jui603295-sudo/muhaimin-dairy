@@ -1904,6 +1904,12 @@ const bindInventoryTransaction=(formId,tableName,dateKey,quantityKey,priceKey,pa
   bindForm(formId,async f=>{
     const quantity=n(f[quantityKey]||f.quantity), price=n(f[priceKey]), paid=n(f.paid_amount||0);
     if(!f.product_id)throw new Error(lang()==="en"?"Select a product first.":"আগে পণ্য নির্বাচন করুন।");
+    if(tableName==="vet_sales"){
+      const product=state.vetProducts.find(item=>String(item.id)===String(f.product_id));
+      if(product?.expiry_date && product.expiry_date<today()){
+        throw new Error(lang()==="en"?"This veterinary product is expired and cannot be sold.":"এই ভেটেরিনারি পণ্যের মেয়াদ শেষ; বিক্রি করা যাবে না।");
+      }
+    }
     const amounts=validateInventoryAmounts(quantity,price,paid);
     const isPurchase=tableName.endsWith("_purchases");
     const row={};
