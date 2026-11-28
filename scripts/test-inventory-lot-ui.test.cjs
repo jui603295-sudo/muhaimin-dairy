@@ -197,3 +197,19 @@ test("Lot and allocation RLS migration limits client reads to Main Admin and gra
     assert.ok(migration.includes("'" + moduleName + "'"), moduleName + " policy loop must exist");
   }
 });
+
+
+test("Inventory conflict review compares local/server snapshots and only allows explicit local-queue discard", () => {
+  assert.match(html, /id="inventoryConflictReview"/);
+  assert.match(html, /id="reviewInventoryConflicts"/);
+  const review = extractFunction("loadInventoryConflictReview");
+  assert.match(review, /status==="needs_review"/);
+  assert.match(review, /sb\.from\(item\.table\)\.select\("\*"\)\.eq\("id",item\.record_id\)/);
+  assert.match(review, /navigator\.clipboard\.writeText/);
+  assert.match(review, /window\.confirm/);
+  assert.match(review, /Server record পুনরায় যাচাই করা যায়নি/);
+  assert.match(review, /inventoryQueueAction\("delete",key\)/);
+  assert.doesNotMatch(review, /\.from\(current\.table\)\.update\(/);
+  assert.doesNotMatch(review, /\.from\(current\.table\)\.delete\(/);
+  assert.match(review, /!\["insert","update"\]\.includes\(current\.operation\)/);
+});
