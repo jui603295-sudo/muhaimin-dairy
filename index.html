@@ -1881,14 +1881,14 @@ bindForm("feedPurchaseForm",async f=>{
   const quantity=n(f.quantity_kg), price=n(f.purchase_price_per_kg), paid=n(f.paid_amount||0);
   const amounts=validateInventoryAmounts(quantity,price,paid);
   if(!f.product_id)throw new Error(lang()==="en"?"Select a product first.":"আগে পণ্য নির্বাচন করুন।");
-  await insertRow("feed_purchases",{purchase_date:f.purchase_date||today(),product_id:f.product_id,
+  await insertRow("feed_purchases",{purchase_date:f.purchase_date||today(),purchase_time:f.purchase_time||currentTime(),product_id:f.product_id,
     supplier_name:f.supplier_name||null,quantity_kg:quantity,purchase_price_per_kg:price,...amounts},$("feedPurchaseForm"));
 });
 bindForm("feedSaleForm",async f=>{
   const quantity=n(f.quantity_kg), price=n(f.sale_price_per_kg), paid=n(f.paid_amount||0);
   const amounts=validateInventoryAmounts(quantity,price,paid);
   if(!f.product_id)throw new Error(lang()==="en"?"Select a product first.":"আগে পণ্য নির্বাচন করুন।");
-  await insertRow("feed_sales",{sale_date:f.sale_date||today(),product_id:f.product_id,
+  await insertRow("feed_sales",{sale_date:f.sale_date||today(),sale_time:f.sale_time||currentTime(),product_id:f.product_id,
     customer_name:f.customer_name||null,quantity_kg:quantity,sale_price_per_kg:price,...amounts},$("feedSaleForm"));
 });
 bindForm("vetCompanyForm",async f=>insertRow("vet_companies",{company_name:f.company_name,notes:f.notes},$("vetCompanyForm")));
@@ -1908,10 +1908,12 @@ const bindInventoryTransaction=(formId,tableName,dateKey,quantityKey,priceKey,pa
     const isPurchase=tableName.endsWith("_purchases");
     const row={};
     row[dateKey]=f[dateKey]||today();
+    row[dateKey.replace("_date","_time")]=f[dateKey.replace("_date","_time")]||currentTime();
     row.product_id=f.product_id;
     row[quantityKey]=quantity;
     row[isPurchase?"purchase_price_per_unit":"sale_price_per_unit"]=price;
     row[partyKey]=f[partyKey]||null;
+    row.notes=f.note||null;
     Object.assign(row,amounts);
     await insertRow(tableName,row,$(formId));
   });
