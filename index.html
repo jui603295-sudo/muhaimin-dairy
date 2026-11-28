@@ -1836,9 +1836,9 @@ async function saveInventoryTransaction(table,operation,recordId,payload,formId)
  if(!navigator.onLine&&table.endsWith("_sales")){
   if(operation==="update")throw new Error("অফলাইনে বিদ্যমান Sale সম্পাদনা স্থগিত রাখা হয়েছে; অনলাইনে এসে স্টক ও FEFO পুনরায় যাচাই করুন।");
   const moduleName=table.startsWith("feed_")?"feed":table.startsWith("agro_")?"agro":"vet";
-  const lots=state[moduleName+"Lots"]||[],quantityKey=moduleName==="feed"?"quantity_kg":"quantity";
-  const saleDate=row.sale_date||today();
-  const available=lots.filter(x=>String(x.product_id)===String(row.product_id)&&(!x.expiry_date||String(x.expiry_date)>=saleDate)).reduce((sum,x)=>sum+Number(x.remaining_quantity||0),0);
+  const lots=state[moduleName+"Lots"]||[],products=state[moduleName+"Products"]||[],quantityKey=moduleName==="feed"?"quantity_kg":"quantity";
+  const saleDate=row.sale_date||today(),product=products.find(x=>String(x.id)===String(row.product_id)),expiryTracking=product?.expiry_tracking===true;
+  const available=lots.filter(x=>String(x.product_id)===String(row.product_id)&&(x.expiry_date?String(x.expiry_date)>=saleDate:!expiryTracking)).reduce((sum,x)=>sum+Number(x.remaining_quantity||0),0);
   const queued=await inventoryQueueAction("getAll");
   const userId=localStorage.getItem(OFFLINE_ADMIN_KEY);
   const reserved=queued.filter(x=>x.user_id===userId&&x.table===table&&x.status!=="needs_review"&&String(x.payload.product_id)===String(row.product_id)).reduce((sum,x)=>sum+Number(x.payload[quantityKey]||0),0);
