@@ -1806,7 +1806,7 @@ async function syncInventoryTransactionQueue(){
   for(const item of mine){
    if(!Object.prototype.hasOwnProperty.call(INVENTORY_TABLE_STATE,item.table)||!["insert","update"].includes(item.operation)||!item.record_id||String(item.payload?.id)!==String(item.record_id)){
     await inventoryQueueAction("put",{...item,status:"needs_review",last_error:"অনুমোদিত Inventory টেবিল/Operation বা Record ID যাচাই ব্যর্থ; স্বয়ংক্রিয় Sync বন্ধ।"});
-    continue;
+    break;
    }
    let result;
    if(item.operation==="insert"){
