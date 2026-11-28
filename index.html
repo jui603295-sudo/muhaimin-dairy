@@ -1126,7 +1126,14 @@ async function updateRow(tableName,id,data,form){
  const result=await sb.from(tableName).update(data).eq("id",id).select("id").maybeSingle();
  if(result.error)throw result.error;
  if(!result.data?.id)throw new Error("রেকর্ডটি আপডেট হয়েছে কি না নিশ্চিত করা যায়নি। অনুমতি বা রেকর্ডের অস্তিত্ব যাচাই করুন।");
- if(form)clearEditState(tableName==="branches"?"branch":"farmer");
+ if(form){
+  if(form.id==="branchForm")clearEditState("branch");
+  else if(form.id==="farmerForm")clearEditState("farmer");
+  else if(form.id==="feedProductForm")clearInventoryProductEdit("feed");
+  else if(form.id==="agroProductForm")clearInventoryProductEdit("agro");
+  else if(form.id==="vetProductForm")clearInventoryProductEdit("vet");
+  else form.reset();
+ }
  logActivity("Update "+tableName);
  toast(lang()==="en"?"Updated successfully":"সফলভাবে আপডেট হয়েছে");
  try { await loadAll(); }
@@ -1893,11 +1900,51 @@ bindForm("paymentForm",async f=>insertRow("farmer_payments",{
   payment_date:f.payment_date,payment_time:f.payment_time||currentTime(),farmer_id:f.farmer_id,amount:n(f.amount),payment_method:f.payment_method,
   reference:f.reference,notes:f.notes
 },$("paymentForm")));
+function clearInventoryProductEdit(moduleName){
+ const form=$(moduleName+"ProductForm"); if(!form)return;
+ form.reset(); form.elements.record_id.value="";
+ $(moduleName+"ProductEditStatus")?.classList.add("hidden");
+ $("cancel"+moduleName[0].toUpperCase()+moduleName.slice(1)+"ProductEdit")?.classList.add("hidden");
+ $(moduleName+"ProductSubmit").textContent=moduleName==="feed"?"💾 Product Save":"Product Save";
+ if(moduleName==="feed")$("customFeedWrap").classList.add("hidden");
+}
+function cancelInventoryProductEdit(moduleName){clearInventoryProductEdit(moduleName);}
+function editInventoryProduct(moduleName,id){
+ const config={
+  feed:{rows:state.feedProducts,formId:"feedProductForm"},
+  agro:{rows:state.agroProducts,formId:"agroProductForm"},
+  vet:{rows:state.vetProducts,formId:"vetProductForm"}
+ }[moduleName];
+ if(!config)throw new Error("অজানা পণ্য মডিউল");
+ const row=config.rows.find(item=>String(item.id)===String(id));
+ if(!row)throw new Error("পণ্যটি পাওয়া যায়নি; তালিকা রিফ্রেশ করুন।");
+ const form=$(config.formId);
+ for(const [key,value] of Object.entries(row))if(form.elements.namedItem(key))setFormValue(form,key,value);
+ if(moduleName==="feed"){
+  const options=Array.from($("feedNameSelect").options).map(option=>option.value);
+  if(options.includes(row.product_name)){
+   $("feedNameSelect").value=row.product_name;
+   form.elements.custom_product_name.value="";
+   $("customFeedWrap").classList.add("hidden");
+  }else{
+   $("feedNameSelect").value="অন্যান্য";
+   form.elements.custom_product_name.value=row.product_name;
+   $("customFeedWrap").classList.remove("hidden");
+  }
+ }
+ if(moduleName==="vet"&&row.expiry_date)form.elements.expiry_date.value=dateDisplay(row.expiry_date);
+ $(moduleName+"ProductEditStatus").classList.remove("hidden");
+ $(moduleName+"ProductSubmit").textContent="পরিবর্তন সংরক্ষণ";
+ $("cancel"+moduleName[0].toUpperCase()+moduleName.slice(1)+"ProductEdit").classList.remove("hidden");
+ form.scrollIntoView({behavior:"smooth",block:"start"});
+}
 bindForm("feedProductForm",async f=>{
   const name=f.product_name_select==="অন্যান্য" ? f.custom_product_name : f.product_name_select;
   if(!name)throw new Error("Feed-এর নাম দিন");
-  await insertRow("feed_products",{product_code:f.product_code||null,product_name:name,unit:"kg",
-    purchase_price:n(f.purchase_price||50),sale_price:n(f.sale_price||50),notes:f.notes},$("feedProductForm"));
+  const payload={product_code:f.product_code||null,product_name:name,unit:"kg",
+    purchase_price:n(f.purchase_price||50),sale_price:n(f.sale_price||50),notes:f.notes};
+  if(f.record_id)await updateRow("feed_products",f.record_id,payload,$("feedProductForm"));
+  else await insertRow("feed_products",payload,$("feedProductForm"));
 });
 const money2=value=>Math.round((Number(value)+Number.EPSILON)*100)/100;
 const validateInventoryAmounts=(quantity,price,paid)=>{
@@ -1923,14 +1970,18 @@ bindForm("feedSaleForm",async f=>{
     customer_name:f.customer_name||null,quantity_kg:quantity,sale_price_per_kg:price,notes:f.notes||null,...amounts},$("feedSaleForm"));
 });
 bindForm("vetCompanyForm",async f=>insertRow("vet_companies",{company_name:f.company_name,notes:f.notes},$("vetCompanyForm")));
-bindForm("vetProductForm",async f=>insertRow("vet_products",{
-  product_code:f.product_code||null,product_name:f.product_name,company_id:f.company_id||null,unit:f.unit,
-  batch_no:f.batch_no,expiry_date:f.expiry_date||null,purchase_price:n(f.purchase_price),sale_price:n(f.sale_price)
-},$("vetProductForm")));
-bindForm("agroProductForm",async f=>insertRow("agro_products",{
-  product_code:f.product_code||null,product_name:f.product_name,category:f.category,company_name:f.company_name,
-  unit:f.unit,purchase_price:n(f.purchase_price),sale_price:n(f.sale_price)
-},$("agroProductForm")));
+bindForm("vetProductForm",async f=>{
+ const payload={product_code:f.product_code||null,product_name:f.product_name,company_id:f.company_id||null,unit:f.unit,
+  batch_no:f.batch_no,expiry_date:f.expiry_date||null,purchase_price:n(f.purchase_price),sale_price:n(f.sale_price)};
+ if(f.record_id)await updateRow("vet_products",f.record_id,payload,$("vetProductForm"));
+ else await insertRow("vet_products",payload,$("vetProductForm"));
+});
+bindForm("agroProductForm",async f=>{
+ const payload={product_code:f.product_code||null,product_name:f.product_name,category:f.category,company_name:f.company_name,
+  unit:f.unit,purchase_price:n(f.purchase_price),sale_price:n(f.sale_price)};
+ if(f.record_id)await updateRow("agro_products",f.record_id,payload,$("agroProductForm"));
+ else await insertRow("agro_products",payload,$("agroProductForm"));
+});
 const bindInventoryTransaction=(formId,tableName,dateKey,quantityKey,priceKey,partyKey)=>{
   bindForm(formId,async f=>{
     const quantity=n(f[quantityKey]||f.quantity), price=n(f[priceKey]), paid=n(f.paid_amount||0);
