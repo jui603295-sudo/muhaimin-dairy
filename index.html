@@ -2499,6 +2499,7 @@ async function startApp() {
       $("accessGate").classList.add("hidden");
       const pending=await milkQueueAction("getAll").catch(()=>[]);
       updateMilkQueueStatus(pending.length);
+      await hydrateInventoryQueueToState(currentUserId).catch(queueError=>console.warn("Inventory queue restore deferred:",queueError));
       setOfflineModeStatus("নেটওয়ার্ক/ডেটাবেস অনুপলব্ধ: শেষ ক্যাশে থেকে অ্যাপ চালু হয়েছে।");
       console.warn("Using previously cached offline data:",error);
       return;
