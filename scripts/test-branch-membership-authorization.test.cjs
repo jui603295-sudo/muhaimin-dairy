@@ -32,10 +32,12 @@ test("branch role helpers and admin RPCs enforce server-side identity and least 
 
 test("operational branch policies grant SELECT only and remain branch-role scoped", () => {
   for (const table of ["branches","farmers","milk_collections","farmer_payments"]) {
-    const policy = migration.match(new RegExp("create policy "+table+"_branch_[a-z_]+[\\\\s\\\\S]*?;", "i"));
-    assert.ok(policy, "missing branch-scoped SELECT policy for "+table);
-    assert.match(policy[0],/for select to authenticated/i);
-    assert.match(policy[0],/private\.user_has_branch_role/i);
+    const policyStart = migration.toLowerCase().indexOf("create policy "+table+"_branch_");
+    assert.ok(policyStart >= 0, "missing branch-scoped SELECT policy for "+table);
+    const policyEnd = migration.indexOf(";",policyStart);
+    const policy = migration.slice(policyStart,policyEnd+1);
+    assert.match(policy,/for select to authenticated/i);
+    assert.match(policy,/private\\.user_has_branch_role/i);
   }
   assert.doesNotMatch(migration,/create policy [a-z_]+ on public\.(?:branches|farmers|milk_collections|farmer_payments)[\s\S]*?for (?:insert|update|delete|all)/i);
 });
