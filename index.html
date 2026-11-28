@@ -1801,9 +1801,13 @@ async function syncInventoryTransactionQueue(){
   if(!user||localStorage.getItem(OFFLINE_ADMIN_KEY)!==user.id)return;
   const role=await sb.from("app_user_roles").select("role").eq("user_id",user.id).maybeSingle();
   if(role.error||role.data?.role!=="main_admin")return;
-  const all=await inventoryQueueAction("getAll"),mine=all.filter(x=>x.user_id===user.id&&x.status!=="needs_review").sort((a,b)=>a.queued_at.localeCompare(b.queued_at));
+  const all=await inventoryQueueAction("getAll"),mine=all.filter(x=>x.user_id===user.id&&x.status==="pending").sort((a,b)=>a.queued_at.localeCompare(b.queued_at));
   let synced=0;
   for(const item of mine){
+   if(!Object.prototype.hasOwnProperty.call(INVENTORY_TABLE_STATE,item.table)||!["insert","update"].includes(item.operation)||!item.record_id||String(item.payload?.id)!==String(item.record_id)){
+    await inventoryQueueAction("put",{...item,status:"needs_review",last_error:"অনুমোদিত Inventory টেবিল/Operation বা Record ID যাচাই ব্যর্থ; স্বয়ংক্রিয় Sync বন্ধ।"});
+    continue;
+   }
    let result;
    if(item.operation==="insert"){
     result=await sb.from(item.table).insert(item.payload).select("id").maybeSingle();
