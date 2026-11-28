@@ -37,7 +37,7 @@ test("operational branch policies grant SELECT only and remain branch-role scope
     const policyEnd = migration.indexOf(";",policyStart);
     const policy = migration.slice(policyStart,policyEnd+1);
     assert.match(policy,/for select to authenticated/i);
-    assert.match(policy,/private\\.user_has_branch_role/i);
+    assert.match(policy,/private\.user_has_branch_role/i);
   }
   assert.doesNotMatch(migration,/create policy [a-z_]+ on public\.(?:branches|farmers|milk_collections|farmer_payments)[\s\S]*?for (?:insert|update|delete|all)/i);
 });
