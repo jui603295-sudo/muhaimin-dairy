@@ -1872,14 +1872,14 @@ const validateInventoryAmounts=(quantity,price,paid)=>{
   return {total_amount:total,paid_amount:money2(paid),due_amount:money2(total-paid)};
 };
 bindForm("feedPurchaseForm",async f=>{
-  const quantity=n(f.quantity_kg), price=n(f.purchase_price_per_kg||50), paid=n(f.paid_amount||0);
+  const quantity=n(f.quantity_kg), price=n(f.purchase_price_per_kg), paid=n(f.paid_amount||0);
   const amounts=validateInventoryAmounts(quantity,price,paid);
   if(!f.product_id)throw new Error(lang()==="en"?"Select a product first.":"আগে পণ্য নির্বাচন করুন।");
   await insertRow("feed_purchases",{purchase_date:f.purchase_date||today(),product_id:f.product_id,
     supplier_name:f.supplier_name||null,quantity_kg:quantity,purchase_price_per_kg:price,...amounts},$("feedPurchaseForm"));
 });
 bindForm("feedSaleForm",async f=>{
-  const quantity=n(f.quantity_kg), price=n(f.sale_price_per_kg||50), paid=n(f.paid_amount||0);
+  const quantity=n(f.quantity_kg), price=n(f.sale_price_per_kg), paid=n(f.paid_amount||0);
   const amounts=validateInventoryAmounts(quantity,price,paid);
   if(!f.product_id)throw new Error(lang()==="en"?"Select a product first.":"আগে পণ্য নির্বাচন করুন।");
   await insertRow("feed_sales",{sale_date:f.sale_date||today(),product_id:f.product_id,
