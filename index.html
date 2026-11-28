@@ -754,13 +754,19 @@ function render() {
   fill("vetPurchaseProduct",state.vetProducts,"product_name"); fill("vetSaleProduct",state.vetProducts,"product_name");
   fill("agroPurchaseProduct",state.agroProducts,"product_name"); fill("agroSaleProduct",state.agroProducts,"product_name");
   $("feedStock").innerHTML=stockTable(state.feedProducts,state.feedPurchases,state.feedSales,"quantity_kg");
-  $("vetStock").innerHTML=table([lang()==="en"?"Product":"পণ্য",lang()==="en"?"Expiry":"মেয়াদ",lang()==="en"?"Status":"অবস্থা"],
-    state.vetProducts.map(p=>{
-      const expiry=p.expiry_date;
-      const days=expiry ? Math.ceil((new Date(expiry+"T00:00:00")-new Date(today()+"T00:00:00"))/86400000) : null;
-      const status=!expiry?(lang()==="en"?"No date":"তারিখ নেই"):days<0?(lang()==="en"?"Expired":"মেয়াদোত্তীর্ণ"):days<=30?(lang()==="en"?"Expiring soon":"শিগগির মেয়াদ শেষ"):(lang()==="en"?"OK":"ঠিক আছে");
-      return [esc(p.product_name||""),dateBN(expiry),status];
-    }));
+  $("vetStock").innerHTML=table([
+    lang()==="en"?"Product":"পণ্য",lang()==="en"?"Purchased":"ক্রয়",
+    lang()==="en"?"Sold":"বিক্রি",lang()==="en"?"Available":"মজুত",
+    lang()==="en"?"Batch":"ব্যাচ",lang()==="en"?"Expiry":"মেয়াদ",lang()==="en"?"Expiry status":"মেয়াদের অবস্থা"
+  ],state.vetProducts.map(p=>{
+    const bought=state.vetPurchases.filter(x=>String(x.product_id)===String(p.id)).reduce((sum,x)=>sum+n(x.quantity),0);
+    const sold=state.vetSales.filter(x=>String(x.product_id)===String(p.id)).reduce((sum,x)=>sum+n(x.quantity),0);
+    const stock=bought-sold;
+    const expiry=p.expiry_date;
+    const days=expiry?Math.ceil((new Date(expiry+"T00:00:00")-new Date(today()+"T00:00:00"))/86400000):null;
+    const status=!expiry?(lang()==="en"?"No expiry date":"মেয়াদের তারিখ নেই"):days<0?(lang()==="en"?"Expired — block sale":"মেয়াদ শেষ — বিক্রি বন্ধ করুন"):days<=30?(lang()==="en"?"Expiring soon":"শিগগির মেয়াদ শেষ"):(lang()==="en"?"OK":"ঠিক আছে");
+    return [esc(p.product_name||""),bought,sold,stock,esc(p.batch_no||"—"),dateBN(expiry),status];
+  }));
   $("agroStock").innerHTML=stockTable(state.agroProducts,state.agroPurchases,state.agroSales,"quantity");
   $("report").innerHTML=reportHtml(state.collections);
   $("setName").value=state.settings.business_name || "";
