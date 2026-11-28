@@ -1755,6 +1755,7 @@ function inventoryQueueStatus(items){
 }
 async function hydrateInventoryQueueToState(userId){
  const items=await inventoryQueueAction("getAll");
+ inventoryQueueStatus(items);
  for(const item of items.filter(x=>x.user_id===userId)){
   const stateKey=INVENTORY_TABLE_STATE[item.table];if(!stateKey)continue;
   const rows=state[stateKey]||[],index=rows.findIndex(row=>String(row.id)===String(item.record_id));
@@ -1836,7 +1837,8 @@ async function saveInventoryTransaction(table,operation,recordId,payload,formId)
   if(operation==="update")throw new Error("অফলাইনে বিদ্যমান Sale সম্পাদনা স্থগিত রাখা হয়েছে; অনলাইনে এসে স্টক ও FEFO পুনরায় যাচাই করুন।");
   const moduleName=table.startsWith("feed_")?"feed":table.startsWith("agro_")?"agro":"vet";
   const lots=state[moduleName+"Lots"]||[],quantityKey=moduleName==="feed"?"quantity_kg":"quantity";
-  const available=lots.filter(x=>String(x.product_id)===String(row.product_id)).reduce((sum,x)=>sum+Number(x.remaining_quantity||0),0);
+  const saleDate=row.sale_date||today();
+  const available=lots.filter(x=>String(x.product_id)===String(row.product_id)&&(!x.expiry_date||String(x.expiry_date)>=saleDate)).reduce((sum,x)=>sum+Number(x.remaining_quantity||0),0);
   const queued=await inventoryQueueAction("getAll");
   const userId=localStorage.getItem(OFFLINE_ADMIN_KEY);
   const reserved=queued.filter(x=>x.user_id===userId&&x.table===table&&x.status!=="needs_review"&&String(x.payload.product_id)===String(row.product_id)).reduce((sum,x)=>sum+Number(x.payload[quantityKey]||0),0);
