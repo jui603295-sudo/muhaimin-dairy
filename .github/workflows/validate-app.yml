@@ -271,3 +271,6 @@ jobs:
 
       - name: Test Feed, Agro, and Veterinary lot/batch UI and RLS regression coverage
         run: node --test scripts/test-inventory-lot-ui.test.cjs
+
+      - name: Check read-only TEST 2 browser/Auth E2E harness syntax
+        run: node --check scripts/test2-inventory-browser-auth.cjs
