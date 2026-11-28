@@ -33,7 +33,7 @@ jobs:
             echo "ready=false" >> "$GITHUB_OUTPUT"
             {
               echo "## Browser/Auth JWT E2E — NOT RUN"
-              echo "Configure the three TEST2_* GitHub Actions secrets described in docs/TEST2_INVENTORY_BROWSER_AUTH_RUNBOOK.md."
+              echo "Configure the two required repository secrets TEST2_MAIN_ADMIN_EMAIL and TEST2_MAIN_ADMIN_PASSWORD as described in docs/TEST2_INVENTORY_BROWSER_AUTH_RUNBOOK.md."
               echo "No credentials or tokens were printed."
             } >> "$GITHUB_STEP_SUMMARY"
           else
