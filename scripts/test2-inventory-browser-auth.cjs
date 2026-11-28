@@ -1,0 +1,126 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const { chromium } = require("playwright");
+
+const baseURL = process.env.TEST2_E2E_BASE_URL;
+const email = process.env.TEST2_MAIN_ADMIN_EMAIL;
+const password = process.env.TEST2_MAIN_ADMIN_PASSWORD;
+
+async function main() {
+  for (const [name, value] of Object.entries({TEST2_E2E_BASE_URL:baseURL,TEST2_MAIN_ADMIN_EMAIL:email,TEST2_MAIN_ADMIN_PASSWORD:password})) {
+    if (!value) throw new Error("Required GitHub Actions secret is missing: " + name);
+  }
+  const parsed = new URL(baseURL);
+  assert.ok(parsed.protocol === "https:", "TEST2_E2E_BASE_URL must be HTTPS");
+  assert.ok(!/github\.io|muhaimin-dairy\.vercel\.app$/i.test(parsed.hostname), "Use the TEST 2 PR Preview URL, not GitHub Pages or a Production alias");
+
+  const browser = await chromium.launch({headless:true});
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+
+  try {
+    await page.goto(baseURL, {waitUntil:"domcontentloaded",timeout:60000});
+    await page.locator('[aria-label="TEST environment"]').waitFor({state:"visible",timeout:30000});
+    await page.locator("#loginEmail").fill(email);
+    await page.locator("#loginPassword").fill(password);
+    await page.locator("#loginBtn").click();
+    await page.waitForFunction(() => {
+      const app = document.querySelector("#app");
+      return !!app && !app.classList.contains("hidden");
+    }, null, {timeout:60000});
+
+    const auth = await page.evaluate(async () => {
+      const sessionResult = await sb.auth.getSession();
+      if (sessionResult.error) return {session:false,error:sessionResult.error.message};
+      const session = sessionResult.data?.session;
+      if (!session?.access_token || !session.user?.id) return {session:false,error:"No authenticated Supabase session"};
+      const roleResult = await sb.from("app_user_roles").select("role").eq("user_id",session.user.id).maybeSingle();
+      const tables = [
+        "feed_inventory_lots","feed_sale_lot_allocations",
+        "agro_inventory_lots","agro_sale_lot_allocations",
+        "vet_inventory_lots","vet_sale_lot_allocations"
+      ];
+      const reads = await Promise.all(tables.map(async table => {
+        const result = await sb.from(table).select("id").limit(1);
+        return {table,ok:!result.error,error:result.error?.message||null,rows:result.data?.length||0};
+      }));
+      return {
+        session:true,
+        role:roleResult.data?.role||null,
+        roleError:roleResult.error?.message||null,
+        lotReads:reads
+      };
+    });
+
+    assert.equal(auth.session,true,"Browser did not obtain a Supabase Auth session: "+(auth.error||""));
+    assert.equal(auth.role,"main_admin","Authenticated user is not mapped to Main Admin: "+(auth.roleError||""));
+    assert.ok(auth.lotReads.every(item=>item.ok),"One or more Main Admin lot-table reads failed: "+JSON.stringify(auth.lotReads));
+
+    const modules = ["feed","agro","vet"];
+    const moduleResults = [];
+    for (const moduleName of modules) {
+      await page.locator('#nav button[data-page="' + moduleName + '"]').click();
+      await page.locator("#" + moduleName + ".page.active").waitFor({state:"visible",timeout:15000});
+      const table = page.locator("#" + moduleName + "LotTable table");
+      await table.waitFor({state:"visible",timeout:15000});
+      const form = page.locator("#" + moduleName + "PurchaseForm");
+      for (const field of ["batch_no","manufacture_date","expiry_date"]) {
+        const input = form.locator('[name="' + field + '"]');
+        assert.equal(await input.count(),1,moduleName + " purchase form is missing " + field);
+        assert.ok(await input.isVisible(),moduleName + "." + field + " is not visible");
+      }
+
+      const editResult = await page.evaluate(module => {
+        const rows = module==="feed" ? state.feedPurchases : module==="agro" ? state.agroPurchases : state.vetPurchases;
+        if (!rows?.length) return {available:false};
+        editInventoryTransaction(module,module+"_purchases",rows[0].id);
+        const form = document.getElementById(module+"PurchaseForm");
+        return {
+          available:true,
+          batch:form.elements.batch_no?.value||"",
+          manufacture:form.elements.manufacture_date?.value||"",
+          expiry:form.elements.expiry_date?.value||""
+        };
+      },moduleName);
+      if (editResult.available) {
+        assert.equal(typeof editResult.batch,"string");
+        assert.equal(typeof editResult.manufacture,"string");
+        assert.equal(typeof editResult.expiry,"string");
+      }
+      moduleResults.push({module:moduleName,lotLedgerVisible:true,batchFieldsVisible:true,purchaseEditAvailable:editResult.available});
+    }
+
+    await page.locator('#nav button[data-page="audit"]').click();
+    await page.locator("#audit.page.active").waitFor({state:"visible",timeout:15000});
+    await page.locator("#refreshServerAudit").click();
+    await page.waitForFunction(() => {
+      const target=document.querySelector("#serverAuditList");
+      return !!target && target.textContent.trim() && target.textContent.trim()!=="সার্ভার লগ লোড হচ্ছে…";
+    },null,{timeout:30000});
+    const auditText = await page.locator("#serverAuditList").innerText();
+    assert.ok(!/সার্ভার লগ এখন পড়া যাচ্ছে না/.test(auditText),"Server Audit viewer could not read audit_log under the real JWT");
+
+    assert.deepEqual(pageErrors,[],"Browser JavaScript errors occurred: "+pageErrors.join(" | "));
+    console.log(JSON.stringify({
+      result:"PASS",
+      authSession:"real Supabase browser session verified (token not logged)",
+      role:auth.role,
+      lotTableReads:auth.lotReads,
+      modules:moduleResults,
+      auditViewer:"readable",
+      pageErrors:0,
+      writesPerformed:0
+    },null,2));
+  } finally {
+    await context.close();
+    await browser.close();
+  }
+}
+
+main().catch(error => {
+  console.error("TEST 2 browser/Auth E2E failed:",error.message);
+  process.exitCode=1;
+});
