@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main, "feature/bangladesh-address-cascade-v1", "test/branch-gps-runtime-hardening-2026-10-31", "fix/farmer-branch-gps-save-readback-2026-10-31", "fix/farmer-gps-quality-revalidation-2026-10-31", "feat/branch-farmer-edit-update-2026-10-31", "feat/feed-agro-veterinary-architecture-test2"]
   push:
-    branches: ["fix/runtime-js-2026-10-16", "test/test2-main-admin-auth-client-v1"]
+    branches: ["fix/runtime-js-2026-10-16", "test/test2-main-admin-auth-client-v1", "fix/feed-agro-vet-business-workflows-2026-11-28"]
 
 permissions:
   contents: read
