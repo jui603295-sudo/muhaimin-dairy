@@ -103,6 +103,41 @@ async function main() {
     const auditText = await page.locator("#serverAuditList").innerText();
     assert.ok(!/সার্ভার লগ এখন পড়া যাচ্ছে না/.test(auditText),"Server Audit viewer could not read audit_log under the real JWT");
 
+    // Conflict Review must remain read-only: opening it may only issue SELECT requests.
+    await page.locator('#nav button[data-page="settings"]').click();
+    await page.locator("#settings.page.active").waitFor({state:"visible",timeout:15000});
+    const conflictApiRequests = [];
+    const onConflictRequest = request => {
+      if (/\/rest\/v1\//.test(request.url())) conflictApiRequests.push({method:request.method(),url:request.url().split("?")[0]});
+    };
+    page.on("request",onConflictRequest);
+    await page.locator("#reviewInventoryConflicts").click();
+    await page.waitForFunction(() => {
+      const panel=document.querySelector("#inventoryConflictReview");
+      return !!panel && panel.textContent.trim().length>0;
+    },null,{timeout:30000});
+    const conflictPanel = page.locator("#inventoryConflictReview");
+    const conflictText = await conflictPanel.innerText();
+    const conflictCards = await conflictPanel.locator("details").count();
+    assert.ok(
+      conflictText.includes("যাচাই/সমাধানের অপেক্ষায়") || conflictCards>0,
+      "Conflict Review did not render a no-conflict state or review cards: "+conflictText
+    );
+    if (conflictCards>0) {
+      assert.ok(await conflictPanel.locator("[data-copy-inventory-conflict]").count()>=conflictCards,
+        "Each conflict card must expose local-payload copy for recovery");
+    }
+    await page.waitForTimeout(500);
+    page.off("request",onConflictRequest);
+    assert.ok(conflictApiRequests.every(item=>item.method==="GET"),
+      "Conflict Review must be read-only; observed non-GET API requests: "+JSON.stringify(conflictApiRequests));
+    const conflictReviewResult = {
+      opened:true,
+      cards:conflictCards,
+      state:conflictCards===0?"no_pending_conflicts":"review_cards_rendered",
+      apiMethods:[...new Set(conflictApiRequests.map(item=>item.method))]
+    };
+
     assert.deepEqual(pageErrors,[],"Browser JavaScript errors occurred: "+pageErrors.join(" | "));
     console.log(JSON.stringify({
       result:"PASS",
@@ -111,6 +146,7 @@ async function main() {
       lotTableReads:auth.lotReads,
       modules:moduleResults,
       auditViewer:"readable",
+      conflictReview:conflictReviewResult,
       pageErrors:0,
       writesPerformed:0
     },null,2));
