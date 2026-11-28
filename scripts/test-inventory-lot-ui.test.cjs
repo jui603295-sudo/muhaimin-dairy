@@ -137,6 +137,31 @@ test("Offline sales reserve cached non-expired lot stock and do not allow offlin
   assert.match(html, /if\(operation==="update"\)throw new Error\("অফলাইনে বিদ্যমান Sale সম্পাদনা স্থগিত রাখা হয়েছে/);
 });
 
+test("Inventory reconciliation compares purchase, sale, lot, allocation, total, and due values", () => {
+  const state = {
+    inventoryDataComplete: true,
+    feedPurchases: [{ id:"p1", product_id:"f1", quantity_kg:10, purchase_price_per_kg:10, total_amount:100, paid_amount:50, due_amount:50 }],
+    feedSales: [{ id:"s1", product_id:"f1", quantity_kg:4, sale_price_per_kg:15, total_amount:60, paid_amount:20, due_amount:40 }],
+    feedLots: [{ id:"l1", product_id:"f1", received_quantity:10, remaining_quantity:6 }],
+    feedAllocations: [{ lot_id:"l1", quantity:4 }],
+    agroPurchases:[], agroSales:[], agroLots:[], agroAllocations:[],
+    vetPurchases:[], vetSales:[], vetLots:[], vetAllocations:[]
+  };
+  const summaryFn = vm.runInNewContext("(" + extractFunction("inventoryReconciliationSummary") + ")", { state, navigator:{onLine:true} });
+  const good = summaryFn();
+  assert.equal(good.verified,true);
+  assert.equal(good.stockMismatches,0);
+  assert.equal(good.amountMismatches,0);
+  assert.equal(good.transactionRows,2);
+  state.feedLots[0].remaining_quantity=5;
+  state.feedPurchases[0].due_amount=49;
+  const bad = summaryFn();
+  assert.equal(bad.stockMismatches,1);
+  assert.equal(bad.amountMismatches,1);
+  const offline = vm.runInNewContext("(" + extractFunction("inventoryReconciliationSummary") + ")", { state, navigator:{onLine:false} })();
+  assert.equal(offline.verified,false);
+});
+
 test("Server Audit viewer reads the audit_log table written by the server trigger", () => {
   assert.match(html, /sb\.from\("audit_log"\)\.select\("id,table_name,record_id,action,actor_user_id,changed_at"\)/);
   assert.doesNotMatch(html, /sb\.from\("audit_events"\)/);
