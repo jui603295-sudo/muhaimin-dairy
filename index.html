@@ -1835,6 +1835,7 @@ async function insertInventoryTransaction(table,row,form){
  const result=await sb.from(table).insert(row).select("id").maybeSingle();
  if(result.error?.code==="23505"){
   const existing=await sb.from(table).select("*").eq("id",row.id).maybeSingle();
+  if(existing.error&&isMilkNetworkError(existing.error))throw existing.error;
   if(!existing.error&&existing.data&&inventoryPayloadMatches(existing.data,row)){
    if(form){delete form.dataset.pendingRecordId;form.reset();}
    logActivity("Reconciled duplicate INSERT "+table);
