@@ -808,6 +808,46 @@ function inventoryTransactionTable(products,purchases,sales,quantityField,purcha
     ];
   }));
 }
+function clearInventoryTransactionEdit(formId){
+ const form=$(formId); if(!form)return;
+ form.reset(); form.elements.record_id.value="";
+ $(formId.replace("Form","EditStatus"))?.classList.add("hidden");
+ const moduleName=formId.startsWith("feed")?"Feed":formId.startsWith("agro")?"Agro":"Vet";
+ const side=formId.toLowerCase().includes("purchase")?"Purchase":"Sale";
+ $("cancel"+moduleName+side+"Edit")?.classList.add("hidden");
+ const defaults={feedPurchaseForm:"Purchase Save",feedSaleForm:"Sale Save",agroPurchaseForm:"Save Agro Purchase",agroSaleForm:"Save Agro Sale",vetPurchaseForm:"Save Veterinary Purchase",vetSaleForm:"Save Veterinary Sale"};
+ $(formId+"Submit").textContent=defaults[formId];
+ setToday();
+}
+function cancelInventoryTransactionEdit(formId){clearInventoryTransactionEdit(formId);}
+function editInventoryTransaction(moduleName,tableName,id){
+ const cfg={
+  feed:{purchases:state.feedPurchases,sales:state.feedSales,qty:"quantity_kg",purchasePrice:"purchase_price_per_kg",salePrice:"sale_price_per_kg"},
+  agro:{purchases:state.agroPurchases,sales:state.agroSales,qty:"quantity",purchasePrice:"purchase_price_per_unit",salePrice:"sale_price_per_unit"},
+  vet:{purchases:state.vetPurchases,sales:state.vetSales,qty:"quantity",purchasePrice:"purchase_price_per_unit",salePrice:"sale_price_per_unit"}
+ }[moduleName];
+ if(!cfg||!tableName.startsWith(moduleName+"_"))throw new Error("লেনদেনের মডিউল সঠিক নয়।");
+ const isPurchase=tableName.endsWith("_purchases");
+ const row=(isPurchase?cfg.purchases:cfg.sales).find(item=>String(item.id)===String(id));
+ if(!row)throw new Error("লেনদেনটি পাওয়া যায়নি; তালিকা রিফ্রেশ করুন।");
+ const formId=moduleName+(isPurchase?"PurchaseForm":"SaleForm"),form=$(formId);
+ const dateKey=isPurchase?"purchase_date":"sale_date",timeKey=isPurchase?"purchase_time":"sale_time";
+ const priceKey=isPurchase?cfg.purchasePrice:cfg.salePrice;
+ const priceFormKey=moduleName==="feed"?priceKey:(isPurchase?"purchase_price":"sale_price");
+ const partyKey=isPurchase?"supplier_name":"customer_name";
+ const noteKey=moduleName==="feed"?"notes":"note";
+ for(const [key,value] of Object.entries({
+  record_id:row.id,[dateKey]:row[dateKey]?dateDisplay(row[dateKey]):"",
+  [timeKey]:row[timeKey]||"",product_id:row.product_id,[cfg.qty]:row[cfg.qty],
+  [priceFormKey]:row[priceKey],[partyKey]:row[partyKey]||"",
+  paid_amount:row.paid_amount??0,[noteKey]:row.notes||""
+ }))setFormValue(form,key,value);
+ $(formId.replace("Form","EditStatus")).classList.remove("hidden");
+ $(formId+"Submit").textContent="পরিবর্তন সংরক্ষণ";
+ const moduleNameTitle=moduleName[0].toUpperCase()+moduleName.slice(1);
+ $("cancel"+moduleNameTitle+(isPurchase?"Purchase":"Sale")+"Edit").classList.remove("hidden");
+ form.scrollIntoView({behavior:"smooth",block:"start"});
+}
 function stockTable(products,purchases,sales,quantityField,moduleName) {
   return table([lang()==="en"?"Product":"পণ্য",lang()==="en"?"Purchased":"ক্রয়",lang()==="en"?"Sold":"বিক্রি",lang()==="en"?"Stock":"স্টক",...(moduleName?[lang()==="en"?"Action":"কাজ"]:[])],
     products.map(p=>{
@@ -1133,6 +1173,7 @@ async function updateRow(tableName,id,data,form){
   else if(form.id==="feedProductForm")clearInventoryProductEdit("feed");
   else if(form.id==="agroProductForm")clearInventoryProductEdit("agro");
   else if(form.id==="vetProductForm")clearInventoryProductEdit("vet");
+  else if(/^(feed|agro|vet)(Purchase|Sale)Form$/.test(form.id))clearInventoryTransactionEdit(form.id);
   else form.reset();
  }
  logActivity("Update "+tableName);
@@ -1960,15 +2001,19 @@ bindForm("feedPurchaseForm",async f=>{
   const quantity=n(f.quantity_kg), price=n(f.purchase_price_per_kg), paid=n(f.paid_amount||0);
   const amounts=validateInventoryAmounts(quantity,price,paid);
   if(!f.product_id)throw new Error(lang()==="en"?"Select a product first.":"আগে পণ্য নির্বাচন করুন।");
-  await insertRow("feed_purchases",{purchase_date:f.purchase_date||today(),purchase_time:f.purchase_time||currentTime(),product_id:f.product_id,
-    supplier_name:f.supplier_name||null,quantity_kg:quantity,purchase_price_per_kg:price,notes:f.notes||null,...amounts},$("feedPurchaseForm"));
+  const payload={purchase_date:f.purchase_date||today(),purchase_time:f.purchase_time||currentTime(),product_id:f.product_id,
+    supplier_name:f.supplier_name||null,quantity_kg:quantity,purchase_price_per_kg:price,notes:f.notes||null,...amounts};
+  if(f.record_id)await updateRow("feed_purchases",f.record_id,payload,$("feedPurchaseForm"));
+  else await insertRow("feed_purchases",payload,$("feedPurchaseForm"));
 });
 bindForm("feedSaleForm",async f=>{
   const quantity=n(f.quantity_kg), price=n(f.sale_price_per_kg), paid=n(f.paid_amount||0);
   const amounts=validateInventoryAmounts(quantity,price,paid);
   if(!f.product_id)throw new Error(lang()==="en"?"Select a product first.":"আগে পণ্য নির্বাচন করুন।");
-  await insertRow("feed_sales",{sale_date:f.sale_date||today(),sale_time:f.sale_time||currentTime(),product_id:f.product_id,
-    customer_name:f.customer_name||null,quantity_kg:quantity,sale_price_per_kg:price,notes:f.notes||null,...amounts},$("feedSaleForm"));
+  const payload={sale_date:f.sale_date||today(),sale_time:f.sale_time||currentTime(),product_id:f.product_id,
+    customer_name:f.customer_name||null,quantity_kg:quantity,sale_price_per_kg:price,notes:f.notes||null,...amounts};
+  if(f.record_id)await updateRow("feed_sales",f.record_id,payload,$("feedSaleForm"));
+  else await insertRow("feed_sales",payload,$("feedSaleForm"));
 });
 bindForm("vetCompanyForm",async f=>insertRow("vet_companies",{company_name:f.company_name,notes:f.notes},$("vetCompanyForm")));
 bindForm("vetProductForm",async f=>{
@@ -2004,7 +2049,8 @@ const bindInventoryTransaction=(formId,tableName,dateKey,quantityKey,priceKey,pa
     row[partyKey]=f[partyKey]||null;
     row.notes=f.note||null;
     Object.assign(row,amounts);
-    await insertRow(tableName,row,$(formId));
+    if(f.record_id)await updateRow(tableName,f.record_id,row,$(formId));
+    else await insertRow(tableName,row,$(formId));
   });
 };
 bindInventoryTransaction("vetPurchaseForm","vet_purchases","purchase_date","quantity","purchase_price","supplier_name");
