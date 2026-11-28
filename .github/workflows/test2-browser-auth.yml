@@ -32,10 +32,12 @@ jobs:
           if [ -z "$TEST2_MAIN_ADMIN_EMAIL" ] || [ -z "$TEST2_MAIN_ADMIN_PASSWORD" ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
             {
-              echo "## Browser/Auth JWT E2E — NOT RUN"
-              echo "Configure the two required repository secrets TEST2_MAIN_ADMIN_EMAIL and TEST2_MAIN_ADMIN_PASSWORD as described in docs/TEST2_INVENTORY_BROWSER_AUTH_RUNBOOK.md."
-              echo "No credentials or tokens were printed."
+              echo "## Browser/Auth JWT E2E — BLOCKED"
+              echo "Required repository secrets are missing: TEST2_MAIN_ADMIN_EMAIL and/or TEST2_MAIN_ADMIN_PASSWORD."
+              echo "Add both secrets as described in docs/TEST2_INVENTORY_BROWSER_AUTH_RUNBOOK.md, then rerun this workflow."
+              echo "No credentials or tokens were printed. Browser/JWT checks were not executed."
             } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
