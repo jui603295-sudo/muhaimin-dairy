@@ -117,6 +117,9 @@ test("Feed, Agro, and Veterinary Purchase/Sale use the durable IndexedDB queue w
   assert.match(html, /createObjectStore\("inventory_pending",\{keyPath:"queue_key"\}\)/);
   assert.match(html, /async function saveInventoryTransaction\(/);
   assert.match(html, /crypto\.randomUUID\(\)/);
+  assert.match(html, /form\?\.dataset\.pendingRecordId/);
+  assert.match(html, /async function insertInventoryTransaction\(table,row,form\)/);
+  assert.match(html, /Reconciled duplicate INSERT/);
   assert.match(html, /queueInventoryTransaction\(table,operation,id,row,formId,error\)/);
   assert.match(html, /await syncInventoryTransactionQueue\(\)/);
   assert.match(html, /window\.addEventListener\("online",\(\)=>\{[\s\S]*?syncInventoryTransactionQueue\(\)/);
