@@ -71,12 +71,13 @@ test("Lot ledger renderer sorts by expiry and calculates allocation totals", () 
       { lot_id: "late", quantity: 4 }
     ]
   );
-  assert.deepEqual(result.rows.map(row => row[1]), ["OLD", "EARLY", "LATE"]);
-  assert.equal(result.rows[0][7], "Expired");
-  assert.equal(result.rows[1][5], 3);
-  assert.equal(result.rows[1][6], 2);
-  assert.equal(result.rows[2][5], 4);
-  assert.equal(result.rows[2][6], 6);
+  const rows = Array.from(result.rows, row => Array.from(row));
+  assert.deepEqual(rows.map(row => row[1]), ["OLD", "EARLY", "LATE"]);
+  assert.equal(rows[0][7], "Expired");
+  assert.equal(rows[1][5], 3);
+  assert.equal(rows[1][6], 2);
+  assert.equal(rows[2][5], 4);
+  assert.equal(rows[2][6], 6);
 });
 
 test("Purchase forms expose batch, manufacture, and expiry fields; sale forms do not", () => {
