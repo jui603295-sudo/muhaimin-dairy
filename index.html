@@ -160,7 +160,7 @@ step=".01"></label></div></div><label>Note<textarea name="notes"></textarea></la
 <section id="finance" class="page"><div class="card"><h3>💰 ক্রেতার বিক্রয়, খরচ ও প্রাপ্য</h3><form id="financeForm"><div class="row"><div><label>তারিখ<input name="entry_date" type="text" placeholder="DD-MM-YYYY" data-date-input required></label></div><div><label>কেন্দ্র (ঐচ্ছিক)<select name="branch_id" id="financeBranch"><option value="">সকল/কেন্দ্র নেই</option></select></label></div></div><div class="row"><div><label>লেনদেনের ধরন<select name="entry_type"><option value="Buyer Sale">ক্রেতার বিক্রয়</option><option value="Handling Fee">চুক্তিভিত্তিক হ্যান্ডলিং ফি</option><option value="Transport Cost">পরিবহন খরচ</option><option value="Electricity/Chiller">বিদ্যুৎ/চিলার খরচ</option><option value="Labor Cost">শ্রম খরচ</option><option value="Maintenance">মেরামত খরচ</option><option value="Verified Milk Loss">যাচাইকৃত দুধ ক্ষতির খরচ</option><option value="Rejected Milk Cost">বাতিল দুধের খরচ</option><option value="Other Cost">অন্যান্য খরচ</option></select></label></div><div><label>পরিমাণ (৳)<input name="amount" type="number" min="0" step=".01" required></label></div></div><div class="row"><div><label>নিশ্চিত নগদ আদায়/পরিশোধ (৳)<input name="cash_settled" type="number" min="0" step=".01" value="0" required></label></div><div><label>বিল/রেফারেন্স<input name="reference"></label></div></div><div class="row"><div><label>প্রতিপক্ষ/ক্রেতা/সরবরাহকারী<input name="counterparty"></label></div><div><label>নির্ধারিত তারিখ<input name="due_date" type="text" placeholder="DD-MM-YYYY" data-date-input></label></div></div><label>নোট<textarea name="notes"></textarea></label><p class="small">বিল বা ক্রেতার গ্রহণপত্র নগদ আদায় হিসেবে গণ্য হবে না। অনিশ্চিত হ্যান্ডলিং ফি নিশ্চিত আয় হিসেবে ধরা হবে না।</p><button class="btn primary">আর্থিক এন্ট্রি সংরক্ষণ</button></form></div><div class="card"><h3>আর্থিক রেকর্ড</h3><div class="tablewrap" id="financeTable"></div><div id="financeSummary" class="grid"></div></div></section>
 <section id="reports" class="page"><div class="card"><h3 data-i18n="reportsTitle">📊 রিপোর্ট</h3><div class="row"><div><label data-i18n="fromDate">শুরুর তারিখ<input type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off" id="reportFrom"></label></div><div><label data-i18n="toDate">শেষ তারিখ<input type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off" id="reportTo"></label></div></div><div class="row reportActions"><button class="btn" id="runReport" data-i18n="runReport">রিপোর্ট দেখুন</button><button class="btn" id="reportPdf">📄 PDF / প্রিন্ট</button><button class="btn" id="reportWhatsapp">🟢 WhatsApp</button><button class="btn" id="reportShare">↗️ শেয়ার</button></div><div id="report"></div></div></section>
 <section id="ledger" class="page"><div class="card"><h3 data-i18n="navLedger">📒 ফার্মার লেজার</h3><label data-i18n="farmerLabel">কৃষক<select id="ledgerFarmer"></select></label><div class="row"><div><label>শুরুর তারিখ / From<input type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off" id="ledgerFrom"></label></div><div><label>শেষ তারিখ / To<input type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off" id="ledgerTo"></label></div></div><div id="ledgerShareContent"><div class="row reportActions"><button class="btn" id="ledgerPdf">📄 PDF / প্রিন্ট</button><button class="btn" id="ledgerWhatsapp">🟢 WhatsApp</button><button class="btn" id="ledgerShare">↗️ শেয়ার</button></div><p class="small" id="ledgerGeneratedAt"></p><div id="ledgerSummary" class="grid"></div><div id="ledgerResult" class="tablewrap"></div></div></div></section>
-<section id="settings" class="page"><div class="card"><h3>📶 অফলাইন মোড / Offline Mode</h3><label><input id="offlineCacheEnabled" type="checkbox" checked> এই ফোনে অফলাইন অ্যাপ ও আগে লোড করা তথ্য সংরক্ষণ চালু</label><p class="small">আগে অনলাইনে অ্যাপ খুলে লগইন ও তথ্য লোড করুন। অফলাইনে আগে থেকে থাকা তথ্য দেখা যাবে এবং Milk Collection রেকর্ড ফোনে অপেক্ষমাণ থাকতে পারে। নিরাপত্তা যাচাই সম্পন্ন না হওয়া পর্যন্ত এগুলো স্বয়ংক্রিয়ভাবে Supabase-এ পাঠানো হবে না। অপেক্ষমাণ রেকর্ডকে সার্ভারে সংরক্ষিত বলে ধরে নেবেন না। ফোনের স্ক্রিন লক ব্যবহার করুন।</p><div class="row"><button class="btn primary" type="button" id="saveOfflineSettings">অফলাইন সেটিংস সংরক্ষণ</button><button class="btn" type="button" id="retryOfflineSync">অপেক্ষমাণ রেকর্ডের অবস্থা দেখুন</button></div><p id="offlineModeStatus" class="small" role="status">অফলাইন অবস্থা যাচাই হচ্ছে…</p></div><div class="card"><h3 data-i18n="businessSettings">⚙️ ব্যবসার নাম ও নিয়ম</h3><form id="settingsForm"><label data-i18n="businessName">Business/App Name<input name="business_name" id="setName"></label><div class="row"><div><label data-i18n="dailyTargetLiters">Daily Target (L)<input name="daily_target_liters" id="setTarget" type="number"></label></div><div><label>Default CLR<input name="default_clr" id="setClr" type="number" step=".1"></label></div><div><label>Commission/L<input name="milk_commission" id="setCommission" type="number" step=".01"></label></div></div><button class="btn primary" data-i18n="saveSettings">সেটিংস সংরক্ষণ</button></form></div>
+<section id="settings" class="page"><div class="card"><h3>📶 অফলাইন মোড / Offline Mode</h3><label><input id="offlineCacheEnabled" type="checkbox" checked> এই ফোনে অফলাইন অ্যাপ ও আগে লোড করা তথ্য সংরক্ষণ চালু</label><p class="small">আগে অনলাইনে Main Admin হিসেবে লগইন ও তথ্য লোড করুন। অফলাইনে আগে থেকে থাকা তথ্য দেখা যাবে। Feed, Agro ও Veterinary-এর Purchase/Sale রেকর্ড ফোনের IndexedDB সারিতে অপেক্ষমাণ রাখা যাবে; সংযোগ ফিরলে একই Record ID দিয়ে Sync হবে। সার্ভার নিশ্চিত না করা পর্যন্ত Pending রেকর্ডকে সংরক্ষিত বা চূড়ান্ত স্টক/হিসাব বলে ধরবেন না। ফোনের স্ক্রিন লক ব্যবহার করুন।</p><div class="row"><button class="btn primary" type="button" id="saveOfflineSettings">অফলাইন সেটিংস সংরক্ষণ</button><button class="btn" type="button" id="retryOfflineSync">অপেক্ষমাণ রেকর্ডের অবস্থা দেখুন</button></div><p id="offlineModeStatus" class="small" role="status">অফলাইন অবস্থা যাচাই হচ্ছে…</p></div><div class="card"><h3 data-i18n="businessSettings">⚙️ ব্যবসার নাম ও নিয়ম</h3><form id="settingsForm"><label data-i18n="businessName">Business/App Name<input name="business_name" id="setName"></label><div class="row"><div><label data-i18n="dailyTargetLiters">Daily Target (L)<input name="daily_target_liters" id="setTarget" type="number"></label></div><div><label>Default CLR<input name="default_clr" id="setClr" type="number" step=".1"></label></div><div><label>Commission/L<input name="milk_commission" id="setCommission" type="number" step=".01"></label></div></div><button class="btn primary" data-i18n="saveSettings">সেটিংস সংরক্ষণ</button></form></div>
 <div class="card">
  <h3>🥛 Milk Collection — Future Main Options</h3>
  <p class="small">এই সেটিংস Main Admin-এর নিয়ন্ত্রণে থাকবে। কিছু বিকল্প ভবিষ্যৎ সুবিধার কনফিগারেশন; কার্যকর করার আগে TEST-এ যাচাই করতে হবে।</p>
@@ -1714,8 +1714,8 @@ bindForm("qualityReviewForm",async f=>{
 function openMilkQueueDb(){
  return new Promise((resolve,reject)=>{
   if(!("indexedDB" in globalThis)){reject(new Error("এই ব্রাউজারে IndexedDB নেই; অফলাইন সংগ্রহ সারি ব্যবহার করা যাবে না।"));return;}
-  const request=indexedDB.open("muhaimin-milk-collection-queue",1);
-  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("pending"))db.createObjectStore("pending",{keyPath:"id"});};
+  const request=indexedDB.open("muhaimin-milk-collection-queue",2);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("pending"))db.createObjectStore("pending",{keyPath:"id"});if(!db.objectStoreNames.contains("inventory_pending"))db.createObjectStore("inventory_pending",{keyPath:"queue_key"});};
   request.onsuccess=()=>resolve(request.result);
   request.onerror=()=>reject(request.error||new Error("অফলাইন সারি ডেটাবেস খোলা যায়নি।"));
  });
@@ -1734,6 +1734,105 @@ async function milkQueueAction(mode,item){
   tx.oncomplete=()=>db.close();
   tx.onerror=()=>{db.close();reject(tx.error||new Error("অফলাইন সারি লেনদেন ব্যর্থ হয়েছে।"));};
  });
+}
+async function inventoryQueueAction(mode,item){
+ const db=await openMilkQueueDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("inventory_pending",mode==="getAll"?"readonly":"readwrite"),store=tx.objectStore("inventory_pending");
+  const request=mode==="put"?store.put(item):mode==="delete"?store.delete(item):store.getAll();
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error("Inventory offline queue read/write failed."));
+  tx.oncomplete=()=>db.close();
+  tx.onerror=()=>{db.close();reject(tx.error||new Error("Inventory offline queue transaction failed."));};
+ });
+}
+const INVENTORY_TABLE_STATE={feed_purchases:"feedPurchases",feed_sales:"feedSales",agro_purchases:"agroPurchases",agro_sales:"agroSales",vet_purchases:"vetPurchases",vet_sales:"vetSales"};
+function inventoryQueueStatus(items){
+ const el=$("offlineModeStatus");if(!el)return;
+ const userId=localStorage.getItem(OFFLINE_ADMIN_KEY),mine=items.filter(x=>x.user_id===userId);
+ const blocked=mine.filter(x=>x.status==="needs_review").length,pending=mine.length-blocked;
+ if(mine.length)el.textContent="Inventory Offline Queue: "+pending+" অপেক্ষমাণ"+(blocked?" · "+blocked+"টি যাচাই/সমাধান প্রয়োজন":"")+"। সার্ভারে নিশ্চিত না হওয়া পর্যন্ত Pending থাকবে।";
+}
+async function hydrateInventoryQueueToState(userId){
+ const items=await inventoryQueueAction("getAll");
+ for(const item of items.filter(x=>x.user_id===userId)){
+  const stateKey=INVENTORY_TABLE_STATE[item.table];if(!stateKey)continue;
+  const rows=state[stateKey]||[],index=rows.findIndex(row=>String(row.id)===String(item.record_id));
+  const localRow={...item.payload,offline_pending:true,offline_queue_status:item.status||"pending"};
+  if(item.operation==="update"&&index>=0)rows[index]=localRow;
+  else if(item.operation==="insert"&&index<0)rows.unshift(localRow);
+  state[stateKey]=rows;
+ }
+ render();
+}
+async function queueInventoryTransaction(table,operation,recordId,payload,formId,error){
+ const sessionResult=await sb.auth.getSession(),user=sessionResult.data?.session?.user;
+ if(!user||localStorage.getItem(OFFLINE_ADMIN_KEY)!==user.id)throw new Error("অফলাইন Inventory সংরক্ষণের আগে এই ডিভাইসে যাচাইকৃত Main Admin সেশন প্রয়োজন।");
+ const item={queue_key:user.id+"|"+table+"|"+recordId,user_id:user.id,table,operation,record_id:recordId,payload:{...payload,id:recordId},form_id:formId,queued_at:new Date().toISOString(),attempts:0,status:"pending",last_error:String(error?.message||error||"offline")};
+ await inventoryQueueAction("put",item);
+ const stateKey=INVENTORY_TABLE_STATE[table],rows=state[stateKey]||[],index=rows.findIndex(row=>String(row.id)===String(recordId));
+ const localRow={...item.payload,offline_pending:true,offline_queue_status:"pending"};
+ if(operation==="update"&&index>=0)rows[index]=localRow;else if(operation==="insert"&&index<0)rows.unshift(localRow);
+ state[stateKey]=rows;render();
+ const all=await inventoryQueueAction("getAll");inventoryQueueStatus(all);
+ const form=$(formId);if(form){form.reset();clearInventoryTransactionEdit(formId);}
+ toast("অফলাইন Inventory লেনদেন এই ডিভাইসে অপেক্ষমাণ হিসেবে সংরক্ষিত হয়েছে; সার্ভারে এখনো জমা হয়নি।");
+}
+function inventoryPayloadMatches(existing,payload){
+ return Object.entries(payload).every(([key,value])=>{
+  if(!(key in existing))return false;
+  return (existing[key]===null||existing[key]===undefined?"":String(existing[key]))===(value===null||value===undefined?"":String(value));
+ });
+}
+async function syncInventoryTransactionQueue(){
+ if(!navigator.onLine)return;
+ try{
+  const sessionResult=await sb.auth.getSession(),user=sessionResult.data?.session?.user;
+  if(!user||localStorage.getItem(OFFLINE_ADMIN_KEY)!==user.id)return;
+  const role=await sb.from("app_user_roles").select("role").eq("user_id",user.id).maybeSingle();
+  if(role.error||role.data?.role!=="main_admin")return;
+  const all=await inventoryQueueAction("getAll"),mine=all.filter(x=>x.user_id===user.id&&x.status!=="needs_review").sort((a,b)=>a.queued_at.localeCompare(b.queued_at));
+  let synced=0;
+  for(const item of mine){
+   let result;
+   if(item.operation==="insert"){
+    result=await sb.from(item.table).insert(item.payload).select("id").maybeSingle();
+    if(result.error?.code==="23505"){
+     const existing=await sb.from(item.table).select("*").eq("id",item.record_id).maybeSingle();
+     if(!existing.error&&existing.data&&inventoryPayloadMatches(existing.data,item.payload)){await inventoryQueueAction("delete",item.queue_key);synced++;continue;}
+     await inventoryQueueAction("put",{...item,status:"needs_review",last_error:"একই ID-তে ভিন্ন সার্ভার রেকর্ড পাওয়া গেছে; স্বয়ংক্রিয়ভাবে মেলানো হয়নি।"});break;
+    }
+   }else if(item.operation==="update"){
+    const updatePayload={...item.payload};delete updatePayload.id;
+    result=await sb.from(item.table).update(updatePayload).eq("id",item.record_id).select("id").maybeSingle();
+    if(!result.error&&!result.data?.id){
+     const existing=await sb.from(item.table).select("*").eq("id",item.record_id).maybeSingle();
+     if(!existing.error&&existing.data&&inventoryPayloadMatches(existing.data,item.payload)){await inventoryQueueAction("delete",item.queue_key);synced++;continue;}
+     await inventoryQueueAction("put",{...item,status:"needs_review",last_error:"আপডেটের মূল রেকর্ড পাওয়া যায়নি বা সার্ভারের মান মেলেনি।"});break;
+    }
+   }else{
+    await inventoryQueueAction("put",{...item,status:"needs_review",last_error:"অজানা Queue operation; স্বয়ংক্রিয় Sync বন্ধ।"});break;
+   }
+   if(result?.error){
+    const network=isMilkNetworkError(result.error);
+    await inventoryQueueAction("put",{...item,attempts:(item.attempts||0)+1,status:network?"pending":"needs_review",last_error:String(result.error.message||"Sync failed")});
+    break;
+   }
+   await inventoryQueueAction("delete",item.queue_key);synced++;
+  }
+  const remaining=await inventoryQueueAction("getAll");inventoryQueueStatus(remaining);
+  if(synced){try{await loadAll();}catch(error){console.warn("Inventory queue synced; refresh deferred:",error);}}
+ }catch(error){console.warn("Inventory transaction queue sync deferred:",error);}
+}
+async function saveInventoryTransaction(table,operation,recordId,payload,formId){
+ const id=recordId||payload.id||crypto.randomUUID(),row={...payload,id};
+ try{
+  if(!navigator.onLine)throw new Error("offline");
+  if(operation==="update")await updateRow(table,id,row,$(formId));else await insertRow(table,row,$(formId));
+ }catch(error){
+  if(!isMilkNetworkError(error))throw error;
+  await queueInventoryTransaction(table,operation,id,row,formId,error);
+ }
 }
 function updateMilkQueueStatus(count){
  const el=$("milkQueueStatus");
@@ -2023,7 +2122,6 @@ const validateInventoryAmounts=(quantity,price,paid)=>{
   return {total_amount:total,paid_amount:money2(paid),due_amount:money2(total-paid)};
 };
 bindForm("feedPurchaseForm",async f=>{
-  if(!navigator.onLine)throw new Error("ইন্টারনেট সংযোগ নেই; Purchase/Sale সার্ভারে সংরক্ষণ হয়নি। সংযোগ ফিরে এলে আবার চেষ্টা করুন।");
   const quantity=n(f.quantity_kg), price=n(f.purchase_price_per_kg), paid=n(f.paid_amount||0);
   const amounts=validateInventoryAmounts(quantity,price,paid);
   if(!f.product_id)throw new Error(lang()==="en"?"Select a product first.":"আগে পণ্য নির্বাচন করুন।");
@@ -2033,18 +2131,15 @@ bindForm("feedPurchaseForm",async f=>{
     supplier_name:f.supplier_name||null,quantity_kg:quantity,purchase_price_per_kg:price,
     batch_no:String(f.batch_no||"").trim()||null,manufacture_date:manufactureDate,expiry_date:expiryDate,
     notes:f.notes||null,...amounts};
-  if(f.record_id)await updateRow("feed_purchases",f.record_id,payload,$("feedPurchaseForm"));
-  else await insertRow("feed_purchases",payload,$("feedPurchaseForm"));
+  await saveInventoryTransaction("feed_purchases",f.record_id?"update":"insert",f.record_id,payload,"feedPurchaseForm");
 });
 bindForm("feedSaleForm",async f=>{
-  if(!navigator.onLine)throw new Error("ইন্টারনেট সংযোগ নেই; Purchase/Sale সার্ভারে সংরক্ষণ হয়নি। সংযোগ ফিরে এলে আবার চেষ্টা করুন।");
   const quantity=n(f.quantity_kg), price=n(f.sale_price_per_kg), paid=n(f.paid_amount||0);
   const amounts=validateInventoryAmounts(quantity,price,paid);
   if(!f.product_id)throw new Error(lang()==="en"?"Select a product first.":"আগে পণ্য নির্বাচন করুন।");
   const payload={sale_date:f.sale_date||today(),sale_time:f.sale_time||currentTime(),product_id:f.product_id,
     customer_name:f.customer_name||null,quantity_kg:quantity,sale_price_per_kg:price,notes:f.notes||null,...amounts};
-  if(f.record_id)await updateRow("feed_sales",f.record_id,payload,$("feedSaleForm"));
-  else await insertRow("feed_sales",payload,$("feedSaleForm"));
+  await saveInventoryTransaction("feed_sales",f.record_id?"update":"insert",f.record_id,payload,"feedSaleForm");
 });
 bindForm("vetCompanyForm",async f=>insertRow("vet_companies",{company_name:f.company_name,notes:f.notes},$("vetCompanyForm")));
 bindForm("vetProductForm",async f=>{
@@ -2061,7 +2156,6 @@ bindForm("agroProductForm",async f=>{
 });
 const bindInventoryTransaction=(formId,tableName,dateKey,quantityKey,priceKey,partyKey)=>{
   bindForm(formId,async f=>{
-    if(!navigator.onLine)throw new Error("ইন্টারনেট সংযোগ নেই; Purchase/Sale সার্ভারে সংরক্ষণ হয়নি। সংযোগ ফিরে এলে আবার চেষ্টা করুন।");
   const quantity=n(f[quantityKey]||f.quantity), price=n(f[priceKey]), paid=n(f.paid_amount||0);
     if(!f.product_id)throw new Error(lang()==="en"?"Select a product first.":"আগে পণ্য নির্বাচন করুন।");
     if(tableName==="vet_sales"){
@@ -2092,8 +2186,7 @@ const bindInventoryTransaction=(formId,tableName,dateKey,quantityKey,priceKey,pa
       row.expiry_date=expiryDate;
     }
     Object.assign(row,amounts);
-    if(f.record_id)await updateRow(tableName,f.record_id,row,$(formId));
-    else await insertRow(tableName,row,$(formId));
+    await saveInventoryTransaction(tableName,f.record_id?"update":"insert",f.record_id,row,formId);
   });
 };
 bindInventoryTransaction("vetPurchaseForm","vet_purchases","purchase_date","quantity","purchase_price","supplier_name");
@@ -2226,8 +2319,8 @@ $("saveOfflineSettings").addEventListener("click",()=>{
    :"অফলাইন ক্যাশে চালু। অনলাইনে তথ্য লোড করে প্রথম ক্যাশে তৈরি করুন।");
  }
 });
-$("retryOfflineSync").addEventListener("click",()=>syncMilkCollectionQueue());
-window.addEventListener("online",()=>{setOfflineModeStatus("ইন্টারনেট ফিরে এসেছে; অপেক্ষমাণ Milk Collection রেকর্ডের অবস্থা যাচাই হচ্ছে। নিরাপত্তা যাচাই না হওয়া পর্যন্ত স্বয়ংক্রিয় পাঠানো বন্ধ আছে।");syncMilkCollectionQueue();});
+$("retryOfflineSync").addEventListener("click",()=>{syncMilkCollectionQueue();syncInventoryTransactionQueue();});
+window.addEventListener("online",()=>{setOfflineModeStatus("ইন্টারনেট ফিরে এসেছে; অপেক্ষমাণ রেকর্ড যাচাই ও Sync হচ্ছে।");syncMilkCollectionQueue();syncInventoryTransactionQueue();});
 window.addEventListener("offline",()=>setOfflineModeStatus("অফলাইন: আগে সংরক্ষিত তথ্য ও দুধ সংগ্রহের ফর্ম ব্যবহার করুন।"));
 $("feedNameSelect").addEventListener("change",()=>$("customFeedWrap").classList.toggle("hidden",$("feedNameSelect").value!=="অন্যান্য"));
 document.querySelectorAll("#nav button").forEach(button=>button.addEventListener("click",()=>{
@@ -2351,6 +2444,7 @@ async function startApp() {
     $("app").classList.remove("hidden");
     const queue=await milkQueueAction("getAll").catch(()=>[]);
     updateMilkQueueStatus(queue.length);
+    await hydrateInventoryQueueToState(user.id).catch(error=>console.warn("Inventory queue restore deferred:",error));
     setOfflineModeStatus("অফলাইন মোড: সর্বশেষ যাচাইকৃত Main Admin সেশনের ক্যাশে তথ্য দেখানো হচ্ছে।");
     return;
   }
@@ -2375,7 +2469,7 @@ async function startApp() {
   $("login").classList.add("hidden");
   $("accessGate").classList.add("hidden");
   $("app").classList.remove("hidden");
-  try { await loadAll(); await syncMilkCollectionQueue(); setOfflineModeStatus(navigator.onLine?"অনলাইন: সর্বশেষ তথ্য লোড হয়েছে।":"অফলাইন: ক্যাশে থাকা তথ্য লোড হয়েছে।"); }
+  try { await loadAll(); await syncMilkCollectionQueue(); await syncInventoryTransactionQueue(); setOfflineModeStatus(navigator.onLine?"অনলাইন: সর্বশেষ তথ্য লোড হয়েছে।":"অফলাইন: ক্যাশে থাকা তথ্য লোড হয়েছে।"); }
   catch(error) {
     const currentSession=await sb.auth.getSession().catch(()=>null);
     const currentUserId=currentSession?.data?.session?.user?.id;
