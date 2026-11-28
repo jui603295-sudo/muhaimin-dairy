@@ -25,11 +25,11 @@ jobs:
       - name: Check protected TEST 2 credentials are configured
         id: preflight
         env:
-          TEST2_E2E_BASE_URL: ${{ secrets.TEST2_E2E_BASE_URL }}
+          TEST2_E2E_BASE_URL: ${{ secrets.TEST2_E2E_BASE_URL || "https://muhaimin-dairy-git-fix-feed-agro-vet-busine-f796b6-chatgpt-36f0.vercel.app" }}
           TEST2_MAIN_ADMIN_EMAIL: ${{ secrets.TEST2_MAIN_ADMIN_EMAIL }}
           TEST2_MAIN_ADMIN_PASSWORD: ${{ secrets.TEST2_MAIN_ADMIN_PASSWORD }}
         run: |
-          if [ -z "$TEST2_E2E_BASE_URL" ] || [ -z "$TEST2_MAIN_ADMIN_EMAIL" ] || [ -z "$TEST2_MAIN_ADMIN_PASSWORD" ]; then
+          if [ -z "$TEST2_MAIN_ADMIN_EMAIL" ] || [ -z "$TEST2_MAIN_ADMIN_PASSWORD" ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
             {
               echo "## Browser/Auth JWT E2E — NOT RUN"
