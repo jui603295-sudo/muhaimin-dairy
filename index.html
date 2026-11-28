@@ -808,7 +808,7 @@ function inventoryTransactionTable(products,purchases,sales,quantityField,purcha
   }));
 }
 function stockTable(products,purchases,sales,quantityField,moduleName) {
-  return table([lang()==="en"?"Product":"পণ্য",lang()==="en"?"Purchased":"ক্রয়",lang()==="en"?"Sold":"বিক্রি",lang()==="en"?"Stock":"স্টক"],
+  return table([lang()==="en"?"Product":"পণ্য",lang()==="en"?"Purchased":"ক্রয়",lang()==="en"?"Sold":"বিক্রি",lang()==="en"?"Stock":"স্টক",...(moduleName?[lang()==="en"?"Action":"কাজ"]:[])],
     products.map(p=>{
       const bought=purchases.filter(x=>String(x.product_id)===String(p.id)).reduce((sum,x)=>sum+n(x[quantityField]),0);
       const sold=sales.filter(x=>String(x.product_id)===String(p.id)).reduce((sum,x)=>sum+n(x[quantityField]),0);
@@ -1942,7 +1942,7 @@ bindForm("feedProductForm",async f=>{
   const name=f.product_name_select==="অন্যান্য" ? f.custom_product_name : f.product_name_select;
   if(!name)throw new Error("Feed-এর নাম দিন");
   const payload={product_code:f.product_code||null,product_name:name,unit:"kg",
-    purchase_price:n(f.purchase_price||50),sale_price:n(f.sale_price||50),notes:f.notes};
+    purchase_price:n(f.purchase_price===""?50:f.purchase_price),sale_price:n(f.sale_price===""?50:f.sale_price),notes:f.notes};
   if(f.record_id)await updateRow("feed_products",f.record_id,payload,$("feedProductForm"));
   else await insertRow("feed_products",payload,$("feedProductForm"));
 });
