@@ -1778,7 +1778,7 @@ async function queueInventoryTransaction(table,operation,recordId,payload,formId
  if(operation==="update"&&index>=0)rows[index]=localRow;else if(operation==="insert"&&index<0)rows.unshift(localRow);
  state[stateKey]=rows;render();
  const all=await inventoryQueueAction("getAll");inventoryQueueStatus(all);
- const form=$(formId);if(form){form.reset();clearInventoryTransactionEdit(formId);}
+ const form=$(formId);if(form){delete form.dataset.pendingRecordId;form.reset();clearInventoryTransactionEdit(formId);}
  toast("অফলাইন Inventory লেনদেন এই ডিভাইসে অপেক্ষমাণ হিসেবে সংরক্ষিত হয়েছে; সার্ভারে এখনো জমা হয়নি।");
 }
 function inventoryPayloadMatches(existing,payload){
@@ -1831,8 +1831,29 @@ async function syncInventoryTransactionQueue(){
   if(synced){try{await loadAll();}catch(error){console.warn("Inventory queue synced; refresh deferred:",error);}}
  }catch(error){console.warn("Inventory transaction queue sync deferred:",error);}
 }
+async function insertInventoryTransaction(table,row,form){
+ const result=await sb.from(table).insert(row).select("id").maybeSingle();
+ if(result.error?.code==="23505"){
+  const existing=await sb.from(table).select("*").eq("id",row.id).maybeSingle();
+  if(!existing.error&&existing.data&&inventoryPayloadMatches(existing.data,row)){
+   if(form){delete form.dataset.pendingRecordId;form.reset();}
+   logActivity("Reconciled duplicate INSERT "+table);
+   toast("এই একই লেনদেন সার্ভারে আগে থেকেই সংরক্ষিত আছে; নতুন কপি তৈরি হয়নি।");
+   try{await loadAll();}catch(error){console.warn("Idempotent insert reconciled; refresh deferred:",error);}
+   return;
+  }
+  throw new Error("একই Record ID-তে ভিন্ন সার্ভার তথ্য আছে; নিরাপত্তার জন্য নতুন করে লেখা হয়নি।");
+ }
+ if(result.error)throw result.error;
+ if(form){delete form.dataset.pendingRecordId;form.reset();}
+ logActivity("Insert "+table);
+ toast("সফলভাবে সংরক্ষণ হয়েছে");
+ try{await loadAll();}catch(error){toast("রেকর্ড সংরক্ষিত হয়েছে, তবে তালিকা রিফ্রেশ হয়নি। সংযোগ পরীক্ষা করে পেজ রিফ্রেশ করুন।");}
+}
 async function saveInventoryTransaction(table,operation,recordId,payload,formId){
- const id=recordId||payload.id||crypto.randomUUID(),row={...payload,id};
+ const form=$(formId);
+ const id=recordId||form?.dataset.pendingRecordId||payload.id||crypto.randomUUID(),row={...payload,id};
+ if(!recordId&&form)form.dataset.pendingRecordId=id;
  if(!navigator.onLine&&table.endsWith("_sales")){
   if(operation==="update")throw new Error("অফলাইনে বিদ্যমান Sale সম্পাদনা স্থগিত রাখা হয়েছে; অনলাইনে এসে স্টক ও FEFO পুনরায় যাচাই করুন।");
   const moduleName=table.startsWith("feed_")?"feed":table.startsWith("agro_")?"agro":"vet";
@@ -1847,7 +1868,8 @@ async function saveInventoryTransaction(table,operation,recordId,payload,formId)
  }
  try{
   if(!navigator.onLine)throw new Error("offline");
-  if(operation==="update")await updateRow(table,id,row,$(formId));else await insertRow(table,row,$(formId));
+  if(operation==="update")await updateRow(table,id,row,form);else await insertInventoryTransaction(table,row,form);
+  if(form)delete form.dataset.pendingRecordId;
  }catch(error){
   if(!isMilkNetworkError(error))throw error;
   await queueInventoryTransaction(table,operation,id,row,formId,error);
