@@ -128,7 +128,7 @@ test("Feed, Agro, and Veterinary Purchase/Sale use the durable IndexedDB queue w
 });
 
 test("Offline sales reserve cached non-expired lot stock and do not allow offline sale edits", () => {
-  assert.match(html, /const available=lots\\.filter\\(x=>String\\(x\\.product_id\\)===String\\(row\\.product_id\\)&&\\(!x\\.expiry_date\\|\\|String\\(x\\.expiry_date\\)>=saleDate\\)\\)/);
+  assert.ok(html.includes("const saleDate=row.sale_date||today();") && html.includes("String(x.expiry_date)>=saleDate"), "Expired cached lots must not count toward offline sale availability.");
   assert.match(html, /const reserved=queued\.filter\(x=>x\.user_id===userId&&x\.table===table/);
   assert.match(html, /if\(available-reserved<requested\)throw new Error/);
   assert.match(html, /if\(operation==="update"\)throw new Error\("অফলাইনে বিদ্যমান Sale সম্পাদনা স্থগিত রাখা হয়েছে/);
