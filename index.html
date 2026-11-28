@@ -1105,7 +1105,7 @@ async function loadServerAudit(){
  if(!target)return;
  target.textContent="সার্ভার লগ লোড হচ্ছে…";
  try{
-  const result=await sb.from("audit_events").select("id,table_name,record_id,action,actor_user_id,changed_at").order("changed_at",{ascending:false}).limit(100);
+  const result=await sb.from("audit_log").select("id,table_name,record_id,action,actor_user_id,changed_at").order("changed_at",{ascending:false}).limit(100);
   if(result.error)throw result.error;
   const rows=result.data||[];
   target.innerHTML=rows.length?table(["সময় (বাংলাদেশ)","টেবিল","কাজ","রেকর্ড ID","ব্যবহারকারী ID"],
