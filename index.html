@@ -764,7 +764,7 @@ function render() {
     const stock=bought-sold;
     const expiry=p.expiry_date;
     const days=expiry?Math.ceil((new Date(expiry+"T00:00:00")-new Date(today()+"T00:00:00"))/86400000):null;
-    const status=!expiry?(lang()==="en"?"No expiry date":"মেয়াদের তারিখ নেই"):days<0?(lang()==="en"?"Expired — block sale":"মেয়াদ শেষ — বিক্রি বন্ধ করুন"):days<=30?(lang()==="en"?"Expiring soon":"শিগগির মেয়াদ শেষ"):(lang()==="en"?"OK":"ঠিক আছে");
+    const status=!expiry?(lang()==="en"?"No expiry date":"মেয়াদের তারিখ নেই"):days<0?(lang()==="en"?"Expired — review required":"মেয়াদ শেষ — যাচাই প্রয়োজন"):days<=30?(lang()==="en"?"Expiring soon":"শিগগির মেয়াদ শেষ"):(lang()==="en"?"OK":"ঠিক আছে");
     return [esc(p.product_name||""),bought,sold,stock,esc(p.batch_no||"—"),dateBN(expiry),status];
   }));
   $("agroStock").innerHTML=stockTable(state.agroProducts,state.agroPurchases,state.agroSales,"quantity");
