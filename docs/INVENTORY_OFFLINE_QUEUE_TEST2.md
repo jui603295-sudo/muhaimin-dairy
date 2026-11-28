@@ -34,6 +34,16 @@ Production has not been changed. No PR merge or Production deployment is part of
 - Expiry, FEFO, quantity, and stock constraints remain enforced by the database triggers at replay time. A rejected replay is held for manual review; the app does not claim that it was saved.
 - Pending offline transactions are not part of confirmed server lot totals until replay succeeds.
 
+## Server-side inventory reconciliation
+
+After online data loads, the Settings view compares each module's persisted purchase and sale quantities with lot received/remaining quantities and sale allocations. It also checks Total Amount against quantity × unit price and Due Amount against Total Amount − Paid Amount.
+
+- The comparison is only marked verified when the required inventory tables loaded successfully and the browser is online.
+- Offline cached data is explicitly marked NOT VERIFIED.
+- Pending local queue rows are excluded from server reconciliation until replay succeeds.
+- Any mismatch is surfaced as a warning; the app never auto-adjusts stock or financial records.
+- Empty transaction tables are reported as having no transactions to reconcile, not as proof of populated-ledger correctness.
+
 ## User-visible status and retry
 
 - Settings shows the number of pending Inventory Queue items and the number requiring review.
