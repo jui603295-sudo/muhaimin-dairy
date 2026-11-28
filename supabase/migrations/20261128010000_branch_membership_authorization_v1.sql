@@ -42,6 +42,7 @@ alter table private.branch_membership_audit enable row level security;
 alter table private.branch_membership_audit force row level security;
 
 revoke all on private.branch_memberships, private.branch_membership_audit from public, anon, authenticated;
+revoke all on sequence private.branch_membership_audit_id_seq from public, anon, authenticated;
 grant select on private.branch_memberships, private.branch_membership_audit to authenticated;
 
 drop policy if exists branch_memberships_select_self_or_main_admin on private.branch_memberships;
@@ -177,6 +178,31 @@ using (
       and private.user_has_branch_role(f.branch_id,array['branch_manager','accountant'])
   )
 );
+
+
+-- Public Data API wrappers remain SECURITY INVOKER; the private RPCs enforce Main Admin authorization.
+create or replace function public.assign_branch_member(p_branch_id uuid,p_user_id uuid,p_role text)
+returns uuid
+language sql
+security invoker
+set search_path = ''
+as $function$
+  select private.assign_branch_member(p_branch_id,p_user_id,p_role);
+$function$;
+
+create or replace function public.revoke_branch_member(p_branch_id uuid,p_user_id uuid)
+returns boolean
+language sql
+security invoker
+set search_path = ''
+as $function$
+  select private.revoke_branch_member(p_branch_id,p_user_id);
+$function$;
+
+revoke all on function public.assign_branch_member(uuid,uuid,text) from public, anon;
+revoke all on function public.revoke_branch_member(uuid,uuid) from public, anon;
+grant execute on function public.assign_branch_member(uuid,uuid,text) to authenticated;
+grant execute on function public.revoke_branch_member(uuid,uuid) to authenticated;
 
 comment on table private.branch_memberships is
   'TEST 2 branch-scoped memberships. Direct writes are denied; assign/revoke only through Main Admin RPCs.';
