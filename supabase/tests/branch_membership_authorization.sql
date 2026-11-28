@@ -55,7 +55,7 @@ $$;
 
 -- Temporarily downgrade the fixture identity so RLS is evaluated as a non-admin branch manager.
 update public.app_user_roles
-set role='staff'
+set role='customer'
 where user_id=(select user_id from private.branch_memberships order by granted_at desc limit 1);
 
 set local role authenticated;
