@@ -1,0 +1,135 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+
+const html = fs.readFileSync("index.html", "utf8");
+
+function extractFunction(name) {
+  const match = new RegExp("(?:async )?function " + name + "\\s*\\(").exec(html);
+  if (!match) throw new Error("Function not found: " + name);
+  const open = html.indexOf("{", match.index);
+  let depth = 0, quote = null, escaped = false, lineComment = false, blockComment = false;
+  for (let i = open; i < html.length; i++) {
+    const ch = html[i], next = html[i + 1];
+    if (lineComment) { if (ch === "\n") lineComment = false; continue; }
+    if (blockComment) { if (ch === "*" && next === "/") { blockComment = false; i++; } continue; }
+    if (quote) {
+      if (escaped) { escaped = false; continue; }
+      if (ch === "\\") { escaped = true; continue; }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === "/" && next === "/") { lineComment = true; i++; continue; }
+    if (ch === "/" && next === "*") { blockComment = true; i++; continue; }
+    if (ch === "'" || ch === '"' || ch === "\`") { quote = ch; continue; }
+    if (ch === "{") depth++;
+    if (ch === "}" && --depth === 0) return html.slice(match.index, i + 1);
+  }
+  throw new Error("Unclosed function body: " + name);
+}
+
+test("Lot ledgers are mounted for Feed, Agro, and Veterinary", () => {
+  for (const id of ["feedLotTable", "agroLotTable", "vetLotTable"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+});
+
+test("loadAll loads all lot and allocation tables and maps them to the matching state arrays", () => {
+  const source = extractFunction("loadAll");
+  for (const tableName of [
+    "feed_inventory_lots", "feed_sale_lot_allocations",
+    "agro_inventory_lots", "agro_sale_lot_allocations",
+    "vet_inventory_lots", "vet_sale_lot_allocations"
+  ]) assert.ok(source.includes('optionalRows("' + tableName + '"'), tableName + " must be loaded");
+  assert.match(source, /state\.feedLots\s*,\s*state\.feedAllocations/);
+  assert.match(source, /state\.agroLots\s*,\s*state\.agroAllocations/);
+  assert.match(source, /state\.vetLots\s*,\s*state\.vetAllocations/);
+});
+
+test("Lot ledger renderer sorts by expiry and calculates allocation totals", () => {
+  const context = {
+    table: (headers, rows) => ({ headers, rows }),
+    lang: () => "en",
+    n: value => Number(value ?? 0) || 0,
+    esc: value => String(value ?? ""),
+    dateBN: value => value || "—",
+    today: () => "2026-11-28"
+  };
+  const render = vm.runInNewContext("(" + extractFunction("inventoryLotTable") + ")", context);
+  const result = render(
+    [{ id: "p1", product_name: "Feed A" }],
+    [
+      { id: "late", product_id: "p1", batch_no: "LATE", expiry_date: "2027-02-01", received_quantity: 10, remaining_quantity: 6, created_at: "2026-01-01" },
+      { id: "expired", product_id: "p1", batch_no: "OLD", expiry_date: "2026-11-27", received_quantity: 4, remaining_quantity: 0, created_at: "2026-01-01" },
+      { id: "early", product_id: "p1", batch_no: "EARLY", expiry_date: "2026-12-01", received_quantity: 5, remaining_quantity: 2, created_at: "2026-02-01" }
+    ],
+    [
+      { lot_id: "early", quantity: 2 },
+      { lot_id: "early", quantity: 1 },
+      { lot_id: "late", quantity: 4 }
+    ]
+  );
+  assert.deepEqual(result.rows.map(row => row[1]), ["OLD", "EARLY", "LATE"]);
+  assert.equal(result.rows[0][7], "Expired");
+  assert.equal(result.rows[1][5], 3);
+  assert.equal(result.rows[1][6], 2);
+  assert.equal(result.rows[2][5], 4);
+  assert.equal(result.rows[2][6], 6);
+});
+
+test("Purchase forms expose batch, manufacture, and expiry fields; sale forms do not", () => {
+  for (const moduleName of ["feed", "agro", "vet"]) {
+    const purchaseId = moduleName + "PurchaseForm";
+    const saleId = moduleName + "SaleForm";
+    const purchase = html.match(new RegExp('<form id="' + purchaseId + '"[\\s\\S]*?<\\/form>'));
+    const sale = html.match(new RegExp('<form id="' + saleId + '"[\\s\\S]*?<\\/form>'));
+    assert.ok(purchase, purchaseId + " must exist");
+    assert.ok(sale, saleId + " must exist");
+    for (const field of ["batch_no", "manufacture_date", "expiry_date"]) {
+      assert.match(purchase[0], new RegExp('name="' + field + '"'));
+      assert.doesNotMatch(sale[0], new RegExp('name="' + field + '"'));
+    }
+  }
+});
+
+test("Purchase edit restores batch metadata without adding batch metadata to sale edits", () => {
+  const source = extractFunction("editInventoryTransaction");
+  assert.match(source, /\.\.\.\(isPurchase\?\{batch_no:row\.batch_no\|\|""\,manufacture_date:row\.manufacture_date\|\|""\,expiry_date:row\.expiry_date\|\|""\}:\{\}\)/);
+});
+
+test("Feed, Agro, and Veterinary purchase writes persist batch metadata and validate date order", () => {
+  assert.match(html, /const payload=\{purchase_date:[\s\S]*?batch_no:String\(f\.batch_no\|\|""\)\.trim\(\)\|\|null,manufacture_date:manufactureDate,expiry_date:expiryDate/);
+  const generic = html.slice(html.indexOf("const bindInventoryTransaction="), html.indexOf("// Operational workflows"));
+  assert.match(generic, /row\.batch_no=String\(f\.batch_no\|\|""\)\.trim\(\)\|\|null/);
+  assert.match(generic, /row\.manufacture_date=manufactureDate/);
+  assert.match(generic, /row\.expiry_date=expiryDate/);
+  assert.match(generic, /expiryDate<manufactureDate/);
+});
+
+test("Inventory Purchase and Sale writes are blocked while offline", () => {
+  const feedPurchase = html.slice(html.indexOf('bindForm("feedPurchaseForm"'), html.indexOf('bindForm("feedSaleForm"'));
+  const feedSale = html.slice(html.indexOf('bindForm("feedSaleForm"'), html.indexOf('bindForm("vetCompanyForm"'));
+  const generic = html.slice(html.indexOf("const bindInventoryTransaction="), html.indexOf("// Operational workflows"));
+  const offlineGuard = /if\(!navigator\.onLine\)throw new Error/;
+  assert.match(feedPurchase, offlineGuard);
+  assert.match(feedSale, offlineGuard);
+  assert.match(generic, offlineGuard);
+});
+
+test("Server Audit viewer reads the audit_log table written by the server trigger", () => {
+  assert.match(html, /sb\.from\("audit_log"\)\.select\("id,table_name,record_id,action,actor_user_id,changed_at"\)/);
+  assert.doesNotMatch(html, /sb\.from\("audit_events"\)/);
+});
+
+test("Lot and allocation RLS migration limits client reads to Main Admin and grants no client writes", () => {
+  const migration = fs.readFileSync("supabase/migrations/20261128003400_inventory_lot_main_admin_read_policies_v1.sql", "utf8");
+  assert.match(migration, /private\.current_app_role\(\)\s*=\s*''main_admin''/);
+  assert.match(migration, /for select to authenticated/);
+  assert.match(migration, /grant select on public\./);
+  assert.doesNotMatch(migration, /grant\s+(?:insert|update|delete|all)\b/i);
+  for (const moduleName of ["feed", "agro", "vet"]) {
+    assert.ok(migration.includes("'" + moduleName + "'"), moduleName + " policy loop must exist");
+  }
+});
