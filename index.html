@@ -1794,7 +1794,7 @@ async function loadInventoryConflictReview(){
    try{
     const key=button.dataset.acceptServerInventory;
     const current=(await inventoryQueueAction("getAll")).find(x=>x.queue_key===key&&x.user_id===user.id&&x.status==="needs_review");
-    if(!current||!Object.prototype.hasOwnProperty.call(INVENTORY_TABLE_STATE,current.table))throw new Error("Queue item বা অনুমোদিত টেবিল যাচাই ব্যর্থ।");
+    if(!current||!Object.prototype.hasOwnProperty.call(INVENTORY_TABLE_STATE,current.table)||!["insert","update"].includes(current.operation)||!current.record_id||String(current.payload?.id)!==String(current.record_id))throw new Error("Queue item, operation, record ID বা অনুমোদিত টেবিল যাচাই ব্যর্থ।");
     const latest=await sb.from(current.table).select("id").eq("id",current.record_id).maybeSingle();
     if(latest.error||!latest.data?.id)throw new Error("Server record পুনরায় যাচাই করা যায়নি; Queue রাখা হয়েছে।");
     if(!window.confirm("আপনি কি নিশ্চিত? এই পদক্ষেপ শুধু স্থানীয় pending কপি মুছবে; Server record অপরিবর্তিত থাকবে। স্থানীয় payload আগে কপি করে নিন।"))return;
