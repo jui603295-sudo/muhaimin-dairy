@@ -846,7 +846,7 @@ function editInventoryTransaction(moduleName,tableName,id){
   record_id:row.id,[dateKey]:row[dateKey]?dateDisplay(row[dateKey]):"",
   [timeKey]:row[timeKey]||"",product_id:row.product_id,[cfg.qty]:row[cfg.qty],
   [priceFormKey]:row[priceKey],[partyKey]:row[partyKey]||"",
-  ...(isPurchase?{batch_no:row.batch_no||"",manufacture_date:row.manufacture_date||"",expiry_date:row.expiry_date||{}}:{}),
+  ...(isPurchase?{batch_no:row.batch_no||"",manufacture_date:row.manufacture_date||"",expiry_date:row.expiry_date||""}:{}),
   paid_amount:row.paid_amount??0,[noteKey]:row.notes||""
  }))setFormValue(form,key,value);
  $(formId.replace("Form","EditStatus")).classList.remove("hidden");
