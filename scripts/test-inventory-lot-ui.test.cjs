@@ -138,6 +138,8 @@ test("Offline sales reserve cached non-expired lot stock and do not allow offlin
 });
 
 test("Inventory reconciliation compares purchase, sale, lot, allocation, total, and due values", () => {
+  assert.ok(html.includes('id="inventoryReconciliationStatus"'));
+  assert.match(extractFunction("loadAll"), /renderInventoryReconciliationStatus\(\)/);
   const state = {
     inventoryDataComplete: true,
     feedPurchases: [{ id:"p1", product_id:"f1", quantity_kg:10, purchase_price_per_kg:10, total_amount:100, paid_amount:50, due_amount:50 }],
