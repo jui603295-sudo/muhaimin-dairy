@@ -109,14 +109,29 @@ test("Feed, Agro, and Veterinary purchase writes persist batch metadata and vali
   assert.match(generic, /expiryDate<manufactureDate/);
 });
 
-test("Inventory Purchase and Sale writes are blocked while offline", () => {
-  const feedPurchase = html.slice(html.indexOf('bindForm("feedPurchaseForm"'), html.indexOf('bindForm("feedSaleForm"'));
-  const feedSale = html.slice(html.indexOf('bindForm("feedSaleForm"'), html.indexOf('bindForm("vetCompanyForm"'));
-  const generic = html.slice(html.indexOf("const bindInventoryTransaction="), html.indexOf("// Operational workflows"));
-  const offlineGuard = /if\(!navigator\.onLine\)throw new Error/;
-  assert.match(feedPurchase, offlineGuard);
-  assert.match(feedSale, offlineGuard);
-  assert.match(generic, offlineGuard);
+test("Feed, Agro, and Veterinary Purchase/Sale use the durable IndexedDB queue when offline", () => {
+  for (const table of ["feed_purchases","feed_sales","agro_purchases","agro_sales","vet_purchases","vet_sales"]) {
+    assert.ok(html.includes(table), table + " must be mapped for offline queueing");
+  }
+  assert.match(html, /indexedDB\.open\("muhaimin-milk-collection-queue",2\)/);
+  assert.match(html, /createObjectStore\("inventory_pending",\{keyPath:"queue_key"\}\)/);
+  assert.match(html, /async function saveInventoryTransaction\(/);
+  assert.match(html, /crypto\.randomUUID\(\)/);
+  assert.match(html, /queueInventoryTransaction\(table,operation,id,row,formId,error\)/);
+  assert.match(html, /await syncInventoryTransactionQueue\(\)/);
+  assert.match(html, /window\.addEventListener\("online",\(\)=>\{[\s\S]*?syncInventoryTransactionQueue\(\)/);
+  assert.match(html, /role\.data\?\.role!=="main_admin"/);
+  assert.match(html, /status:"needs_review"/);
+  assert.match(html, /একই ID-তে ভিন্ন সার্ভার রেকর্ড পাওয়া গেছে/);
+  assert.match(html, /inventoryPayloadMatches\(existing\.data,item\.payload\)/);
+  assert.match(html, /id="inventoryQueueStatus"/);
+});
+
+test("Offline sales reserve cached non-expired lot stock and do not allow offline sale edits", () => {
+  assert.match(html, /const available=lots\.filter\(x=>String\(x\.product_id\)===String\(row\.product_id\)\)/);
+  assert.match(html, /const reserved=queued\.filter\(x=>x\.user_id===userId&&x\.table===table/);
+  assert.match(html, /if\(available-reserved<requested\)throw new Error/);
+  assert.match(html, /if\(operation==="update"\)throw new Error\("অফলাইনে বিদ্যমান Sale সম্পাদনা স্থগিত রাখা হয়েছে/);
 });
 
 test("Server Audit viewer reads the audit_log table written by the server trigger", () => {
