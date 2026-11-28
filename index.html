@@ -804,7 +804,7 @@ function inventoryTransactionTable(products,purchases,sales,quantityField,purcha
       item.kind,dateBN(date),esc(storedTime(time,row.created_at)),esc(product?.product_name||"—"),
       esc(row[item.partyField]||"—"),n(row[quantityField]),money(n(row[item.priceField])),
       money(n(row.total_amount)),money(n(row.paid_amount)),money(n(row.due_amount)),
-      '<button type="button" class="btn" onclick="editInventoryTransaction(\\''+moduleName+'\\',\\''+item.tableName+'\\',\\''+esc(row.id)+'\\')">সম্পাদনা</button>'
+      '<button type="button" class="btn" onclick="editInventoryTransaction(\''+moduleName+'\',\''+item.tableName+'\',\''+esc(row.id)+'\')">সম্পাদনা</button>'
     ];
   }));
 }
