@@ -164,6 +164,14 @@ test("Inventory reconciliation compares purchase, sale, lot, allocation, total, 
   assert.equal(offline.verified,false);
 });
 
+test("Inventory IndexedDB queue resolves writes only after the transaction commits", () => {
+  const source = extractFunction("inventoryQueueAction");
+  assert.match(source, /request\.onsuccess=\(\)=>\{result=request\.result;\}/);
+  assert.match(source, /tx\.oncomplete=\(\)=>\{db\.close\(\);resolve\(result\);\}/);
+  assert.match(source, /tx\.onabort=\(\)=>\{db\.close\(\);reject\(/);
+  assert.doesNotMatch(source, /request\.onsuccess=\(\)=>resolve\(request\.result\)/);
+});
+
 test("Server Audit viewer reads the audit_log table written by the server trigger", () => {
   assert.match(html, /sb\.from\("audit_log"\)\.select\("id,table_name,record_id,action,actor_user_id,changed_at"\)/);
   assert.doesNotMatch(html, /sb\.from\("audit_events"\)/);
