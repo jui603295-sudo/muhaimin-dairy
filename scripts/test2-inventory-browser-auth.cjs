@@ -3,7 +3,7 @@
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 
-const baseURL = process.env.TEST2_E2E_BASE_URL;
+const baseURL = process.env.TEST2_E2E_BASE_URL || "https://muhaimin-dairy-git-fix-feed-agro-vet-busine-f796b6-chatgpt-36f0.vercel.app";
 const email = process.env.TEST2_MAIN_ADMIN_EMAIL;
 const password = process.env.TEST2_MAIN_ADMIN_PASSWORD;
 
