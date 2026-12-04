@@ -204,3 +204,18 @@ Read-only GitHub compare audit was performed for the principal integration branc
 - PR #39 compares against `main` as diverged (3 ahead / 56 behind), touching `index.html` and a GPS migration. It requires current-main reconciliation before it can be considered.
 
 **Merge policy:** no bulk merge. For each candidate, verify exact base/head, changed-file overlap, merge conflict state, latest CI on the exact head SHA, migration ordering/preflight, and TEST 2 runtime evidence. A successful static workflow alone is insufficient. No branch rebase, migration execution, PR merge, or Production action was performed by this audit.
+
+
+## TEST 2 read-only environment preflight — 2026-12-05
+
+Project `wpomsmvzylrembojdsxd` was inspected using read-only Supabase metadata/SQL only:
+
+- Project status: `ACTIVE_HEALTHY`; PostgreSQL 17.11.0.011.
+- Current TEST 2 counts: Auth users 1; `app_user_roles` 1; `app_users` 0; Branches 1; Farmers 1; Milk Collections 2.
+- Feed/Agro/Veterinary Purchase and Sale tables currently contain 0 rows. Therefore no populated-ledger purchase/sale reconciliation can be claimed from current TEST 2 data.
+- Private Storage buckets `muhaimin-branch-photos` and `muhaimin-farmer-photos` both exist, are non-public, have 5 MiB limits and allow JPEG/PNG/WebP. Current object counts are 0 in both buckets. Bucket configuration is verified; upload/readback is not.
+- Branch-membership tables, helper and assign/revoke functions exist; six private indexes were found. Membership and audit tables currently contain 0 rows. However, the repository migration `20261128010000_branch_membership_authorization_v1.sql` is not present in the TEST 2 migration history. This is a migration-history/schema-drift item requiring careful reconciliation; do not blindly reapply or mark it complete until the live object definitions and migration ledger are reconciled.
+- Security/performance advisor findings: leaked-password protection disabled (warning); seven multiple-permissive-policy performance findings (four operational branch/Main Admin SELECT overlaps and three referral SELECT overlaps); six unindexed foreign keys (info); `private.tenant_invitations` has RLS enabled with no policy (info/closed access). These require classification and least-risk remediation; no changes were made.
+- TEST 2 Browser/Auth workflow #106 on commit `711244d2949d8ced6e25b48fd903f318508d47d6` again failed only at the protected-secret preflight; Playwright, Chromium and browser/JWT checks were skipped. Validation #439 on the same commit completed **SUCCESS** (static checks only).
+
+**Acceptance status:** Supabase project health and static schema/bucket configuration are verified. Real Auth/JWT session, private photo upload/download, Branch/Farmer save-edit-reload, staff JWT/RLS, and real device offline replay remain unverified. No SQL write, migration, Storage object upload, Auth mutation, PR merge, or Production action was performed during this preflight.
