@@ -249,3 +249,24 @@ The repository migration `supabase/migrations/20261128010000_branch_membership_a
 **Other acceptance gates remain:** Browser/Auth run #108 was blocked at protected-secret preflight; actual Auth/JWT, Storage upload/download, Branch/Farmer save-edit-reload, staff JWT/RLS, and real-device offline tests are still NOT RUN or unverified. Required repository Actions secrets remain owner-managed and must never be sent in chat.
 
 **Actions taken:** read-only TEST 2 metadata/catalog queries and GitHub file/PR reads only. No SQL writes, migration execution, Auth/Storage mutation, PR merge, Production access/change, or deployment.
+
+
+## Central administration identity decision — 2026-12-05
+
+The project owner has selected one canonical administration mailbox for future Muhaimin Dairy administration. The mailbox value must be stored only in protected account settings and the GitHub Actions repository secret `TEST2_MAIN_ADMIN_EMAIL`; do not hardcode or publish the address in source code, public documentation, logs, screenshots, or issue comments. The paired `TEST2_MAIN_ADMIN_PASSWORD` must remain a protected secret and must never be shared in chat.
+
+**Current verification (read-only):**
+- The connected GitHub identity is still `jui603295-sudo`, with the currently connected account email belonging to the original project Gmail. The repository owner remains `jui603295-sudo`; no ownership transfer or collaborator change was performed.
+- Supabase organization `ymcesgoosqknkwcoapnr` is still named `jui603295-sudo's Org` on the Free plan. Both Production (`hhqshslzoznwyprhjzia`) and TEST 2 (`wpomsmvzylrembojdsxd`) are listed under that organization. No organization membership, project ownership, Auth user, role, or Production setting was changed.
+- A read-only lookup in TEST 2 found no `auth.users` / `app_user_roles` record for the owner-selected mailbox at verification time. Therefore its Supabase Auth account and `main_admin` role are **NOT ESTABLISHED**.
+- GitHub repository Actions secrets cannot be set through the available repository read/write workflow here. The repository owner must configure the protected TEST 2 email and password secrets in GitHub Settings. Never paste the password into chat.
+- Vercel account/project ownership has not yet been verified; connect the Vercel integration and verify the existing project before changing team membership or ownership.
+
+**Required safe cutover order:**
+1. Verify the selected mailbox can sign in to GitHub, Supabase and Vercel, with recovery methods and two-step verification enabled.
+2. Add it as an owner/admin through each provider's supported account/team controls; verify access in a fresh session before removing or downgrading any previous account.
+3. Create/confirm the matching TEST 2 Supabase Auth user, then grant `main_admin` through the repository's approved authorization workflow. Do not self-assert a role through editable user metadata or ad-hoc SQL.
+4. Set the two TEST 2 repository Actions secrets from the dedicated TEST 2 account, then run the Browser/Auth workflow and require real JWT evidence.
+5. Keep Production isolated. No Production role changes, project transfer, SQL, migration, or deployment is authorized by this TEST 2 identity decision.
+
+**Status:** CANONICAL ADMIN MAILBOX SELECTED / PROVIDER OWNERSHIP CUTOVER PENDING / TEST 2 AUTH ROLE NOT ESTABLISHED / BROWSER-AUTH BLOCKED. This is an identity governance record, not proof that any provider account has already been transferred.
