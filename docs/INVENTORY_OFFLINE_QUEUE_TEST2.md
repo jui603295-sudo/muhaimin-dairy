@@ -78,6 +78,6 @@ The inventory lot/batch test suite checks:
 - IndexedDB is local browser storage, not encrypted application-level storage.
 - Clearing browser data or losing the device can remove unsynced transactions; this is not a substitute for backup.
 - Staff/branch-level queue authorization is not implemented. Replay is Main Admin only.
-- No conflict-resolution UI exists yet; `needs_review` items remain queued and are not silently discarded.
+- Main Admin Conflict Review UI is implemented: it compares the local queued payload with the current server snapshot, permits copying the local payload, or discarding only the local pending copy after rechecking the server row. It does not overwrite the server row or perform automatic merge. Real-browser acceptance of this UI remains pending.
 - Offline sale edits are blocked by design.
 - This feature does not complete offline synchronization for all app modules.
