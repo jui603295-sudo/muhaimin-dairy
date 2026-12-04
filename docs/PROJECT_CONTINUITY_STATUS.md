@@ -3,7 +3,7 @@
 **Last verified:** 2026-12-05 (latest TEST 2 metadata audit)  
 **Repository:** https://github.com/jui603295-sudo/muhaimin-dairy  
 **Current integration PR:** #92 — TEST 2 Feed / Agro / Veterinary workflows  
-**Current PR head:** `c4635cc873ec4fac90ec90419757a9b7b972f8f3`  
+**Current PR head:** latest branch tip; see live PR #92 commit list  
 **Environment boundary:** TEST 2 only. Production must remain unchanged.
 
 এই নথি প্রকল্পের বর্তমান যাচাইকৃত অবস্থা, কাজের নথি, প্রমাণ, অসম্পূর্ণ গ্রহণযোগ্যতা পরীক্ষা এবং পরবর্তী নির্ভরতা এক জায়গায় নির্দেশ করে। এটি কোনো ফিচারকে শুধু কোড লেখা বা Static CI পাসের কারণে সম্পূর্ণ ঘোষণা করে না। বিস্তারিত প্রযুক্তিগত নকশা নিজ নিজ নথিতেই থাকবে; এই নথি তাদের সমন্বিত সূচি ও বর্তমান gate।
