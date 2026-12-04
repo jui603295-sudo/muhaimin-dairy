@@ -270,3 +270,18 @@ The project owner has selected one canonical administration mailbox for future M
 5. Keep Production isolated. No Production role changes, project transfer, SQL, migration, or deployment is authorized by this TEST 2 identity decision.
 
 **Status:** CANONICAL ADMIN MAILBOX SELECTED / PROVIDER OWNERSHIP CUTOVER PENDING / TEST 2 AUTH ROLE NOT ESTABLISHED / BROWSER-AUTH BLOCKED. This is an identity governance record, not proof that any provider account has already been transferred.
+
+
+## Follow-up verification — 2026-12-05 (PR #92 head 913e80d)
+
+Read-only follow-up performed against the current PR #92 head and TEST 2 only:
+
+- Current PR #92 head observed: `913e80dd694bf255b9bb35e4bbdd2f95edfb5d58`; PR remains **Open / Draft / Unmerged**.
+- GitHub Actions validation run #450 (run ID `47411115808`) completed **SUCCESS**. Its static checks, including HTML/PWA validation, Branch/Farmer GPS and edit regressions, private Storage policy/flow tests, Feed/Agro/Veterinary inventory regressions, branch-membership authorization regressions, and browser harness syntax check, all passed. This is static/regression evidence only.
+- TEST 2 Browser/Auth run #117 (run ID `47411116066`) is **BLOCKED / NOT RUN**: protected-secret preflight failed. Playwright install, Chromium install, and actual browser/JWT checks were skipped. This is not an Auth or browser PASS.
+- A fresh read-only TEST 2 query for the selected administrative mailbox returned 0 matching `auth.users` rows and 0 matching `main_admin` role rows in `app_user_roles`. TEST 2 Auth user and Main Admin role remain **NOT ESTABLISHED**.
+- Supabase project inventory reports TEST 2 `wpomsmvzylrembojdsxd` as `ACTIVE_HEALTHY`; Production `hhqshslzoznwyprhjzia` was not queried or changed in this follow-up.
+
+**Next owner-controlled gate:** configure `TEST2_MAIN_ADMIN_EMAIL` and `TEST2_MAIN_ADMIN_PASSWORD` as GitHub Actions repository secrets using a dedicated TEST 2 account, never by sending credentials in chat. Then rerun `.github/workflows/test2-browser-auth.yml`. No password, OTP, token, or secret was accessed or recorded here.
+
+**Actions taken:** read-only GitHub PR/workflow and TEST 2 metadata/SQL checks, plus this documentation-only commit on the existing PR #92 branch. No SQL write, Auth/Storage mutation, migration, PR merge, Production access/change, or deployment was performed.
