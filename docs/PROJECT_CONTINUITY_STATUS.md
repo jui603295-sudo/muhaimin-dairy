@@ -189,3 +189,18 @@ GitHub API snapshot checked 2026-12-05: **38 open PRs**. This count is a reposit
 - TEST 2 Browser/Auth workflow run #103 (run ID `47405589500`): **BLOCKED / NOT RUN** at the protected-credentials preflight. The workflow step `Check protected TEST 2 credentials are configured` failed; Playwright dependency install, Chromium install, and read-only browser/JWT checks were skipped.
 - Required owner action remains: add repository Actions secrets `TEST2_MAIN_ADMIN_EMAIL` and `TEST2_MAIN_ADMIN_PASSWORD` for a dedicated TEST 2 Main Admin account, then rerun `.github/workflows/test2-browser-auth.yml`. Never share these values in chat or commit them to the repository; do not use Production credentials.
 - PR #92 remains Draft, Open, and Unmerged. No application/database changes, PR merge, or Production deployment were performed as part of this verification update.
+
+
+## Dependency and mergeability audit — 2026-12-05
+
+Read-only GitHub compare audit was performed for the principal integration branches. These are branch ancestry/diff observations, not merge approval:
+
+- PR #92 targets the PR #91 architecture branch. Its compare reports 90 commits ahead and 0 behind; its 22-file diff includes `index.html`, validation/browser workflows, inventory and branch-membership migrations, tests, and project documentation. Treat it as a stacked integration candidate, not a standalone main-branch merge.
+- PR #91 compares as 4 commits ahead / 1 behind its referral-architecture base. It adds the Feed/Agro/Veterinary architecture document and TEST 2 preflight SQL test. Recheck its base and full ancestry before any merge.
+- PR #79 compares against `main` as diverged (66 ahead / 56 behind) and changes `index.html`, `validate-app.yml`, and TEST 2 migrations/tests. It must not be merged based on its old branch snapshot; first reconcile against the current intended integration base and re-run all gates.
+- PR #78 compares against `main` as diverged (3 ahead / 1 behind) and adds TEST 2 Auth/Storage/Branch/Farmer migration plus workflow changes. Schema preflight and actual TEST 2 browser acceptance remain required.
+- PR #82 compares against its Branch/Farmer edit parent as diverged (4 ahead / 1 behind), with changes to `index.html` and `validate-app.yml`; rebase/reconciliation and regression validation are required.
+- PR #76 is 28 commits ahead of its declared parent and changes `index.html`, workflow and edit-interaction tests. PR #75 is 4 commits ahead of its declared parent and also changes `index.html` and workflow. Preserve their declared sequence; do not flatten or merge out of order.
+- PR #39 compares against `main` as diverged (3 ahead / 56 behind), touching `index.html` and a GPS migration. It requires current-main reconciliation before it can be considered.
+
+**Merge policy:** no bulk merge. For each candidate, verify exact base/head, changed-file overlap, merge conflict state, latest CI on the exact head SHA, migration ordering/preflight, and TEST 2 runtime evidence. A successful static workflow alone is insufficient. No branch rebase, migration execution, PR merge, or Production action was performed by this audit.
