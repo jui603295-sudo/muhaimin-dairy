@@ -1,6 +1,6 @@
 # Muhaimin Projects — Master Checklist
 
-Version: 1.5. This checklist is the single source of truth. An unchecked item is not complete. Record evidence, commit/PR, dependencies and last-tested version before marking LOCKED.
+Version: 1.5. This checklist is the requirements ledger. The current verified project snapshot, active blockers and consolidated workstream index are maintained in [PROJECT_CONTINUITY_STATUS.md](PROJECT_CONTINUITY_STATUS.md). An unchecked item is not complete. Record evidence, commit/PR, dependencies and last-tested version before marking LOCKED.
 
 ## A. Governance and non-disruptive development
 - [ ] GOV-01 Inventory earlier requirements and current implementation.
