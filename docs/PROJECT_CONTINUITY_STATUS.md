@@ -1,9 +1,9 @@
 # মুহাইমিন ডেইরি — প্রকল্পের সমন্বিত ধারাবাহিকতা ও বর্তমান অবস্থা
 
-**Last verified:** 2026-12-05  
+**Last verified:** 2026-12-05 (latest TEST 2 metadata audit)  
 **Repository:** https://github.com/jui603295-sudo/muhaimin-dairy  
 **Current integration PR:** #92 — TEST 2 Feed / Agro / Veterinary workflows  
-**Current PR head:** `91db74b6adebf4ae06915e945744647bc4156b2a`  
+**Current PR head:** `48942f540662ae9b376bb11b7a9b61e88f2ec69b`  
 **Environment boundary:** TEST 2 only. Production must remain unchanged.
 
 এই নথি প্রকল্পের বর্তমান যাচাইকৃত অবস্থা, কাজের নথি, প্রমাণ, অসম্পূর্ণ গ্রহণযোগ্যতা পরীক্ষা এবং পরবর্তী নির্ভরতা এক জায়গায় নির্দেশ করে। এটি কোনো ফিচারকে শুধু কোড লেখা বা Static CI পাসের কারণে সম্পূর্ণ ঘোষণা করে না। বিস্তারিত প্রযুক্তিগত নকশা নিজ নিজ নথিতেই থাকবে; এই নথি তাদের সমন্বিত সূচি ও বর্তমান gate।
@@ -219,3 +219,33 @@ Project `wpomsmvzylrembojdsxd` was inspected using read-only Supabase metadata/S
 - TEST 2 Browser/Auth workflow #106 on commit `711244d2949d8ced6e25b48fd903f318508d47d6` again failed only at the protected-secret preflight; Playwright, Chromium and browser/JWT checks were skipped. Validation #439 on the same commit completed **SUCCESS** (static checks only).
 
 **Acceptance status:** Supabase project health and static schema/bucket configuration are verified. Real Auth/JWT session, private photo upload/download, Branch/Farmer save-edit-reload, staff JWT/RLS, and real device offline replay remain unverified. No SQL write, migration, Storage object upload, Auth mutation, PR merge, or Production action was performed during this preflight.
+
+
+## TEST 2 branch-membership migration drift — detailed read-only comparison (2026-12-05)
+
+**Target:** Supabase TEST 2 only, project `wpomsmvzylrembojdsxd`. Production project `hhqshslzoznwyprhjzia` was not queried or changed during this audit.
+
+The repository migration `supabase/migrations/20261128010000_branch_membership_authorization_v1.sql` was fetched from PR #92 head `48942f540662ae9b376bb11b7a9b61e88f2ec69b` and compared with live PostgreSQL catalog metadata.
+
+| Object | Live TEST 2 evidence | Comparison |
+|---|---|---|
+| `private.branch_memberships` columns/defaults/nullability | 10 expected columns present, including UUID PK/default, role/status, actor and revoke fields | MATCH |
+| `private.branch_membership_audit` columns/defaults/nullability | 8 expected columns present, identity bigint PK, audit fields and timestamp default | MATCH |
+| Constraints | Branch/Auth FKs, unique branch-user key, role/status/action checks, revoked timestamp consistency | MATCH |
+| Indexes | Membership user/status, branch/status/role, PK/unique; audit branch/time and PK | MATCH |
+| RLS | Both private tables have RLS enabled and FORCE RLS enabled | MATCH |
+| Private-table policies | Self-or-Main-Admin membership SELECT; Main-Admin-only audit SELECT | MATCH |
+| Operational branch-member policies | Branches, Farmers, Milk Collections and Farmer Payments policy expressions match the migration intent | MATCH |
+| Private functions | `user_has_branch_role`, `assign_branch_member`, `revoke_branch_member` definitions, SECURITY DEFINER and empty search_path match | MATCH |
+| Public RPC wrappers | Both wrappers are SECURITY INVOKER with empty search_path and delegate to private authorization routines | MATCH |
+| Table grants | `authenticated` has SELECT only; no client INSERT/UPDATE/DELETE grant on either private table | MATCH |
+| Audit identity sequence | Owner is postgres; no client sequence ACL was found | MATCH |
+| User triggers on the two private tables | No user-defined triggers returned by information_schema | MATCH |
+
+**Unresolved discrepancy:** Supabase `list_migrations` does not contain version `20261128010000`, although the corresponding schema objects are present. This is a migration-history discrepancy, not evidence that the live schema is missing. The live definitions are substantially aligned with the repository migration, but a direct re-run would drop/recreate policies and replace functions. No migration was reapplied, no migration-history row was inserted manually, and no live schema object was changed.
+
+**Safe next action:** reconcile the migration ledger through a supported migration-repair workflow after confirming the exact CLI/project-link context and repository migration state. Do not use ad-hoc SQL to insert into Supabase's migration-history table. Until the ledger is reconciled, treat this migration as **SCHEMA PRESENT / HISTORY UNRECONCILED**, not as cleanly applied.
+
+**Other acceptance gates remain:** Browser/Auth run #108 was blocked at protected-secret preflight; actual Auth/JWT, Storage upload/download, Branch/Farmer save-edit-reload, staff JWT/RLS, and real-device offline tests are still NOT RUN or unverified. Required repository Actions secrets remain owner-managed and must never be sent in chat.
+
+**Actions taken:** read-only TEST 2 metadata/catalog queries and GitHub file/PR reads only. No SQL writes, migration execution, Auth/Storage mutation, PR merge, Production access/change, or deployment.
