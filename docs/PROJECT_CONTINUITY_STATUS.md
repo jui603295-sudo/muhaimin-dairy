@@ -112,3 +112,71 @@ For every new task, record:
 ## 8. Current decision
 
 **Continue TEST 2 work; keep PR #92 Draft/open/unmerged; do not change Production.** The immediate external dependency is repository-owner configuration of the two protected TEST 2 secrets. Work that does not require those credentials can continue on isolated TEST 2 branches, but no real browser/JWT, staff access, populated-ledger or device acceptance may be claimed until actually executed.
+
+
+## 9. Open Pull Request inventory — repository-wide integration control
+
+GitHub API snapshot checked 2026-12-05: **38 open PRs**. This count is a repository snapshot, not a statement that all 38 are independently mergeable or ready. The PR list contains multiple stacked base/head branches. Review and integrate by dependency, not by PR number or creation date. Never merge all open PRs as a batch.
+
+### 9.1 Stacked dependency chains visible in PR metadata
+
+- **Feed / Agro / Veterinary:** `#92 → #91 → #85 → #79 → main`. PR #92 targets the branch supplied by #91; #91 targets the branch supplied by #85; #85 targets the TEST 2 auth/client branch supplied by #79. Validate and integrate prerequisites in order, preserving TEST 2 boundary. #92 remains blocked by Main Admin real-browser/JWT acceptance.
+- **Customer referral:** #88 targets the branch from #78; #78 targets `main`. Referral architecture #85 is a separate branch and is also a prerequisite in the inventory chain above. Do not assume #88 is ready merely because it is open.
+- **Customer portal / module architecture:** #84 and #83 both target the TEST 2 auth/client branch from #79. Keep portal features OFF until implementation, access-control and acceptance gates pass.
+- **Branch / Farmer address and GPS:** `#82 → #76 → #75 → #72 → #39 → main`; #77 also targets the #76 branch. #73 and #74 independently target the #39 address-cascade branch. This is a stacked series, not a set of independent main-branch changes.
+- **Farmer address offline/runtime test chain:** `#71 → #70 → #69 → #68 → #67 → main`. PR #66, #65, #64, #63 and #62 each target main independently and may overlap in address-cascade behavior; compare diffs and tests before integrating.
+- **Milk workspace:** #24 and #46 are based on different feature branches; verify whether their CSS/navigation/branding changes overlap before integration.
+- **Other independent candidates:** #81, #48, #49, #51, #31, #37, #41 are based on main or a separate login branch; they still require fresh diff, CI, dependency and regression review.
+
+### 9.2 Full open-PR index (snapshot)
+
+| PR | Scope | Base branch | Head branch | Integration note |
+|---|---|---|---|---|
+| #92 | Feed/Agro/Veterinary schema-compatible workflows | `feat/feed-agro-veterinary-architecture-test2` | `fix/feed-agro-vet-business-workflows-2026-11-28` | Top of inventory stack; browser/JWT blocked |
+| #91 | Feed/Agro/Veterinary architecture | `feat/referral-reward-architecture-test2` | `feat/feed-agro-veterinary-architecture-test2` | Parent of #92 |
+| #89 | Platform architecture governance docs | `feat/referral-reward-architecture-test2` | `docs/platform-architecture-governance-v1` | Compare governance docs with consolidated architecture |
+| #88 | TEST 2 referral/reward foundation | `db/test2-auth-storage-branch-farmer-v1` | `feat/customer-referral-reward-v1-test2` | Depends on #78 base |
+| #87 | Bengali/English language switching | `test/test2-main-admin-auth-client-v1` | `fix/ui-english-language-coverage-test2` | Auth branch dependent; app-wide regression needed |
+| #86 | Farmer original registration timestamp edit | `test/test2-main-admin-auth-client-v1` | `fix/farmer-edit-registration-time-prefill-test2` | Auth branch dependent |
+| #85 | Referral/reward architecture docs | `test/test2-main-admin-auth-client-v1` | `feat/referral-reward-architecture-test2` | Parent base for #91 and #89 |
+| #84 | Customer Portal foundation (features OFF) | `test/test2-main-admin-auth-client-v1` | `feat/customer-portal-foundation-v1` | Auth branch dependent; keep features OFF |
+| #83 | Customer Module architecture docs | `test/test2-main-admin-auth-client-v1` | `feat/customer-module-architecture-v1` | Auth branch dependent |
+| #82 | Branch/Farmer address cascade stabilization | `feat/branch-farmer-edit-update-2026-10-31` | `fix/address-cascade-branch-farmer-v2` | Parent chain #76 |
+| #81 | False-positive Farmer save CI fix | `main` | `fix/ci-false-positive-farmer-handler-2026-11-06` | Independent base; verify tests are genuine |
+| #79 | TEST 2 isolated preview routing | `main` | `test/test2-main-admin-auth-client-v1` | Auth/client foundation branch |
+| #78 | TEST 2 Auth, private photo Storage, Branch/Farmer schema | `main` | `db/test2-auth-storage-branch-farmer-v1` | Base for #88 |
+| #77 | Farmer GPS accuracy/freshness validation | `feat/branch-farmer-edit-update-2026-10-31` | `fix/farmer-gps-quality-revalidation-2026-10-31` | Parallel child of #76 |
+| #76 | Branch/Farmer safe edit/update workflows | `fix/farmer-branch-gps-save-readback-2026-10-31` | `feat/branch-farmer-edit-update-2026-10-31` | Parent chain #82/#77 |
+| #75 | Branch/Farmer GPS metadata persistence/readback | `test/branch-gps-runtime-hardening-2026-10-31` | `fix/farmer-branch-gps-save-readback-2026-10-31` | Parent of #76 |
+| #74 | Bangladesh address cache/download schema validation | `feature/bangladesh-address-cascade-v1` | `fix/address-tree-schema-validation-2026-10-31` | Child of #39 |
+| #73 | Bangladesh address cascade runtime test | `feature/bangladesh-address-cascade-v1` | `test/address-cascade-runtime-2026-10-31` | Child of #39 |
+| #72 | Branch GPS capture/race runtime hardening | `feature/bangladesh-address-cascade-v1` | `test/branch-gps-runtime-hardening-2026-10-31` | Parent of #75 |
+| #71 | Farmer read-only SQL diagnostics | `test/farmer-failed-save-retention-runtime-2026-10-31` | `test/farmer-readonly-sql-diagnostics-2026-10-31` | Top of #67–#70 test chain |
+| #70 | Farmer failed-save form/photo retention runtime test | `test/farmer-address-picker-runtime-2026-10-31` | `test/farmer-failed-save-retention-runtime-2026-10-31` | Parent of #71 |
+| #69 | Farmer address picker exhaustive runtime regression | `test/service-worker-runtime-harness-2026-10-31` | `test/farmer-address-picker-runtime-2026-10-31` | Parent of #70 |
+| #68 | Service Worker runtime behavior tests | `fix/farmer-address-offline-cache-resilience-2026-10-31` | `test/service-worker-runtime-harness-2026-10-31` | Parent of #69 |
+| #67 | Farmer address offline cache resilience | `main` | `fix/farmer-address-offline-cache-resilience-2026-10-31` | Parent of #68 |
+| #66 | Farmer locality selection validation | `main` | `fix/farmer-manual-locality-submit-validation-2026-10-31` | Independent base; overlap review |
+| #65 | Farmer duplicate locality picker options | `main` | `fix/farmer-address-duplicate-locality-options-2026-10-31` | Independent base; overlap review |
+| #64 | Prevent stale manual locality save | `main` | `fix/farmer-manual-locality-stale-value-2026-10-31` | Independent base; overlap review |
+| #63 | Farmer manual locality validation | `main` | `fix/farmer-manual-locality-validation-2026-10-31` | Independent base; overlap review |
+| #62 | Clear stale address cascade values | `main` | `fix/farmer-address-cascade-reset-2026-10-31` | Independent base; overlap review |
+| #51 | Read-only farmer-code uniqueness diagnostics | `main` | `test/farmer-duplicate-code-diagnostics-2026-10-31` | Independent diagnostics |
+| #49 | Farmer module checklist/evidence docs | `main` | `docs/farmer-dev-checklist-register-2026-10-31` | Documentation; reconcile with master checklist |
+| #48 | Read-only Farmer schema preflight for TEST | `main` | `test/farmer-schema-preflight-2026-10-31` | Draft diagnostics |
+| #46 | Milk Center institution name | `fix/milk-workspace-horizontal-single-page-v1` | `fix/milk-center-brand-copy-2026-10-31` | Branding child; verify final approved copy |
+| #41 | Feed top-company list and bilingual Feed module | `fix/login-js-syntax-2026-10-16` | `feature/feed-top10-bilingual-v1` | Older Feed UI; compare with #91/#92 |
+| #39 | Bangladesh address cascade and branch GPS | `main` | `feature/bangladesh-address-cascade-v1` | Parent for address/GPS chain |
+| #37 | Branch live GPS location setting | `main` | `feature/branch-live-location-v1` | Independent; verify consent, freshness and no background capture |
+| #31 | Supabase environment isolation runtime tests | `fix/login-js-syntax-2026-10-16` | `test/supabase-env-isolation-runtime` | Login branch dependent; important TEST2/Production boundary |
+| #24 | Milk Collection workspace single-page navigation | `fix/login-js-syntax-2026-10-16` | `fix/milk-workspace-single-active-page-v2` | Older Milk UI branch; verify against current workspace |
+
+### 9.3 Integration policy for these 38 PRs
+
+1. Do not merge by age, PR number, or GitHub's mergeable flag alone. A PR targeting another open PR's head branch must be integrated through its parent dependency first.
+2. First establish the actual release/integration base and TEST 2 auth foundation; compare each PR's changed files and commit ancestry against the intended base.
+3. For overlapping Farmer address/GPS and Milk workspace changes, choose one canonical implementation after diff/test review; port only missing non-conflicting fixes rather than merging duplicates.
+4. For each candidate: inspect full diff, schema/migration effects, RLS/grants, environment routing, changed-file overlap, CI on the current head, and regression tests for existing working features.
+5. Integrate in small, reversible TEST 2 steps. Re-run relevant CI after each integration. No Production SQL, deployment, bulk merge, or auto-merge.
+6. Close a PR only after proving its changes are already included or superseded, documenting the replacement commit/PR, and obtaining explicit owner approval. Do not close or delete branches just to reduce the count.
+7. This inventory records metadata and dependency relationships only; it does not claim every PR's code has been reviewed or tested. Older CI evidence must be rerun against the candidate integrated head before acceptance.
