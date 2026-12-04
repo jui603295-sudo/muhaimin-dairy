@@ -180,3 +180,12 @@ GitHub API snapshot checked 2026-12-05: **38 open PRs**. This count is a reposit
 5. Integrate in small, reversible TEST 2 steps. Re-run relevant CI after each integration. No Production SQL, deployment, bulk merge, or auto-merge.
 6. Close a PR only after proving its changes are already included or superseded, documenting the replacement commit/PR, and obtaining explicit owner approval. Do not close or delete branches just to reduce the count.
 7. This inventory records metadata and dependency relationships only; it does not claim every PR's code has been reviewed or tested. Older CI evidence must be rerun against the candidate integrated head before acceptance.
+
+
+## Latest verification update — 2026-12-05
+
+- PR #92 head commit: `83ba0769cddae7ffc631d96793e67497c5d527ef`.
+- Validation workflow run #436 (run ID `47405589420`): **SUCCESS** on the above head commit. This is static validation only; it does not establish real-browser, JWT, RLS, device-offline, or populated-ledger acceptance.
+- TEST 2 Browser/Auth workflow run #103 (run ID `47405589500`): **BLOCKED / NOT RUN** at the protected-credentials preflight. The workflow step `Check protected TEST 2 credentials are configured` failed; Playwright dependency install, Chromium install, and read-only browser/JWT checks were skipped.
+- Required owner action remains: add repository Actions secrets `TEST2_MAIN_ADMIN_EMAIL` and `TEST2_MAIN_ADMIN_PASSWORD` for a dedicated TEST 2 Main Admin account, then rerun `.github/workflows/test2-browser-auth.yml`. Never share these values in chat or commit them to the repository; do not use Production credentials.
+- PR #92 remains Draft, Open, and Unmerged. No application/database changes, PR merge, or Production deployment were performed as part of this verification update.
