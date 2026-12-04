@@ -2,9 +2,9 @@ name: Validate Muhaimin Dairy
 
 on:
   pull_request:
-    branches: [main, "feature/bangladesh-address-cascade-v1", "test/branch-gps-runtime-hardening-2026-10-31", "fix/farmer-branch-gps-save-readback-2026-10-31", "fix/farmer-gps-quality-revalidation-2026-10-31", "feat/branch-farmer-edit-update-2026-10-31"]
+    branches: [main, "feature/bangladesh-address-cascade-v1", "test/branch-gps-runtime-hardening-2026-10-31", "fix/farmer-branch-gps-save-readback-2026-10-31", "fix/farmer-gps-quality-revalidation-2026-10-31", "feat/branch-farmer-edit-update-2026-10-31", "feat/feed-agro-veterinary-architecture-test2"]
   push:
-    branches: ["fix/runtime-js-2026-10-16", "test/test2-main-admin-auth-client-v1"]
+    branches: ["fix/runtime-js-2026-10-16", "test/test2-main-admin-auth-client-v1", "fix/feed-agro-vet-business-workflows-2026-11-28"]
 
 permissions:
   contents: read
@@ -169,7 +169,7 @@ jobs:
 
           const sw = fs.readFileSync('sw.js', 'utf8');
           new Function(sw);
-          if (!/const CACHE_NAME = "muhaimin-v4"/.test(sw) ||
+          if (!/const CACHE_NAME = "muhaimin-v5"/.test(sw) ||
               !/const SUPABASE_JS = "https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"/.test(sw) ||
               !/cache\.add\(SUPABASE_JS\)/.test(sw) ||
               !/url\.href === SUPABASE_JS/.test(sw)) {
@@ -268,3 +268,12 @@ jobs:
 
       - name: Test private Branch and Farmer photo upload flow
         run: node --test scripts/test-private-photo-storage-flow.test.cjs
+
+      - name: Test Feed, Agro, and Veterinary lot/batch UI and RLS regression coverage
+        run: node --test scripts/test-inventory-lot-ui.test.cjs
+
+      - name: Test TEST 2 branch membership authorization and Conflict Review coverage
+        run: node --test scripts/test-branch-membership-authorization.test.cjs
+
+      - name: Check read-only TEST 2 browser/Auth E2E harness syntax
+        run: node --check scripts/test2-inventory-browser-auth.cjs

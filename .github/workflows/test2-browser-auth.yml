@@ -1,0 +1,59 @@
+name: TEST 2 Browser and Authenticated JWT
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["fix/feed-agro-vet-business-workflows-2026-11-28"]
+  pull_request:
+    branches: ["feat/feed-agro-veterinary-architecture-test2"]
+
+permissions:
+  contents: read
+
+jobs:
+  browser-auth:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out TEST branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check protected TEST 2 credentials are configured
+        id: preflight
+        env:
+          TEST2_E2E_BASE_URL: https://muhaimin-dairy-git-fix-feed-agro-vet-busine-f796b6-chatgpt-36f0.vercel.app
+          TEST2_MAIN_ADMIN_EMAIL: ${{ secrets.TEST2_MAIN_ADMIN_EMAIL }}
+          TEST2_MAIN_ADMIN_PASSWORD: ${{ secrets.TEST2_MAIN_ADMIN_PASSWORD }}
+        run: |
+          if [ -z "$TEST2_MAIN_ADMIN_EMAIL" ] || [ -z "$TEST2_MAIN_ADMIN_PASSWORD" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Browser/Auth JWT E2E — BLOCKED"
+              echo "Required repository secrets are missing: TEST2_MAIN_ADMIN_EMAIL and/or TEST2_MAIN_ADMIN_PASSWORD."
+              echo "Add both secrets as described in docs/TEST2_INVENTORY_BROWSER_AUTH_RUNBOOK.md, then rerun this workflow."
+              echo "No credentials or tokens were printed. Browser/JWT checks were not executed."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install pinned Playwright dependency
+        if: steps.preflight.outputs.ready == 'true'
+        run: npm install --no-save --package-lock=false playwright@1.56.1
+
+      - name: Install Chromium
+        if: steps.preflight.outputs.ready == 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Run read-only TEST 2 browser and JWT checks
+        if: steps.preflight.outputs.ready == 'true'
+        env:
+          TEST2_E2E_BASE_URL: https://muhaimin-dairy-git-fix-feed-agro-vet-busine-f796b6-chatgpt-36f0.vercel.app
+          TEST2_MAIN_ADMIN_EMAIL: ${{ secrets.TEST2_MAIN_ADMIN_EMAIL }}
+          TEST2_MAIN_ADMIN_PASSWORD: ${{ secrets.TEST2_MAIN_ADMIN_PASSWORD }}
+        run: node scripts/test2-inventory-browser-auth.cjs

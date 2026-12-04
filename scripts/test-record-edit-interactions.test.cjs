@@ -171,7 +171,7 @@ test("Update writes to the selected row ID and only clears edit state after conf
     Error, String
   };
   vm.runInNewContext(extractFunction("updateRow"), context);
-  await vm.runInNewContext("updateRow('branches','branch-42',{name:'সংশোধিত'}, {})", context);
+  await vm.runInNewContext("updateRow('branches','branch-42',{name:'সংশোধিত'}, {id:'branchForm'})", context);
   assert.deepEqual(calls.map(x=>x[0]), ["from","update","eq","select","maybeSingle","clear","log","toast","loadAll"]);
   assert.deepEqual(calls[2], ["eq","id","branch-42"]);
 });
@@ -374,7 +374,7 @@ test("Confirmed update stays successful when the follow-up list refresh fails", 
     lang(){return "bn";},async loadAll(){throw new Error("offline");},Error,String
   };
   vm.runInNewContext(extractFunction("updateRow"),context);
-  await vm.runInNewContext("updateRow('branches','branch-42',{name:'পরিবর্তিত'}, {})",context);
+  await vm.runInNewContext("updateRow('branches','branch-42',{name:'পরিবর্তিত'}, {id:'branchForm'})",context);
   assert.match(notices[0],/সফলভাবে আপডেট হয়েছে/);
   assert.match(notices[1],/রেকর্ড আপডেট হয়েছে, তবে তালিকা রিফ্রেশ হয়নি/);
 });

@@ -1,0 +1,287 @@
+# মুহাইমিন ডেইরি — প্রকল্পের সমন্বিত ধারাবাহিকতা ও বর্তমান অবস্থা
+
+**Last verified:** 2026-12-05 (latest TEST 2 metadata audit)  
+**Repository:** https://github.com/jui603295-sudo/muhaimin-dairy  
+**Current integration PR:** #92 — TEST 2 Feed / Agro / Veterinary workflows  
+**Current PR head:** latest branch tip; see live PR #92 commit list  
+**Environment boundary:** TEST 2 only. Production must remain unchanged.
+
+এই নথি প্রকল্পের বর্তমান যাচাইকৃত অবস্থা, কাজের নথি, প্রমাণ, অসম্পূর্ণ গ্রহণযোগ্যতা পরীক্ষা এবং পরবর্তী নির্ভরতা এক জায়গায় নির্দেশ করে। এটি কোনো ফিচারকে শুধু কোড লেখা বা Static CI পাসের কারণে সম্পূর্ণ ঘোষণা করে না। বিস্তারিত প্রযুক্তিগত নকশা নিজ নিজ নথিতেই থাকবে; এই নথি তাদের সমন্বিত সূচি ও বর্তমান gate।
+
+## 1. অপরিবর্তনীয় উন্নয়ন ও নিরাপত্তা নীতি
+
+- একমাত্র GitHub repository: `jui603295-sudo/muhaimin-dairy`।
+- সব চলমান পরিবর্তন TEST 2 branch/Preview-এ সীমাবদ্ধ।
+- Production Supabase ref `hhqshslzoznwyprhjzia`-তে SQL, schema, data বা settings পরিবর্তন করা যাবে না।
+- TEST 2 Supabase ref: `wpomsmvzylrembojdsxd`।
+- কোনো কার্যকর ফিচার সরানো/প্রতিস্থাপন নয়; focused, backward-compatible change অগ্রাধিকার।
+- PR merge, Production deploy বা live migration-এর আগে প্রমাণসহ আলাদা স্পষ্ট অনুমোদন আবশ্যক।
+- কোনো secret, password, OTP, access token বা service-role key source code, issue, chat বা log-এ রাখা যাবে না।
+- AI হবে পরামর্শ/বিশ্লেষণ সহায়ক; অর্থপ্রদান, অনুমোদন, কর্মী-অধিকার বা গুরুত্বপূর্ণ হিসাবের সিদ্ধান্ত নিজে কার্যকর করবে না।
+- প্রতিটি কাজের অবস্থা আলাদা করে লিখতে হবে: PLANNED / IN PROGRESS / CODE COMPLETE / TEST PASSED / LOCKED / BLOCKED। Static validation-কে real browser, JWT, RLS বা device acceptance হিসেবে দেখানো যাবে না।
+
+## 2. বর্তমান integration snapshot
+
+| Area | Current evidence | Status | Remaining acceptance |
+|---|---|---|---|
+| App source and static regression | Validation workflow #428, head SHA above, conclusion success | TEST PASSED (static only) | Real browser/device and backend acceptance remain separate |
+| Feed / Agro / Veterinary purchase, sale, lot and FEFO | PR #92 implementation and SQL rollback/concurrency tests documented | CODE COMPLETE / SQL TESTED | Real browser Main Admin JWT; populated-ledger reconciliation |
+| Inventory offline queue | IndexedDB v2, stable UUID, Main Admin replay guard, conflict hold/review, server reconciliation | CODE COMPLETE (TEST 2 branch) | Real device close/reopen, offline replay, lost-response duplicate test |
+| Lot/allocation RLS and audit | TEST 2 SQL tests and grants/policies documented | SQL TESTED | Real browser JWT acceptance |
+| Branch membership authorization | TEST 2 transaction tests for assignment/revoke, audit, branch isolation and write denial | SQL TESTED | Staff real JWT, tenant ownership mapping and operational role acceptance |
+| Tenant ownership | Foundation and compatibility map exist | IN PROGRESS | T1–T6 mapping/preflight; stop if ownership mapping is ambiguous |
+| Browser/Auth Main Admin E2E | Run #95, attempt 6, preflight failed because both required secrets were empty; browser steps skipped | BLOCKED / NOT RUN | Repository owner adds the two TEST 2 secrets, then a new run must execute |
+| Staff/non-admin authorization E2E | Not established by Main Admin run | NOT RUN | Real staff JWT and branch-scoped access tests |
+| Production release | No approval or release evidence | NOT AUTHORIZED | All release gates, recovery evidence and explicit approval |
+
+### Latest CI evidence
+
+- **Validation #428:** `46097950566` — success on `91db74b6adebf4ae06915e945744647bc4156b2a`. This is static/regression evidence only.
+- **Browser/Auth #95:** `46097950587`, attempt 6 — failure at credential preflight. The log reported both `TEST2_MAIN_ADMIN_EMAIL` and `TEST2_MAIN_ADMIN_PASSWORD` empty. Playwright install, Chromium install and real browser/JWT checks were skipped. This is NOT RUN, not an application-code failure and not a test PASS.
+- **PR #92:** open, Draft, unmerged. Mergeable=true is GitHub metadata, not release approval.
+
+## 3. Single next dependency — Main Admin browser/JWT
+
+A repository owner must add these exact **Repository Secrets** for the existing TEST 2 Main Admin account only:
+
+- `TEST2_MAIN_ADMIN_EMAIL`
+- `TEST2_MAIN_ADMIN_PASSWORD`
+
+GitHub path: Repository → Settings → Secrets and variables → Actions → Secrets → New repository secret.
+
+Do not use a Production account. Do not send the values to anyone or commit them. After both secrets are added, run the workflow **TEST 2 Browser and Authenticated JWT** using the workflow page:
+
+https://github.com/jui603295-sudo/muhaimin-dairy/actions/workflows/test2-browser-auth.yml
+
+A new successful workflow must show that the browser session resolves as `main_admin`, can read the six lot/allocation tables, renders the three lot ledgers and batch fields, reads the server audit viewer, and has no page-level JavaScript errors. The harness is read-only.
+
+Until then, do not repeatedly rerun the workflow: the same missing-secret preflight will block it again.
+
+## 4. Consolidated workstream index
+
+| Workstream | Primary document / implementation | Current boundary |
+|---|---|---|
+| Overall requirements, release gate and evidence vocabulary | `docs/MASTER_CHECKLIST.md`, `docs/DEVELOPMENT_POLICY.md` | Master checklist remains the requirements ledger; this file is the current project snapshot |
+| Feed / Agro / Veterinary architecture | `docs/FEED_AGRO_VETERINARY_ARCHITECTURE_V1.md` | TEST 2 branch; PR #92 |
+| Inventory offline queue and reconciliation | `docs/INVENTORY_OFFLINE_QUEUE_TEST2.md` | Feed/Agro/Vet Purchase/Sale only; not whole-app offline completion |
+| Browser and Main Admin JWT | `docs/TEST2_INVENTORY_BROWSER_AUTH_RUNBOOK.md`, `scripts/test2-inventory-browser-auth.cjs`, `.github/workflows/test2-browser-auth.yml` | Blocked until owner configures secrets |
+| Branch membership and branch-scoped access | `docs/TEST2_BRANCH_MEMBERSHIP_AUTHORIZATION.md` | SQL foundation tested; staff JWT and tenant cutover remain open |
+| Tenant ownership mapping | `docs/TENANT_OWNERSHIP_COMPATIBILITY_MAP.md`, tenant migrations and tests under `supabase/` | Do not perform tenant cutover while any ownership mapping is ambiguous |
+| Auth / Storage / Branch / Farmer evidence | `docs/TEST2_AUTH_STORAGE_EVIDENCE.md` | Keep real sign-in, private storage readback and record save/edit/reload evidence separate |
+| Milk Collection acceptance | `docs/MILK_COLLECTION_V3_TEST_RUNBOOK.md`, `docs/MILK_COLLECTION_TEST_EVIDENCE_TEMPLATE.md`, related SQL preflight | Separate acceptance stream; do not infer from inventory CI |
+| Customer Portal and referral | `docs/REFERRAL_REWARD_ARCHITECTURE_V1.md`, `docs/REFERRAL_REWARD_TEST2_SCHEMA_ASSESSMENT.md` and customer architecture branches | Architecture/design only unless implementation and acceptance evidence explicitly say otherwise |
+| Device roles and login | `docs/10-device-login-and-roles.md` | Real role/JWT proof required; SQL claim simulation is not a substitute |
+| Security findings | `docs/security-audit-findings-2026-10-17.md` plus latest TEST 2 advisor checks | Recheck before release; do not silently treat known warnings as resolved |
+
+## 5. PR #92 implementation summary and limits
+
+PR #92 currently contains the TEST 2 Feed, Agro and Veterinary work: purchase batch/manufacture/expiry fields; lot ledgers; FEFO allocation; purchase/sale edit safeguards; audit triggers and audit viewer; internal trigger function privilege restrictions; offline queue with stable UUID/idempotency and conflict review; server-side quantity/amount reconciliation; and branch-membership authorization foundation.
+
+Evidence recorded in the PR includes SQL rollback tests, lot/allocation RLS/grant checks, audit-trigger tests, and concurrent oversell tests in all three modules. The six purchase/sale financial tables were empty during the amount-mismatch check, so that check is not populated-ledger proof.
+
+Important limits:
+- IndexedDB is device-local browser storage, not a backup or app-level encrypted vault.
+- Clearing browser data or losing a device can remove unsynced queue entries.
+- Staff/branch offline replay is disabled; replay is Main Admin only.
+- Offline queue scope is Feed/Agro/Veterinary Purchase and Sale, not all modules.
+- Offline Sale UPDATE is blocked pending online FEFO/stock revalidation.
+- Empty-table checks do not prove populated-ledger reconciliation.
+- Current branch membership authorization is not final multi-tenant authorization; operational Branch rows do not yet have the final tenant ownership cutover.
+
+## 6. Ordered next-work plan
+
+1. **Unblock Main Admin browser/JWT:** owner configures both TEST 2 secrets; execute a fresh workflow and inspect its real logs.
+2. **Resolve any real-browser failures:** fix only demonstrated defects, keep read-only test behavior, rerun the failed test and affected regression checks.
+3. **Real-device offline acceptance:** test queue persistence across PWA close/reopen, Purchase/Sale replay, lost-response retry, duplicate prevention, expired/insufficient stock hold, and per-user queue isolation.
+4. **Populated-ledger reconciliation:** use approved TEST 2 fixtures, reconcile purchase quantities, lot received/remaining values, sale allocations, totals and dues; clean fixtures safely after evidence.
+5. **Staff/branch real JWT:** prove assigned vs unassigned branch visibility and denied writes for each permitted role; do not enable staff offline replay before this passes.
+6. **Tenant mapping gate:** complete T1–T6 ownership map and preflight; stop rather than guess any ambiguous historical row.
+7. **Cross-module integration audit:** verify module navigation, shared identity, reports, finance boundaries, audit, settings and backup behavior without removing working functionality.
+8. **Release readiness:** restore drill, backup evidence, security review, monitoring/incident plan, migration/rollback plan, customer smoke test, explicit approval. Only then consider PR merge or Production release.
+
+## 7. Evidence record format
+
+For every new task, record:
+
+- **What:** requirement ID, module and exact behavior.
+- **How:** branch/commit, files, TEST 2 migration or workflow and test method.
+- **Proof:** run URL, SQL output summary, screenshot/log reference, record counts and expected-vs-actual result.
+- **Retest timing:** after code/schema changes, after a failed gate is fixed, and before release.
+- **Status:** one of the policy status values; include residual risk and blocker.
+
+## 8. Current decision
+
+**Continue TEST 2 work; keep PR #92 Draft/open/unmerged; do not change Production.** The immediate external dependency is repository-owner configuration of the two protected TEST 2 secrets. Work that does not require those credentials can continue on isolated TEST 2 branches, but no real browser/JWT, staff access, populated-ledger or device acceptance may be claimed until actually executed.
+
+
+## 9. Open Pull Request inventory — repository-wide integration control
+
+GitHub API snapshot checked 2026-12-05: **38 open PRs**. This count is a repository snapshot, not a statement that all 38 are independently mergeable or ready. The PR list contains multiple stacked base/head branches. Review and integrate by dependency, not by PR number or creation date. Never merge all open PRs as a batch.
+
+### 9.1 Stacked dependency chains visible in PR metadata
+
+- **Feed / Agro / Veterinary:** `#92 → #91 → #85 → #79 → main`. PR #92 targets the branch supplied by #91; #91 targets the branch supplied by #85; #85 targets the TEST 2 auth/client branch supplied by #79. Validate and integrate prerequisites in order, preserving TEST 2 boundary. #92 remains blocked by Main Admin real-browser/JWT acceptance.
+- **Customer referral:** #88 targets the branch from #78; #78 targets `main`. Referral architecture #85 is a separate branch and is also a prerequisite in the inventory chain above. Do not assume #88 is ready merely because it is open.
+- **Customer portal / module architecture:** #84 and #83 both target the TEST 2 auth/client branch from #79. Keep portal features OFF until implementation, access-control and acceptance gates pass.
+- **Branch / Farmer address and GPS:** `#82 → #76 → #75 → #72 → #39 → main`; #77 also targets the #76 branch. #73 and #74 independently target the #39 address-cascade branch. This is a stacked series, not a set of independent main-branch changes.
+- **Farmer address offline/runtime test chain:** `#71 → #70 → #69 → #68 → #67 → main`. PR #66, #65, #64, #63 and #62 each target main independently and may overlap in address-cascade behavior; compare diffs and tests before integrating.
+- **Milk workspace:** #24 and #46 are based on different feature branches; verify whether their CSS/navigation/branding changes overlap before integration.
+- **Other independent candidates:** #81, #48, #49, #51, #31, #37, #41 are based on main or a separate login branch; they still require fresh diff, CI, dependency and regression review.
+
+### 9.2 Full open-PR index (snapshot)
+
+| PR | Scope | Base branch | Head branch | Integration note |
+|---|---|---|---|---|
+| #92 | Feed/Agro/Veterinary schema-compatible workflows | `feat/feed-agro-veterinary-architecture-test2` | `fix/feed-agro-vet-business-workflows-2026-11-28` | Top of inventory stack; browser/JWT blocked |
+| #91 | Feed/Agro/Veterinary architecture | `feat/referral-reward-architecture-test2` | `feat/feed-agro-veterinary-architecture-test2` | Parent of #92 |
+| #89 | Platform architecture governance docs | `feat/referral-reward-architecture-test2` | `docs/platform-architecture-governance-v1` | Compare governance docs with consolidated architecture |
+| #88 | TEST 2 referral/reward foundation | `db/test2-auth-storage-branch-farmer-v1` | `feat/customer-referral-reward-v1-test2` | Depends on #78 base |
+| #87 | Bengali/English language switching | `test/test2-main-admin-auth-client-v1` | `fix/ui-english-language-coverage-test2` | Auth branch dependent; app-wide regression needed |
+| #86 | Farmer original registration timestamp edit | `test/test2-main-admin-auth-client-v1` | `fix/farmer-edit-registration-time-prefill-test2` | Auth branch dependent |
+| #85 | Referral/reward architecture docs | `test/test2-main-admin-auth-client-v1` | `feat/referral-reward-architecture-test2` | Parent base for #91 and #89 |
+| #84 | Customer Portal foundation (features OFF) | `test/test2-main-admin-auth-client-v1` | `feat/customer-portal-foundation-v1` | Auth branch dependent; keep features OFF |
+| #83 | Customer Module architecture docs | `test/test2-main-admin-auth-client-v1` | `feat/customer-module-architecture-v1` | Auth branch dependent |
+| #82 | Branch/Farmer address cascade stabilization | `feat/branch-farmer-edit-update-2026-10-31` | `fix/address-cascade-branch-farmer-v2` | Parent chain #76 |
+| #81 | False-positive Farmer save CI fix | `main` | `fix/ci-false-positive-farmer-handler-2026-11-06` | Independent base; verify tests are genuine |
+| #79 | TEST 2 isolated preview routing | `main` | `test/test2-main-admin-auth-client-v1` | Auth/client foundation branch |
+| #78 | TEST 2 Auth, private photo Storage, Branch/Farmer schema | `main` | `db/test2-auth-storage-branch-farmer-v1` | Base for #88 |
+| #77 | Farmer GPS accuracy/freshness validation | `feat/branch-farmer-edit-update-2026-10-31` | `fix/farmer-gps-quality-revalidation-2026-10-31` | Parallel child of #76 |
+| #76 | Branch/Farmer safe edit/update workflows | `fix/farmer-branch-gps-save-readback-2026-10-31` | `feat/branch-farmer-edit-update-2026-10-31` | Parent chain #82/#77 |
+| #75 | Branch/Farmer GPS metadata persistence/readback | `test/branch-gps-runtime-hardening-2026-10-31` | `fix/farmer-branch-gps-save-readback-2026-10-31` | Parent of #76 |
+| #74 | Bangladesh address cache/download schema validation | `feature/bangladesh-address-cascade-v1` | `fix/address-tree-schema-validation-2026-10-31` | Child of #39 |
+| #73 | Bangladesh address cascade runtime test | `feature/bangladesh-address-cascade-v1` | `test/address-cascade-runtime-2026-10-31` | Child of #39 |
+| #72 | Branch GPS capture/race runtime hardening | `feature/bangladesh-address-cascade-v1` | `test/branch-gps-runtime-hardening-2026-10-31` | Parent of #75 |
+| #71 | Farmer read-only SQL diagnostics | `test/farmer-failed-save-retention-runtime-2026-10-31` | `test/farmer-readonly-sql-diagnostics-2026-10-31` | Top of #67–#70 test chain |
+| #70 | Farmer failed-save form/photo retention runtime test | `test/farmer-address-picker-runtime-2026-10-31` | `test/farmer-failed-save-retention-runtime-2026-10-31` | Parent of #71 |
+| #69 | Farmer address picker exhaustive runtime regression | `test/service-worker-runtime-harness-2026-10-31` | `test/farmer-address-picker-runtime-2026-10-31` | Parent of #70 |
+| #68 | Service Worker runtime behavior tests | `fix/farmer-address-offline-cache-resilience-2026-10-31` | `test/service-worker-runtime-harness-2026-10-31` | Parent of #69 |
+| #67 | Farmer address offline cache resilience | `main` | `fix/farmer-address-offline-cache-resilience-2026-10-31` | Parent of #68 |
+| #66 | Farmer locality selection validation | `main` | `fix/farmer-manual-locality-submit-validation-2026-10-31` | Independent base; overlap review |
+| #65 | Farmer duplicate locality picker options | `main` | `fix/farmer-address-duplicate-locality-options-2026-10-31` | Independent base; overlap review |
+| #64 | Prevent stale manual locality save | `main` | `fix/farmer-manual-locality-stale-value-2026-10-31` | Independent base; overlap review |
+| #63 | Farmer manual locality validation | `main` | `fix/farmer-manual-locality-validation-2026-10-31` | Independent base; overlap review |
+| #62 | Clear stale address cascade values | `main` | `fix/farmer-address-cascade-reset-2026-10-31` | Independent base; overlap review |
+| #51 | Read-only farmer-code uniqueness diagnostics | `main` | `test/farmer-duplicate-code-diagnostics-2026-10-31` | Independent diagnostics |
+| #49 | Farmer module checklist/evidence docs | `main` | `docs/farmer-dev-checklist-register-2026-10-31` | Documentation; reconcile with master checklist |
+| #48 | Read-only Farmer schema preflight for TEST | `main` | `test/farmer-schema-preflight-2026-10-31` | Draft diagnostics |
+| #46 | Milk Center institution name | `fix/milk-workspace-horizontal-single-page-v1` | `fix/milk-center-brand-copy-2026-10-31` | Branding child; verify final approved copy |
+| #41 | Feed top-company list and bilingual Feed module | `fix/login-js-syntax-2026-10-16` | `feature/feed-top10-bilingual-v1` | Older Feed UI; compare with #91/#92 |
+| #39 | Bangladesh address cascade and branch GPS | `main` | `feature/bangladesh-address-cascade-v1` | Parent for address/GPS chain |
+| #37 | Branch live GPS location setting | `main` | `feature/branch-live-location-v1` | Independent; verify consent, freshness and no background capture |
+| #31 | Supabase environment isolation runtime tests | `fix/login-js-syntax-2026-10-16` | `test/supabase-env-isolation-runtime` | Login branch dependent; important TEST2/Production boundary |
+| #24 | Milk Collection workspace single-page navigation | `fix/login-js-syntax-2026-10-16` | `fix/milk-workspace-single-active-page-v2` | Older Milk UI branch; verify against current workspace |
+
+### 9.3 Integration policy for these 38 PRs
+
+1. Do not merge by age, PR number, or GitHub's mergeable flag alone. A PR targeting another open PR's head branch must be integrated through its parent dependency first.
+2. First establish the actual release/integration base and TEST 2 auth foundation; compare each PR's changed files and commit ancestry against the intended base.
+3. For overlapping Farmer address/GPS and Milk workspace changes, choose one canonical implementation after diff/test review; port only missing non-conflicting fixes rather than merging duplicates.
+4. For each candidate: inspect full diff, schema/migration effects, RLS/grants, environment routing, changed-file overlap, CI on the current head, and regression tests for existing working features.
+5. Integrate in small, reversible TEST 2 steps. Re-run relevant CI after each integration. No Production SQL, deployment, bulk merge, or auto-merge.
+6. Close a PR only after proving its changes are already included or superseded, documenting the replacement commit/PR, and obtaining explicit owner approval. Do not close or delete branches just to reduce the count.
+7. This inventory records metadata and dependency relationships only; it does not claim every PR's code has been reviewed or tested. Older CI evidence must be rerun against the candidate integrated head before acceptance.
+
+
+## Latest verification update — 2026-12-05
+
+- PR #92 head commit: `83ba0769cddae7ffc631d96793e67497c5d527ef`.
+- Validation workflow run #436 (run ID `47405589420`): **SUCCESS** on the above head commit. This is static validation only; it does not establish real-browser, JWT, RLS, device-offline, or populated-ledger acceptance.
+- TEST 2 Browser/Auth workflow run #103 (run ID `47405589500`): **BLOCKED / NOT RUN** at the protected-credentials preflight. The workflow step `Check protected TEST 2 credentials are configured` failed; Playwright dependency install, Chromium install, and read-only browser/JWT checks were skipped.
+- Required owner action remains: add repository Actions secrets `TEST2_MAIN_ADMIN_EMAIL` and `TEST2_MAIN_ADMIN_PASSWORD` for a dedicated TEST 2 Main Admin account, then rerun `.github/workflows/test2-browser-auth.yml`. Never share these values in chat or commit them to the repository; do not use Production credentials.
+- PR #92 remains Draft, Open, and Unmerged. No application/database changes, PR merge, or Production deployment were performed as part of this verification update.
+
+
+## Dependency and mergeability audit — 2026-12-05
+
+Read-only GitHub compare audit was performed for the principal integration branches. These are branch ancestry/diff observations, not merge approval:
+
+- PR #92 targets the PR #91 architecture branch. Its compare reports 90 commits ahead and 0 behind; its 22-file diff includes `index.html`, validation/browser workflows, inventory and branch-membership migrations, tests, and project documentation. Treat it as a stacked integration candidate, not a standalone main-branch merge.
+- PR #91 compares as 4 commits ahead / 1 behind its referral-architecture base. It adds the Feed/Agro/Veterinary architecture document and TEST 2 preflight SQL test. Recheck its base and full ancestry before any merge.
+- PR #79 compares against `main` as diverged (66 ahead / 56 behind) and changes `index.html`, `validate-app.yml`, and TEST 2 migrations/tests. It must not be merged based on its old branch snapshot; first reconcile against the current intended integration base and re-run all gates.
+- PR #78 compares against `main` as diverged (3 ahead / 1 behind) and adds TEST 2 Auth/Storage/Branch/Farmer migration plus workflow changes. Schema preflight and actual TEST 2 browser acceptance remain required.
+- PR #82 compares against its Branch/Farmer edit parent as diverged (4 ahead / 1 behind), with changes to `index.html` and `validate-app.yml`; rebase/reconciliation and regression validation are required.
+- PR #76 is 28 commits ahead of its declared parent and changes `index.html`, workflow and edit-interaction tests. PR #75 is 4 commits ahead of its declared parent and also changes `index.html` and workflow. Preserve their declared sequence; do not flatten or merge out of order.
+- PR #39 compares against `main` as diverged (3 ahead / 56 behind), touching `index.html` and a GPS migration. It requires current-main reconciliation before it can be considered.
+
+**Merge policy:** no bulk merge. For each candidate, verify exact base/head, changed-file overlap, merge conflict state, latest CI on the exact head SHA, migration ordering/preflight, and TEST 2 runtime evidence. A successful static workflow alone is insufficient. No branch rebase, migration execution, PR merge, or Production action was performed by this audit.
+
+
+## TEST 2 read-only environment preflight — 2026-12-05
+
+Project `wpomsmvzylrembojdsxd` was inspected using read-only Supabase metadata/SQL only:
+
+- Project status: `ACTIVE_HEALTHY`; PostgreSQL 17.11.0.011.
+- Current TEST 2 counts: Auth users 1; `app_user_roles` 1; `app_users` 0; Branches 1; Farmers 1; Milk Collections 2.
+- Feed/Agro/Veterinary Purchase and Sale tables currently contain 0 rows. Therefore no populated-ledger purchase/sale reconciliation can be claimed from current TEST 2 data.
+- Private Storage buckets `muhaimin-branch-photos` and `muhaimin-farmer-photos` both exist, are non-public, have 5 MiB limits and allow JPEG/PNG/WebP. Current object counts are 0 in both buckets. Bucket configuration is verified; upload/readback is not.
+- Branch-membership tables, helper and assign/revoke functions exist; six private indexes were found. Membership and audit tables currently contain 0 rows. However, the repository migration `20261128010000_branch_membership_authorization_v1.sql` is not present in the TEST 2 migration history. This is a migration-history/schema-drift item requiring careful reconciliation; do not blindly reapply or mark it complete until the live object definitions and migration ledger are reconciled.
+- Security/performance advisor findings: leaked-password protection disabled (warning); seven multiple-permissive-policy performance findings (four operational branch/Main Admin SELECT overlaps and three referral SELECT overlaps); six unindexed foreign keys (info); `private.tenant_invitations` has RLS enabled with no policy (info/closed access). These require classification and least-risk remediation; no changes were made.
+- TEST 2 Browser/Auth workflow #106 on commit `711244d2949d8ced6e25b48fd903f318508d47d6` again failed only at the protected-secret preflight; Playwright, Chromium and browser/JWT checks were skipped. Validation #439 on the same commit completed **SUCCESS** (static checks only).
+
+**Acceptance status:** Supabase project health and static schema/bucket configuration are verified. Real Auth/JWT session, private photo upload/download, Branch/Farmer save-edit-reload, staff JWT/RLS, and real device offline replay remain unverified. No SQL write, migration, Storage object upload, Auth mutation, PR merge, or Production action was performed during this preflight.
+
+
+## TEST 2 branch-membership migration drift — detailed read-only comparison (2026-12-05)
+
+**Target:** Supabase TEST 2 only, project `wpomsmvzylrembojdsxd`. Production project `hhqshslzoznwyprhjzia` was not queried or changed during this audit.
+
+The repository migration `supabase/migrations/20261128010000_branch_membership_authorization_v1.sql` was fetched from PR #92 head `48942f540662ae9b376bb11b7a9b61e88f2ec69b` and compared with live PostgreSQL catalog metadata.
+
+| Object | Live TEST 2 evidence | Comparison |
+|---|---|---|
+| `private.branch_memberships` columns/defaults/nullability | 10 expected columns present, including UUID PK/default, role/status, actor and revoke fields | MATCH |
+| `private.branch_membership_audit` columns/defaults/nullability | 8 expected columns present, identity bigint PK, audit fields and timestamp default | MATCH |
+| Constraints | Branch/Auth FKs, unique branch-user key, role/status/action checks, revoked timestamp consistency | MATCH |
+| Indexes | Membership user/status, branch/status/role, PK/unique; audit branch/time and PK | MATCH |
+| RLS | Both private tables have RLS enabled and FORCE RLS enabled | MATCH |
+| Private-table policies | Self-or-Main-Admin membership SELECT; Main-Admin-only audit SELECT | MATCH |
+| Operational branch-member policies | Branches, Farmers, Milk Collections and Farmer Payments policy expressions match the migration intent | MATCH |
+| Private functions | `user_has_branch_role`, `assign_branch_member`, `revoke_branch_member` definitions, SECURITY DEFINER and empty search_path match | MATCH |
+| Public RPC wrappers | Both wrappers are SECURITY INVOKER with empty search_path and delegate to private authorization routines | MATCH |
+| Table grants | `authenticated` has SELECT only; no client INSERT/UPDATE/DELETE grant on either private table | MATCH |
+| Audit identity sequence | Owner is postgres; no client sequence ACL was found | MATCH |
+| User triggers on the two private tables | No user-defined triggers returned by information_schema | MATCH |
+
+**Unresolved discrepancy:** Supabase `list_migrations` does not contain version `20261128010000`, although the corresponding schema objects are present. This is a migration-history discrepancy, not evidence that the live schema is missing. The live definitions are substantially aligned with the repository migration, but a direct re-run would drop/recreate policies and replace functions. No migration was reapplied, no migration-history row was inserted manually, and no live schema object was changed.
+
+**Safe next action:** reconcile the migration ledger through a supported migration-repair workflow after confirming the exact CLI/project-link context and repository migration state. Do not use ad-hoc SQL to insert into Supabase's migration-history table. Until the ledger is reconciled, treat this migration as **SCHEMA PRESENT / HISTORY UNRECONCILED**, not as cleanly applied.
+
+**Other acceptance gates remain:** Browser/Auth run #108 was blocked at protected-secret preflight; actual Auth/JWT, Storage upload/download, Branch/Farmer save-edit-reload, staff JWT/RLS, and real-device offline tests are still NOT RUN or unverified. Required repository Actions secrets remain owner-managed and must never be sent in chat.
+
+**Actions taken:** read-only TEST 2 metadata/catalog queries and GitHub file/PR reads only. No SQL writes, migration execution, Auth/Storage mutation, PR merge, Production access/change, or deployment.
+
+
+## Central administration identity decision — 2026-12-05
+
+The project owner has selected one canonical administration mailbox for future Muhaimin Dairy administration. The mailbox value must be stored only in protected account settings and the GitHub Actions repository secret `TEST2_MAIN_ADMIN_EMAIL`; do not hardcode or publish the address in source code, public documentation, logs, screenshots, or issue comments. The paired `TEST2_MAIN_ADMIN_PASSWORD` must remain a protected secret and must never be shared in chat.
+
+**Current verification (read-only):**
+- The connected GitHub identity is still `jui603295-sudo`, with the currently connected account email belonging to the original project Gmail. The repository owner remains `jui603295-sudo`; no ownership transfer or collaborator change was performed.
+- Supabase organization `ymcesgoosqknkwcoapnr` is still named `jui603295-sudo's Org` on the Free plan. Both Production (`hhqshslzoznwyprhjzia`) and TEST 2 (`wpomsmvzylrembojdsxd`) are listed under that organization. No organization membership, project ownership, Auth user, role, or Production setting was changed.
+- A read-only lookup in TEST 2 found no `auth.users` / `app_user_roles` record for the owner-selected mailbox at verification time. Therefore its Supabase Auth account and `main_admin` role are **NOT ESTABLISHED**.
+- GitHub repository Actions secrets cannot be set through the available repository read/write workflow here. The repository owner must configure the protected TEST 2 email and password secrets in GitHub Settings. Never paste the password into chat.
+- Vercel account/project ownership has not yet been verified; connect the Vercel integration and verify the existing project before changing team membership or ownership.
+
+**Required safe cutover order:**
+1. Verify the selected mailbox can sign in to GitHub, Supabase and Vercel, with recovery methods and two-step verification enabled.
+2. Add it as an owner/admin through each provider's supported account/team controls; verify access in a fresh session before removing or downgrading any previous account.
+3. Create/confirm the matching TEST 2 Supabase Auth user, then grant `main_admin` through the repository's approved authorization workflow. Do not self-assert a role through editable user metadata or ad-hoc SQL.
+4. Set the two TEST 2 repository Actions secrets from the dedicated TEST 2 account, then run the Browser/Auth workflow and require real JWT evidence.
+5. Keep Production isolated. No Production role changes, project transfer, SQL, migration, or deployment is authorized by this TEST 2 identity decision.
+
+**Status:** CANONICAL ADMIN MAILBOX SELECTED / PROVIDER OWNERSHIP CUTOVER PENDING / TEST 2 AUTH ROLE NOT ESTABLISHED / BROWSER-AUTH BLOCKED. This is an identity governance record, not proof that any provider account has already been transferred.
+
+
+## Follow-up verification — 2026-12-05 (PR #92 head 913e80d)
+
+Read-only follow-up performed against the current PR #92 head and TEST 2 only:
+
+- Current PR #92 head observed: `913e80dd694bf255b9bb35e4bbdd2f95edfb5d58`; PR remains **Open / Draft / Unmerged**.
+- GitHub Actions validation run #450 (run ID `47411115808`) completed **SUCCESS**. Its static checks, including HTML/PWA validation, Branch/Farmer GPS and edit regressions, private Storage policy/flow tests, Feed/Agro/Veterinary inventory regressions, branch-membership authorization regressions, and browser harness syntax check, all passed. This is static/regression evidence only.
+- TEST 2 Browser/Auth run #117 (run ID `47411116066`) is **BLOCKED / NOT RUN**: protected-secret preflight failed. Playwright install, Chromium install, and actual browser/JWT checks were skipped. This is not an Auth or browser PASS.
+- A fresh read-only TEST 2 query for the selected administrative mailbox returned 0 matching `auth.users` rows and 0 matching `main_admin` role rows in `app_user_roles`. TEST 2 Auth user and Main Admin role remain **NOT ESTABLISHED**.
+- Supabase project inventory reports TEST 2 `wpomsmvzylrembojdsxd` as `ACTIVE_HEALTHY`; Production `hhqshslzoznwyprhjzia` was not queried or changed in this follow-up.
+
+**Next owner-controlled gate:** configure `TEST2_MAIN_ADMIN_EMAIL` and `TEST2_MAIN_ADMIN_PASSWORD` as GitHub Actions repository secrets using a dedicated TEST 2 account, never by sending credentials in chat. Then rerun `.github/workflows/test2-browser-auth.yml`. No password, OTP, token, or secret was accessed or recorded here.
+
+**Actions taken:** read-only GitHub PR/workflow and TEST 2 metadata/SQL checks, plus this documentation-only commit on the existing PR #92 branch. No SQL write, Auth/Storage mutation, migration, PR merge, Production access/change, or deployment was performed.

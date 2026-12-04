@@ -148,11 +148,11 @@ a.callBtn{display:inline-block;text-decoration:none;padding:7px 10px;white-space
 class="btn primary" data-i18n="saveCollection">সংগ্রহ সংরক্ষণ</button></form></div><div class="card"><h3 data-i18n="recentCollections">সাম্প্রতিক সংগ্রহ</h3><p class="small">সংগ্রহ রসিদ প্রিন্ট/PDF করুন বা মোবাইলের Share মেনু দিয়ে পাঠান। রসিদ শেয়ারে শুধু নির্বাচিত রেকর্ডের তথ্য যাবে।</p><div class="row"><div><label for="collectionSearch">কৃষক / কেন্দ্র / রসিদ / স্কেল স্লিপ খুঁজুন</label><input id="collectionSearch" type="search" placeholder="নাম, মোবাইল, তারিখ, টিকিট নম্বর…"></div><div style="align-self:end"><button class="btn" type="button" id="exportCollectionsCsv">⬇️ CSV এক্সপোর্ট</button></div></div><div class="tablewrap" id="collectionTable"></div><div id="collectionReceiptStatus" class="small" aria-live="polite"></div></div>
 <div class="card"><h3>🧪 আলাদা মান যাচাই ও অনুমোদন / Quality Review</h3><p class="small">সংগ্রহ সংরক্ষণের পর পরীক্ষক এখানে রেকর্ড বেছে মান যাচাই করবেন। Accepted না হওয়া পর্যন্ত রেকর্ড গ্রহণযোগ্য দুধ হিসেবে গণনা হবে না।</p><form id="qualityReviewForm"><label>পরীক্ষাধীন সংগ্রহ<select name="collection_id" id="qualityReviewCollection" required></select></label><div class="row"><div><label>CLR<input name="clr" type="number" min="0" max="50" step=".1" required></label></div><div><label>দুধের তাপমাত্রা °C<input name="milk_temperature_c" type="number" min="0" max="100" step=".1"></label></div></div><div class="row"><div><label>Fat %<input name="fat_percent" type="number" min="0" max="100" step=".01"></label></div><div><label>SNF %<input name="snf_percent" type="number" min="0" max="100" step=".01"></label></div></div><div class="row"><div><label>গন্ধ পরীক্ষা<select name="smell_check" required><option value="Not Tested">পরীক্ষা হয়নি</option><option value="Normal">স্বাভাবিক</option><option value="Abnormal">অস্বাভাবিক</option></select></label></div><div><label>দৃশ্যমান পরীক্ষা<select name="visual_check" required><option value="Not Tested">পরীক্ষা হয়নি</option><option value="Normal">স্বাভাবিক</option><option value="Abnormal">অস্বাভাবিক</option></select></label></div></div><div class="row"><div><label>প্রাথমিক ভেজাল স্ক্রিনিং<select name="adulteration_test" required><option value="Not Tested">পরীক্ষা হয়নি</option><option value="Pass">প্রাথমিক পরীক্ষায় সমস্যা নেই</option><option value="Fail">ব্যর্থ / পুনঃপরীক্ষা</option></select></label></div><div><label>চূড়ান্ত মানের অবস্থা<select name="quality_status" required><option value="Pending">Pending</option><option value="Accepted">Accepted</option><option value="Retest Required">Retest Required</option><option value="Quarantined">Quarantined</option><option value="Rejected">Rejected</option></select></label></div></div><div class="row"><div><label>পরীক্ষক ID<input name="tester_id" required></label></div><div><label>পরীক্ষার সময়<input name="tested_at" type="datetime-local" required></label></div></div><label>ল্যাব ফল / রেফারেন্স<input name="lab_result"></label><label>নমুনার ছবি/রেফারেন্স URL<input name="sample_photo_url" type="url"></label><label>কারণ / পরীক্ষার নোট<textarea name="quality_reason"></textarea></label><button class="btn primary">মান যাচাই সংরক্ষণ ও রেকর্ড আপডেট</button></form></div></section>
 <section id="payments" class="page"><div class="card"><h3 data-i18n="farmerPayment">💳 কৃষক পেমেন্ট</h3><form id="paymentForm"><div class="row"><div><label data-i18n="dateLabel">তারিখ<input name="payment_date" id="pdate" type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off" required></label></div><div><label>সময় / Time<input name="payment_time" id="ptime" type="time" step="1" required></label></div><div><label data-i18n="farmerLabel">কৃষক<select name="farmer_id" id="paymentFarmer" required></select></label></div></div><div class="row"><div><label data-i18n="amountLabel">পরিমাণ<input name="amount" type="number" step=".01" min=".01" required></label></div><div><label data-i18n="methodLabel">মাধ্যম<select name="payment_method"><option>Cash</option><option>Bank</option><option>bKash</option><option>Nagad</option><option>Other</option></select></label></div></div><label>Reference<input name="reference"></label><label data-i18n="notesLabel">নোট<textarea name="notes"></textarea></label><button class="btn primary" data-i18n="savePayment">পেমেন্ট সংরক্ষণ</button></form></div><div class="card"><h3 data-i18n="paymentList">পেমেন্ট তালিকা</h3><div class="tablewrap" id="paymentTable"></div></div></section>
-<section id="feed" class="page"><div class="card"><h3>🌾 Feed Product</h3><p class="small" data-i18n="feedDefault">ডিফল্ট দাম: ৳৫০ / kg — পরে পরিবর্তন করা যাবে।</p><form id="feedProductForm"><div class="row"><div><label>Code<input name="product_code"></label></div><div><label>Feed Name<select name="product_name_select" id="feedNameSelect" required><option value="গোয়ালা ফিড">গোয়ালা ফিড</option><option value="নারিশ">নারিশ</option><option value="ACI Feed">ACI Feed</option><option value="Provita Feed">Provita Feed</option><option value="Fresh Feed">Fresh Feed</option><option value="অন্যান্য">অন্যান্য</option></select></label></div></div><label id="customFeedWrap" class="hidden" data-i18n="customFeed">নতুন Feed-এর নাম<input name="custom_product_name"></label><div class="row"><div><label>Purchase Price/kg<input name="purchase_price" type="number" step=".01" value="50"></label></div><div><label>Sale Price/kg<input name="sale_price" type="number" step=".01" value="50"></label></div></div><label data-i18n="notesLabel">নোট<textarea name="notes"></textarea></label><button class="btn primary">💾 Product Save</button></form></div><div class="card"><h3>📥 Feed Purchase</h3><form id="feedPurchaseForm"><div class="row"><div><label>Date<input name="purchase_date" type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off" class="today"></label></div><div><label>Time<input name="purchase_time" type="time" step="1" class="currentTime"></label></div><div><label>Product<select name="product_id" id="feedPurchaseProduct"></select></label></div></div><div class="row"><div><label>Quantity (kg)<input name="quantity_kg" type="number" step=".01" min="0"></label></div><div><label>Price/kg<input name="purchase_price_per_kg" type="number" step=".01" value="50"></label></div></div><div class="row"><div><label>Supplier<input name="supplier_name"></label></div><div><label>Paid<input name="paid_amount" type="number" step=".01"></label></div></div><button class="btn primary">Purchase Save</button></form></div><div class="card"><h3>📤 Feed Sale</h3><form id="feedSaleForm"><div class="row"><div><label>Date<input name="sale_date" type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off" class="today"></label></div><div><label>Time<input name="sale_time" type="time" step="1" class="currentTime"></label></div><div><label>Product<select name="product_id" id="feedSaleProduct"></select></label></div></div><div class="row"><div><label>Quantity (kg)<input name="quantity_kg" type="number" step=".01" min="0"></label></div><div><label>Sale Price/kg<input name="sale_price_per_kg" type="number" step=".01" value="50"></label></div></div><div class="row"><div><label>Customer<input name="customer_name"></label></div><div><label>Paid<input name="paid_amount" type="number"
+<section id="feed" class="page"><div class="card"><h3>🌾 Feed Product</h3><p class="small" data-i18n="feedDefault">ডিফল্ট দাম: ৳৫০ / kg — পরে পরিবর্তন করা যাবে।</p><form id="feedProductForm"><input type="hidden" name="record_id"><p id="feedProductEditStatus" class="small hidden">পণ্য সম্পাদনা চলছে।</p><div class="row"><div><label>Code<input name="product_code"></label></div><div><label>Feed Name<select name="product_name_select" id="feedNameSelect" required><option value="গোয়ালা ফিড">গোয়ালা ফিড</option><option value="নারিশ">নারিশ</option><option value="ACI Feed">ACI Feed</option><option value="Provita Feed">Provita Feed</option><option value="Fresh Feed">Fresh Feed</option><option value="অন্যান্য">অন্যান্য</option></select></label></div></div><label id="customFeedWrap" class="hidden" data-i18n="customFeed">নতুন Feed-এর নাম<input name="custom_product_name"></label><div class="row"><div><label>Purchase Price/kg<input name="purchase_price" type="number" step=".01" value="50"></label></div><div><label>Sale Price/kg<input name="sale_price" type="number" step=".01" value="50"></label></div></div><label data-i18n="notesLabel">নোট<textarea name="notes"></textarea></label><div class="row"><button class="btn primary" id="feedProductSubmit">💾 Product Save</button><button class="btn hidden" type="button" id="cancelFeedProductEdit" onclick="cancelInventoryProductEdit('feed')">সম্পাদনা বাতিল</button></div></form></div><div class="card"><h3>📥 Feed Purchase</h3><form id="feedPurchaseForm"><input type="hidden" name="record_id"><p id="feedPurchaseEditStatus" class="small hidden">লেনদেন সম্পাদনা চলছে।</p><div class="row"><div><label>Date<input name="purchase_date" type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off" class="today"></label></div><div><label>Time<input name="purchase_time" type="time" step="1" class="currentTime"></label></div><div><label>Product<select name="product_id" id="feedPurchaseProduct"></select></label></div></div><div class="row"><div><label>Quantity (kg)<input name="quantity_kg" type="number" step=".01" min="0"></label></div><div><label>Price/kg<input name="purchase_price_per_kg" type="number" step=".01" value="50"></label></div></div><div class="row"><div><label>Supplier<input name="supplier_name"></label></div><div><label>Paid<input name="paid_amount" type="number" step=".01"></label></div></div><div class="row"><div><label>Batch No<input name="batch_no" maxlength="100" autocomplete="off"></label></div><div><label>Manufacture Date<input name="manufacture_date" type="date"></label></div><div><label>Expiry Date<input name="expiry_date" type="date"></label></div></div><label>Note<textarea name="notes"></textarea></label><div class="row"><button class="btn primary" id="feedPurchaseFormSubmit">Purchase Save</button><button class="btn hidden" type="button" id="cancelFeedPurchaseEdit" onclick="cancelInventoryTransactionEdit('feedPurchaseForm')">সম্পাদনা বাতিল</button></div></form></div><div class="card"><h3>📤 Feed Sale</h3><form id="feedSaleForm"><input type="hidden" name="record_id"><p id="feedSaleEditStatus" class="small hidden">লেনদেন সম্পাদনা চলছে।</p><div class="row"><div><label>Date<input name="sale_date" type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off" class="today"></label></div><div><label>Time<input name="sale_time" type="time" step="1" class="currentTime"></label></div><div><label>Product<select name="product_id" id="feedSaleProduct"></select></label></div></div><div class="row"><div><label>Quantity (kg)<input name="quantity_kg" type="number" step=".01" min="0"></label></div><div><label>Sale Price/kg<input name="sale_price_per_kg" type="number" step=".01" value="50"></label></div></div><div class="row"><div><label>Customer<input name="customer_name"></label></div><div><label>Paid<input name="paid_amount" type="number"
 
-step=".01"></label></div></div><button class="btn primary">Sale Save</button></form></div><div class="card"><h3 data-i18n="feedStock">Feed Stock</h3><div class="tablewrap" id="feedStock"></div></div></section>
-<section id="vet" class="page"><div class="card"><h3>🏥 Veterinary Company</h3><form id="vetCompanyForm"><label>Company Name<input name="company_name" required></label><label data-i18n="notesLabel">নোট<textarea name="notes"></textarea></label><button class="btn primary">Company Save</button></form></div><div class="card"><h3>💊 Veterinary Product</h3><form id="vetProductForm"><div class="row"><div><label>Code<input name="product_code"></label></div><div><label>Product Name<input name="product_name" required></label></div></div><div class="row"><div><label>Company<select name="company_id" id="vetCompany"></select></label></div><div><label>Unit<input name="unit" value="pcs"></label></div></div><div class="row"><div><label>Batch No<input name="batch_no"></label></div><div><label>Expiry<input name="expiry_date" type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off"></label></div></div><div class="row"><div><label>Purchase Price<input name="purchase_price" type="number" step=".01"></label></div><div><label>Sale Price<input name="sale_price" type="number" step=".01"></label></div></div><button class="btn primary">Product Save</button></form></div><div class="card"><h3>📥 Veterinary Purchase</h3><form id="vetPurchaseForm"><div class="row"><div><label>Date<input name="purchase_date" type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off" class="today" required></label></div><div><label>Time<input name="purchase_time" type="time" step="1" class="currentTime" required></label></div><div><label>Product<select name="product_id" id="vetPurchaseProduct" required></select></label></div></div><div class="row"><div><label>Quantity<input name="quantity" type="number" step=".01" min=".01" required></label></div><div><label>Purchase Price<input name="purchase_price" type="number" step=".01" min="0" required></label></div></div><div class="row"><div><label>Supplier<input name="supplier_name"></label></div><div><label>Paid Amount<input name="paid_amount" type="number" step=".01" min="0" value="0"></label></div></div><label>Note<textarea name="note"></textarea></label><button class="btn primary">Save Veterinary Purchase</button></form></div><div class="card"><h3>📤 Veterinary Sale</h3><form id="vetSaleForm"><div class="row"><div><label>Date<input name="sale_date" type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off" class="today" required></label></div><div><label>Time<input name="sale_time" type="time" step="1" class="currentTime" required></label></div><div><label>Product<select name="product_id" id="vetSaleProduct" required></select></label></div></div><div class="row"><div><label>Quantity<input name="quantity" type="number" step=".01" min=".01" required></label></div><div><label>Sale Price<input name="sale_price" type="number" step=".01" min="0" required></label></div></div><div class="row"><div><label>Customer<input name="customer_name"></label></div><div><label>Paid Amount<input name="paid_amount" type="number" step=".01" min="0" value="0"></label></div></div><label>Note<textarea name="note"></textarea></label><button class="btn primary">Save Veterinary Sale</button></form></div><div class="card"><h3 data-i18n="vetStock">Veterinary Stock & Expiry</h3><div class="tablewrap" id="vetStock"></div></div></section>
-<section id="agro" class="page"><div class="card"><h3>🌱 Agro Care Product</h3><form id="agroProductForm"><div class="row"><div><label>Code<input name="product_code"></label></div><div><label>Product Name<input name="product_name" required></label></div></div><div class="row"><div><label>Category<input name="category"></label></div><div><label>Company<input name="company_name"></label></div></div><div class="row"><div><label>Unit<input name="unit" value="pcs"></label></div><div><label>Purchase Price<input name="purchase_price" type="number" step=".01"></label></div></div><label>Sale Price<input name="sale_price" type="number" step=".01"></label><button class="btn primary">Product Save</button></form></div><div class="card"><h3>📥 Agro Care Purchase</h3><form id="agroPurchaseForm"><div class="row"><div><label>Date<input name="purchase_date" type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off" class="today" required></label></div><div><label>Time<input name="purchase_time" type="time" step="1" class="currentTime" required></label></div><div><label>Product<select name="product_id" id="agroPurchaseProduct" required></select></label></div></div><div class="row"><div><label>Quantity<input name="quantity" type="number" step=".01" min=".01" required></label></div><div><label>Purchase Price<input name="purchase_price" type="number" step=".01" min="0" required></label></div></div><div class="row"><div><label>Supplier<input name="supplier_name"></label></div><div><label>Paid Amount<input name="paid_amount" type="number" step=".01" min="0" value="0"></label></div></div><label>Note<textarea name="note"></textarea></label><button class="btn primary">Save Agro Purchase</button></form></div><div class="card"><h3>📤 Agro Care Sale</h3><form id="agroSaleForm"><div class="row"><div><label>Date<input name="sale_date" type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off" class="today" required></label></div><div><label>Time<input name="sale_time" type="time" step="1" class="currentTime" required></label></div><div><label>Product<select name="product_id" id="agroSaleProduct" required></select></label></div></div><div class="row"><div><label>Quantity<input name="quantity" type="number" step=".01" min=".01" required></label></div><div><label>Sale Price<input name="sale_price" type="number" step=".01" min="0" required></label></div></div><div class="row"><div><label>Customer<input name="customer_name"></label></div><div><label>Paid Amount<input name="paid_amount" type="number" step=".01" min="0" value="0"></label></div></div><label>Note<textarea name="note"></textarea></label><button class="btn primary">Save Agro Sale</button></form></div><div class="card"><h3 data-i18n="agroStock">Agro Stock</h3><div class="tablewrap" id="agroStock"></div></div></section>
+step=".01"></label></div></div><label>Note<textarea name="notes"></textarea></label><div class="row"><button class="btn primary" id="feedSaleFormSubmit">Sale Save</button><button class="btn hidden" type="button" id="cancelFeedSaleEdit" onclick="cancelInventoryTransactionEdit('feedSaleForm')">সম্পাদনা বাতিল</button></div></form></div><div class="card"><h3 data-i18n="feedStock">Feed Stock</h3><div class="tablewrap" id="feedStock"></div><h4>Lot / Batch Stock</h4><div class="tablewrap" id="feedLotTable"></div></div><div class="card"><h3>Feed Purchase &amp; Sales Ledger</h3><div class="tablewrap" id="feedTransactionTable"></div></div></section>
+<section id="vet" class="page"><div class="card"><h3>🏥 Veterinary Company</h3><form id="vetCompanyForm"><label>Company Name<input name="company_name" required></label><label data-i18n="notesLabel">নোট<textarea name="notes"></textarea></label><button class="btn primary">Company Save</button></form></div><div class="card"><h3>💊 Veterinary Product</h3><form id="vetProductForm"><input type="hidden" name="record_id"><p id="vetProductEditStatus" class="small hidden">পণ্য সম্পাদনা চলছে।</p><div class="row"><div><label>Code<input name="product_code"></label></div><div><label>Product Name<input name="product_name" required></label></div></div><div class="row"><div><label>Company<select name="company_id" id="vetCompany"></select></label></div><div><label>Unit<input name="unit" value="pcs"></label></div></div><div class="row"><div><label>Batch No<input name="batch_no"></label></div><div><label>Expiry<input name="expiry_date" type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off"></label></div></div><div class="row"><div><label>Purchase Price<input name="purchase_price" type="number" step=".01"></label></div><div><label>Sale Price<input name="sale_price" type="number" step=".01"></label></div></div><div class="row"><button class="btn primary" id="vetProductSubmit">Product Save</button><button class="btn hidden" type="button" id="cancelVetProductEdit" onclick="cancelInventoryProductEdit('vet')">সম্পাদনা বাতিল</button></div></form></div><div class="card"><h3>📥 Veterinary Purchase</h3><form id="vetPurchaseForm"><input type="hidden" name="record_id"><p id="vetPurchaseEditStatus" class="small hidden">লেনদেন সম্পাদনা চলছে।</p><div class="row"><div><label>Date<input name="purchase_date" type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off" class="today" required></label></div><div><label>Time<input name="purchase_time" type="time" step="1" class="currentTime" required></label></div><div><label>Product<select name="product_id" id="vetPurchaseProduct" required></select></label></div></div><div class="row"><div><label>Quantity<input name="quantity" type="number" step=".01" min=".01" required></label></div><div><label>Purchase Price<input name="purchase_price" type="number" step=".01" min="0" required></label></div></div><div class="row"><div><label>Supplier<input name="supplier_name"></label></div><div><label>Paid Amount<input name="paid_amount" type="number" step=".01" min="0" value="0"></label></div></div><div class="row"><div><label>Batch No<input name="batch_no" maxlength="100" autocomplete="off"></label></div><div><label>Manufacture Date<input name="manufacture_date" type="date"></label></div><div><label>Expiry Date<input name="expiry_date" type="date"></label></div></div><label>Note<textarea name="note"></textarea></label><div class="row"><button class="btn primary" id="vetPurchaseFormSubmit">Save Veterinary Purchase</button><button class="btn hidden" type="button" id="cancelVetPurchaseEdit" onclick="cancelInventoryTransactionEdit('vetPurchaseForm')">সম্পাদনা বাতিল</button></div></form></div><div class="card"><h3>📤 Veterinary Sale</h3><form id="vetSaleForm"><input type="hidden" name="record_id"><p id="vetSaleEditStatus" class="small hidden">লেনদেন সম্পাদনা চলছে।</p><div class="row"><div><label>Date<input name="sale_date" type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off" class="today" required></label></div><div><label>Time<input name="sale_time" type="time" step="1" class="currentTime" required></label></div><div><label>Product<select name="product_id" id="vetSaleProduct" required></select></label></div></div><div class="row"><div><label>Quantity<input name="quantity" type="number" step=".01" min=".01" required></label></div><div><label>Sale Price<input name="sale_price" type="number" step=".01" min="0" required></label></div></div><div class="row"><div><label>Customer<input name="customer_name"></label></div><div><label>Paid Amount<input name="paid_amount" type="number" step=".01" min="0" value="0"></label></div></div><label>Note<textarea name="note"></textarea></label><div class="row"><button class="btn primary" id="vetSaleFormSubmit">Save Veterinary Sale</button><button class="btn hidden" type="button" id="cancelVetSaleEdit" onclick="cancelInventoryTransactionEdit('vetSaleForm')">সম্পাদনা বাতিল</button></div></form></div><div class="card"><h3 data-i18n="vetStock">Veterinary Stock & Expiry</h3><div class="tablewrap" id="vetStock"></div><h4>Lot / Batch Stock</h4><div class="tablewrap" id="vetLotTable"></div></div><div class="card"><h3>Veterinary Purchase &amp; Sales Ledger</h3><div class="tablewrap" id="vetTransactionTable"></div></div></section>
+<section id="agro" class="page"><div class="card"><h3>🌱 Agro Care Product</h3><form id="agroProductForm"><input type="hidden" name="record_id"><p id="agroProductEditStatus" class="small hidden">পণ্য সম্পাদনা চলছে।</p><div class="row"><div><label>Code<input name="product_code"></label></div><div><label>Product Name<input name="product_name" required></label></div></div><div class="row"><div><label>Category<input name="category"></label></div><div><label>Company<input name="company_name"></label></div></div><div class="row"><div><label>Unit<input name="unit" value="pcs"></label></div><div><label>Purchase Price<input name="purchase_price" type="number" step=".01"></label></div></div><label>Sale Price<input name="sale_price" type="number" step=".01"></label><div class="row"><button class="btn primary" id="agroProductSubmit">Product Save</button><button class="btn hidden" type="button" id="cancelAgroProductEdit" onclick="cancelInventoryProductEdit('agro')">সম্পাদনা বাতিল</button></div></form></div><div class="card"><h3>📥 Agro Care Purchase</h3><form id="agroPurchaseForm"><input type="hidden" name="record_id"><p id="agroPurchaseEditStatus" class="small hidden">লেনদেন সম্পাদনা চলছে।</p><div class="row"><div><label>Date<input name="purchase_date" type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off" class="today" required></label></div><div><label>Time<input name="purchase_time" type="time" step="1" class="currentTime" required></label></div><div><label>Product<select name="product_id" id="agroPurchaseProduct" required></select></label></div></div><div class="row"><div><label>Quantity<input name="quantity" type="number" step=".01" min=".01" required></label></div><div><label>Purchase Price<input name="purchase_price" type="number" step=".01" min="0" required></label></div></div><div class="row"><div><label>Supplier<input name="supplier_name"></label></div><div><label>Paid Amount<input name="paid_amount" type="number" step=".01" min="0" value="0"></label></div></div><div class="row"><div><label>Batch No<input name="batch_no" maxlength="100" autocomplete="off"></label></div><div><label>Manufacture Date<input name="manufacture_date" type="date"></label></div><div><label>Expiry Date<input name="expiry_date" type="date"></label></div></div><label>Note<textarea name="note"></textarea></label><div class="row"><button class="btn primary" id="agroPurchaseFormSubmit">Save Agro Purchase</button><button class="btn hidden" type="button" id="cancelAgroPurchaseEdit" onclick="cancelInventoryTransactionEdit('agroPurchaseForm')">সম্পাদনা বাতিল</button></div></form></div><div class="card"><h3>📤 Agro Care Sale</h3><form id="agroSaleForm"><input type="hidden" name="record_id"><p id="agroSaleEditStatus" class="small hidden">লেনদেন সম্পাদনা চলছে।</p><div class="row"><div><label>Date<input name="sale_date" type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off" class="today" required></label></div><div><label>Time<input name="sale_time" type="time" step="1" class="currentTime" required></label></div><div><label>Product<select name="product_id" id="agroSaleProduct" required></select></label></div></div><div class="row"><div><label>Quantity<input name="quantity" type="number" step=".01" min=".01" required></label></div><div><label>Sale Price<input name="sale_price" type="number" step=".01" min="0" required></label></div></div><div class="row"><div><label>Customer<input name="customer_name"></label></div><div><label>Paid Amount<input name="paid_amount" type="number" step=".01" min="0" value="0"></label></div></div><label>Note<textarea name="note"></textarea></label><div class="row"><button class="btn primary" id="agroSaleFormSubmit">Save Agro Sale</button><button class="btn hidden" type="button" id="cancelAgroSaleEdit" onclick="cancelInventoryTransactionEdit('agroSaleForm')">সম্পাদনা বাতিল</button></div></form></div><div class="card"><h3 data-i18n="agroStock">Agro Stock</h3><div class="tablewrap" id="agroStock"></div><h4>Lot / Batch Stock</h4><div class="tablewrap" id="agroLotTable"></div></div><div class="card"><h3>Agro Purchase &amp; Sales Ledger</h3><div class="tablewrap" id="agroTransactionTable"></div></div></section>
 
 <section id="operations" class="page"><div class="card"><h3>🧪 ব্যাচ ও দুধের গুণমান</h3><form id="batchForm"><div class="row"><div><label>Batch ID<input name="batch_id" required></label></div><div><label>তারিখ<input name="batch_date" type="text" placeholder="DD-MM-YYYY" data-date-input required></label></div></div><div class="row"><div><label>কেন্দ্র<select name="branch_id" id="batchBranch" required></select></label></div><div><label>দুধের পরিমাণ (L)<input name="quantity_liters" type="number" min="0.01" step=".01" required></label></div></div><div class="row"><div><label>চিলার প্রবেশ সময়<input name="chiller_in_at" type="datetime-local"></label></div><div><label>চিলার থেকে বের সময়<input name="chiller_out_at" type="datetime-local"></label></div></div><div class="row"><div><label>ক্রেতার কাছে পাঠানো (L)<input name="dispatched_liters" type="number" min="0" step=".01" value="0"></label></div><div><label>ক্রেতা গ্রহণ করেছে (L)<input name="buyer_accepted_liters" type="number" min="0" step=".01" value="0"></label></div></div><label>ক্রেতার মান/ঘটনা/সংশোধনী নোট<textarea name="incident_notes"></textarea></label><button class="btn primary">ব্যাচ সংরক্ষণ</button></form></div><div class="card"><h3>ব্যাচ তালিকা</h3><div class="tablewrap" id="batchTable"></div></div></section>
 <section id="chiller" class="page"><div class="card"><h3>🌡️ চিলার তাপমাত্রা ও ঘটনা</h3><form id="chillerForm"><div class="row"><div><label>কেন্দ্র<select name="branch_id" id="chillerBranch" required></select></label></div><div><label>চিলার ID<input name="chiller_id" required></label></div></div><div class="row"><div><label>তাপমাত্রা °C<input name="temperature_c" type="number" step=".1" required></label></div><div><label>রেকর্ডের সময়<input name="recorded_at" type="datetime-local" required></label></div></div><div class="row"><div><label>কর্মীর পরিচয়<input name="staff_id" required></label></div><div><label>ঘটনার ধরন<select name="incident_type"><option value="Routine">নিয়মিত রিডিং</option><option value="Power interruption">বিদ্যুৎ বিভ্রাট</option><option value="Equipment fault">যন্ত্রের ত্রুটি</option><option value="Temperature excursion">তাপমাত্রা সীমা অতিক্রম</option><option value="Other">অন্যান্য</option></select></label></div></div><label>সংশোধনী ব্যবস্থা / নোট<textarea name="corrective_action"></textarea></label><button class="btn primary">চিলার লগ সংরক্ষণ</button></form></div><div class="card"><h3>সাম্প্রতিক চিলার লগ</h3><div class="tablewrap" id="chillerTable"></div></div></section>
@@ -160,7 +160,7 @@ step=".01"></label></div></div><button class="btn primary">Sale Save</button></f
 <section id="finance" class="page"><div class="card"><h3>💰 ক্রেতার বিক্রয়, খরচ ও প্রাপ্য</h3><form id="financeForm"><div class="row"><div><label>তারিখ<input name="entry_date" type="text" placeholder="DD-MM-YYYY" data-date-input required></label></div><div><label>কেন্দ্র (ঐচ্ছিক)<select name="branch_id" id="financeBranch"><option value="">সকল/কেন্দ্র নেই</option></select></label></div></div><div class="row"><div><label>লেনদেনের ধরন<select name="entry_type"><option value="Buyer Sale">ক্রেতার বিক্রয়</option><option value="Handling Fee">চুক্তিভিত্তিক হ্যান্ডলিং ফি</option><option value="Transport Cost">পরিবহন খরচ</option><option value="Electricity/Chiller">বিদ্যুৎ/চিলার খরচ</option><option value="Labor Cost">শ্রম খরচ</option><option value="Maintenance">মেরামত খরচ</option><option value="Verified Milk Loss">যাচাইকৃত দুধ ক্ষতির খরচ</option><option value="Rejected Milk Cost">বাতিল দুধের খরচ</option><option value="Other Cost">অন্যান্য খরচ</option></select></label></div><div><label>পরিমাণ (৳)<input name="amount" type="number" min="0" step=".01" required></label></div></div><div class="row"><div><label>নিশ্চিত নগদ আদায়/পরিশোধ (৳)<input name="cash_settled" type="number" min="0" step=".01" value="0" required></label></div><div><label>বিল/রেফারেন্স<input name="reference"></label></div></div><div class="row"><div><label>প্রতিপক্ষ/ক্রেতা/সরবরাহকারী<input name="counterparty"></label></div><div><label>নির্ধারিত তারিখ<input name="due_date" type="text" placeholder="DD-MM-YYYY" data-date-input></label></div></div><label>নোট<textarea name="notes"></textarea></label><p class="small">বিল বা ক্রেতার গ্রহণপত্র নগদ আদায় হিসেবে গণ্য হবে না। অনিশ্চিত হ্যান্ডলিং ফি নিশ্চিত আয় হিসেবে ধরা হবে না।</p><button class="btn primary">আর্থিক এন্ট্রি সংরক্ষণ</button></form></div><div class="card"><h3>আর্থিক রেকর্ড</h3><div class="tablewrap" id="financeTable"></div><div id="financeSummary" class="grid"></div></div></section>
 <section id="reports" class="page"><div class="card"><h3 data-i18n="reportsTitle">📊 রিপোর্ট</h3><div class="row"><div><label data-i18n="fromDate">শুরুর তারিখ<input type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off" id="reportFrom"></label></div><div><label data-i18n="toDate">শেষ তারিখ<input type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off" id="reportTo"></label></div></div><div class="row reportActions"><button class="btn" id="runReport" data-i18n="runReport">রিপোর্ট দেখুন</button><button class="btn" id="reportPdf">📄 PDF / প্রিন্ট</button><button class="btn" id="reportWhatsapp">🟢 WhatsApp</button><button class="btn" id="reportShare">↗️ শেয়ার</button></div><div id="report"></div></div></section>
 <section id="ledger" class="page"><div class="card"><h3 data-i18n="navLedger">📒 ফার্মার লেজার</h3><label data-i18n="farmerLabel">কৃষক<select id="ledgerFarmer"></select></label><div class="row"><div><label>শুরুর তারিখ / From<input type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off" id="ledgerFrom"></label></div><div><label>শেষ তারিখ / To<input type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" data-date-input autocomplete="off" id="ledgerTo"></label></div></div><div id="ledgerShareContent"><div class="row reportActions"><button class="btn" id="ledgerPdf">📄 PDF / প্রিন্ট</button><button class="btn" id="ledgerWhatsapp">🟢 WhatsApp</button><button class="btn" id="ledgerShare">↗️ শেয়ার</button></div><p class="small" id="ledgerGeneratedAt"></p><div id="ledgerSummary" class="grid"></div><div id="ledgerResult" class="tablewrap"></div></div></div></section>
-<section id="settings" class="page"><div class="card"><h3>📶 অফলাইন মোড / Offline Mode</h3><label><input id="offlineCacheEnabled" type="checkbox" checked> এই ফোনে অফলাইন অ্যাপ ও আগে লোড করা তথ্য সংরক্ষণ চালু</label><p class="small">আগে অনলাইনে অ্যাপ খুলে লগইন ও তথ্য লোড করুন। অফলাইনে আগে থেকে থাকা তথ্য দেখা যাবে এবং Milk Collection রেকর্ড ফোনে অপেক্ষমাণ থাকতে পারে। নিরাপত্তা যাচাই সম্পন্ন না হওয়া পর্যন্ত এগুলো স্বয়ংক্রিয়ভাবে Supabase-এ পাঠানো হবে না। অপেক্ষমাণ রেকর্ডকে সার্ভারে সংরক্ষিত বলে ধরে নেবেন না। ফোনের স্ক্রিন লক ব্যবহার করুন।</p><div class="row"><button class="btn primary" type="button" id="saveOfflineSettings">অফলাইন সেটিংস সংরক্ষণ</button><button class="btn" type="button" id="retryOfflineSync">অপেক্ষমাণ রেকর্ডের অবস্থা দেখুন</button></div><p id="offlineModeStatus" class="small" role="status">অফলাইন অবস্থা যাচাই হচ্ছে…</p></div><div class="card"><h3 data-i18n="businessSettings">⚙️ ব্যবসার নাম ও নিয়ম</h3><form id="settingsForm"><label data-i18n="businessName">Business/App Name<input name="business_name" id="setName"></label><div class="row"><div><label data-i18n="dailyTargetLiters">Daily Target (L)<input name="daily_target_liters" id="setTarget" type="number"></label></div><div><label>Default CLR<input name="default_clr" id="setClr" type="number" step=".1"></label></div><div><label>Commission/L<input name="milk_commission" id="setCommission" type="number" step=".01"></label></div></div><button class="btn primary" data-i18n="saveSettings">সেটিংস সংরক্ষণ</button></form></div>
+<section id="settings" class="page"><div class="card"><h3>📶 অফলাইন মোড / Offline Mode</h3><label><input id="offlineCacheEnabled" type="checkbox" checked> এই ফোনে অফলাইন অ্যাপ ও আগে লোড করা তথ্য সংরক্ষণ চালু</label><p class="small">আগে অনলাইনে Main Admin হিসেবে লগইন ও তথ্য লোড করুন। অফলাইনে আগে থেকে থাকা তথ্য দেখা যাবে। Feed, Agro ও Veterinary-এর Purchase/Sale রেকর্ড ফোনের IndexedDB সারিতে অপেক্ষমাণ রাখা যাবে; সংযোগ ফিরলে একই Record ID দিয়ে Sync হবে। সার্ভার নিশ্চিত না করা পর্যন্ত Pending রেকর্ডকে সংরক্ষিত বা চূড়ান্ত স্টক/হিসাব বলে ধরবেন না। ফোনের স্ক্রিন লক ব্যবহার করুন।</p><div class="row"><button class="btn primary" type="button" id="saveOfflineSettings">অফলাইন সেটিংস সংরক্ষণ</button><button class="btn" type="button" id="retryOfflineSync">অপেক্ষমাণ রেকর্ডের অবস্থা দেখুন</button></div><p id="offlineModeStatus" class="small" role="status">অফলাইন অবস্থা যাচাই হচ্ছে…</p><p id="inventoryQueueStatus" class="small" role="status">Inventory Queue: খালি</p><div class="row"><button class="btn" type="button" id="reviewInventoryConflicts">Conflict পর্যালোচনা</button></div><div id="inventoryConflictReview" aria-live="polite"></div><p id="inventoryReconciliationStatus" class="small" role="status">Inventory হিসাব মিল: যাচাই অপেক্ষমাণ</p></div><div class="card"><h3 data-i18n="businessSettings">⚙️ ব্যবসার নাম ও নিয়ম</h3><form id="settingsForm"><label data-i18n="businessName">Business/App Name<input name="business_name" id="setName"></label><div class="row"><div><label data-i18n="dailyTargetLiters">Daily Target (L)<input name="daily_target_liters" id="setTarget" type="number"></label></div><div><label>Default CLR<input name="default_clr" id="setClr" type="number" step=".1"></label></div><div><label>Commission/L<input name="milk_commission" id="setCommission" type="number" step=".01"></label></div></div><button class="btn primary" data-i18n="saveSettings">সেটিংস সংরক্ষণ</button></form></div>
 <div class="card">
  <h3>🥛 Milk Collection — Future Main Options</h3>
  <p class="small">এই সেটিংস Main Admin-এর নিয়ন্ত্রণে থাকবে। কিছু বিকল্প ভবিষ্যৎ সুবিধার কনফিগারেশন; কার্যকর করার আগে TEST-এ যাচাই করতে হবে।</p>
@@ -217,8 +217,8 @@ sb.auth.onAuthStateChange((event) => {
 });
 const state = {
   settings: null, milkCollectionSettings: null, branches: [], farmers: [], collections: [], payments: [],
-  feedProducts: [], feedPurchases: [], feedSales: [], vetCompanies: [], vetProducts: [],
-  vetPurchases: [], vetSales: [], agroProducts: [], agroPurchases: [], agroSales: []
+  feedProducts: [], feedPurchases: [], feedSales: [], feedLots: [], feedAllocations: [], vetCompanies: [], vetProducts: [],
+  vetPurchases: [], vetSales: [], vetLots: [], vetAllocations: [], agroProducts: [], agroPurchases: [], agroSales: [], agroLots: [], agroAllocations: []
 };
 const OFFLINE_CACHE_PREFIX = "muhaimin-offline-cache-v1:";
 const OFFLINE_ADMIN_KEY = "muhaimin-offline-admin-user";
@@ -242,9 +242,9 @@ function saveOfflineSnapshot(userId){
  try{
   const data={settings:state.settings,milkCollectionSettings:state.milkCollectionSettings,
    branches:state.branches,farmers:state.farmers,collections:state.collections,payments:state.payments,
-   feedProducts:state.feedProducts,feedPurchases:state.feedPurchases,feedSales:state.feedSales,
-   vetCompanies:state.vetCompanies,vetProducts:state.vetProducts,vetPurchases:state.vetPurchases,vetSales:state.vetSales,
-   agroProducts:state.agroProducts,agroPurchases:state.agroPurchases,agroSales:state.agroSales};
+   feedProducts:state.feedProducts,feedPurchases:state.feedPurchases,feedSales:state.feedSales,feedLots:state.feedLots,feedAllocations:state.feedAllocations,
+   vetCompanies:state.vetCompanies,vetProducts:state.vetProducts,vetPurchases:state.vetPurchases,vetSales:state.vetSales,vetLots:state.vetLots,vetAllocations:state.vetAllocations,
+   agroProducts:state.agroProducts,agroPurchases:state.agroPurchases,agroSales:state.agroSales,agroLots:state.agroLots,agroAllocations:state.agroAllocations};
   localStorage.setItem(OFFLINE_CACHE_PREFIX+userId,JSON.stringify({user_id:userId,cached_at:new Date().toISOString(),data}));
   return true;
  }catch(error){console.warn("Offline snapshot could not be saved:",error);setOfflineModeStatus("ফোনের স্টোরেজে জায়গা কম বা ক্যাশে সংরক্ষণ ব্যর্থ; অফলাইন তথ্য আপডেট হয়নি।");return false;}
@@ -252,7 +252,7 @@ function saveOfflineSnapshot(userId){
 function restoreOfflineSnapshot(userId){
  if(!offlineCacheEnabled())return false;
  const snapshot=offlineSnapshotForUser(userId);if(!snapshot)return false;
- Object.assign(state,snapshot.data);render();
+ Object.assign(state,snapshot.data);state.inventoryDataComplete=false;render();renderInventoryReconciliationStatus();
  setOfflineModeStatus("অফলাইন মোড: "+dateTimeBD(snapshot.cached_at)+"-এ সংরক্ষিত তথ্য দেখানো হচ্ছে। নতুন তথ্য এখনও সিঙ্ক হয়নি.");
  return true;
 }
@@ -496,14 +496,18 @@ async function loadAll() {
     queryRows("branches"),queryRows("farmers"),queryRows("milk_collections","collection_date"),
     queryRows("farmer_payments","payment_date"),queryRows("feed_products"),
     optionalRows("feed_purchases","purchase_date"),optionalRows("feed_sales","sale_date"),
+    optionalRows("feed_inventory_lots"),optionalRows("feed_sale_lot_allocations"),
     queryRows("vet_companies"),queryRows("vet_products"),
     optionalRows("vet_purchases","purchase_date"),optionalRows("vet_sales","sale_date"),
-    queryRows("agro_products"),optionalRows("agro_purchases","purchase_date"),optionalRows("agro_sales","sale_date")
+    optionalRows("vet_inventory_lots"),optionalRows("vet_sale_lot_allocations"),
+    queryRows("agro_products"),optionalRows("agro_purchases","purchase_date"),optionalRows("agro_sales","sale_date"),
+    optionalRows("agro_inventory_lots"),optionalRows("agro_sale_lot_allocations")
   ]);
   [state.branches,state.farmers,state.collections,state.payments,state.feedProducts,state.feedPurchases,
-   state.feedSales,state.vetCompanies,state.vetProducts,state.vetPurchases,state.vetSales,
-   state.agroProducts,state.agroPurchases,state.agroSales]=data;
-  render();
+   state.feedSales,state.feedLots,state.feedAllocations,state.vetCompanies,state.vetProducts,state.vetPurchases,state.vetSales,state.vetLots,state.vetAllocations,
+   state.agroProducts,state.agroPurchases,state.agroSales,state.agroLots,state.agroAllocations]=data;
+  state.inventoryDataComplete=unavailable.length===0;
+  render();renderInventoryReconciliationStatus();
   const sessionForCache=await sb.auth.getSession();
   const cacheUserId=sessionForCache.data?.session?.user?.id;
   if(cacheUserId)saveOfflineSnapshot(cacheUserId);
@@ -753,15 +757,27 @@ function render() {
   fill("vetCompany",state.vetCompanies,"company_name");
   fill("vetPurchaseProduct",state.vetProducts,"product_name"); fill("vetSaleProduct",state.vetProducts,"product_name");
   fill("agroPurchaseProduct",state.agroProducts,"product_name"); fill("agroSaleProduct",state.agroProducts,"product_name");
-  $("feedStock").innerHTML=stockTable(state.feedProducts,state.feedPurchases,state.feedSales,"quantity_kg");
-  $("vetStock").innerHTML=table([lang()==="en"?"Product":"পণ্য",lang()==="en"?"Expiry":"মেয়াদ",lang()==="en"?"Status":"অবস্থা"],
-    state.vetProducts.map(p=>{
-      const expiry=p.expiry_date;
-      const days=expiry ? Math.ceil((new Date(expiry+"T00:00:00")-new Date(today()+"T00:00:00"))/86400000) : null;
-      const status=!expiry?(lang()==="en"?"No date":"তারিখ নেই"):days<0?(lang()==="en"?"Expired":"মেয়াদোত্তীর্ণ"):days<=30?(lang()==="en"?"Expiring soon":"শিগগির মেয়াদ শেষ"):(lang()==="en"?"OK":"ঠিক আছে");
-      return [esc(p.product_name||""),dateBN(expiry),status];
-    }));
-  $("agroStock").innerHTML=stockTable(state.agroProducts,state.agroPurchases,state.agroSales,"quantity");
+  $("feedStock").innerHTML=stockTable(state.feedProducts,state.feedPurchases,state.feedSales,"quantity_kg","feed");
+  $("feedLotTable").innerHTML=inventoryLotTable(state.feedProducts,state.feedLots,state.feedAllocations);
+  $("vetStock").innerHTML=table([
+    lang()==="en"?"Product":"পণ্য",lang()==="en"?"Purchased":"ক্রয়",
+    lang()==="en"?"Sold":"বিক্রি",lang()==="en"?"Available":"মজুত",
+    lang()==="en"?"Batch":"ব্যাচ",lang()==="en"?"Expiry":"মেয়াদ",lang()==="en"?"Expiry status":"মেয়াদের অবস্থা",lang()==="en"?"Action":"কাজ"
+  ],state.vetProducts.map(p=>{
+    const bought=state.vetPurchases.filter(x=>String(x.product_id)===String(p.id)).reduce((sum,x)=>sum+n(x.quantity),0);
+    const sold=state.vetSales.filter(x=>String(x.product_id)===String(p.id)).reduce((sum,x)=>sum+n(x.quantity),0);
+    const stock=bought-sold;
+    const expiry=p.expiry_date;
+    const days=expiry?Math.ceil((new Date(expiry+"T00:00:00")-new Date(today()+"T00:00:00"))/86400000):null;
+    const status=!expiry?(lang()==="en"?"No expiry date":"মেয়াদের তারিখ নেই"):days<0?(lang()==="en"?"Expired — review required":"মেয়াদ শেষ — যাচাই প্রয়োজন"):days<=30?(lang()==="en"?"Expiring soon":"শিগগির মেয়াদ শেষ"):(lang()==="en"?"OK":"ঠিক আছে");
+    return [esc(p.product_name||""),bought,sold,stock,esc(p.batch_no||"—"),dateBN(expiry),status,'<button type="button" class="btn" onclick="editInventoryProduct(\'vet\',\''+esc(p.id)+'\')">সম্পাদনা</button>'];
+  }));
+  $("agroStock").innerHTML=stockTable(state.agroProducts,state.agroPurchases,state.agroSales,"quantity","agro");
+  $("agroLotTable").innerHTML=inventoryLotTable(state.agroProducts,state.agroLots,state.agroAllocations);
+  $("feedTransactionTable").innerHTML=inventoryTransactionTable(state.feedProducts,state.feedPurchases,state.feedSales,"quantity_kg","purchase_price_per_kg","sale_price_per_kg","feed");
+  $("agroTransactionTable").innerHTML=inventoryTransactionTable(state.agroProducts,state.agroPurchases,state.agroSales,"quantity","purchase_price_per_unit","sale_price_per_unit","agro");
+  $("vetTransactionTable").innerHTML=inventoryTransactionTable(state.vetProducts,state.vetPurchases,state.vetSales,"quantity","purchase_price_per_unit","sale_price_per_unit","vet");
+  $("vetLotTable").innerHTML=inventoryLotTable(state.vetProducts,state.vetLots,state.vetAllocations);
   $("report").innerHTML=reportHtml(state.collections);
   $("setName").value=state.settings.business_name || "";
   $("setTarget").value=state.settings.daily_target_liters ?? 2500;
@@ -770,12 +786,100 @@ function render() {
   renderMilkCollectionSettings(state.milkCollectionSettings);
   setToday(); renderLedger(); renderAudit();
 }
-function stockTable(products,purchases,sales,quantityField) {
-  return table([lang()==="en"?"Product":"পণ্য",lang()==="en"?"Purchased":"ক্রয়",lang()==="en"?"Sold":"বিক্রি",lang()==="en"?"Stock":"স্টক"],
+function inventoryTransactionTable(products,purchases,sales,quantityField,purchasePriceField,salePriceField,moduleName){
+  const productById=new Map(products.map(product=>[String(product.id),product]));
+  const rows=[
+    ...purchases.map(row=>({kind:lang()==="en"?"Purchase":"ক্রয়",row,tableName:moduleName+"_purchases",priceField:purchasePriceField,partyField:"supplier_name"})),
+    ...sales.map(row=>({kind:lang()==="en"?"Sale":"বিক্রয়",row,tableName:moduleName+"_sales",priceField:salePriceField,partyField:"customer_name"}))
+  ].sort((a,b)=>{
+    const da=String(a.row.purchase_date||a.row.sale_date||"");
+    const db=String(b.row.purchase_date||b.row.sale_date||"");
+    if(da!==db)return db.localeCompare(da);
+    const ta=String(a.row.purchase_time||a.row.sale_time||"");
+    const tb=String(b.row.purchase_time||b.row.sale_time||"");
+    return tb.localeCompare(ta);
+  }).slice(0,100);
+  return table([
+    lang()==="en"?"Type":"ধরন",lang()==="en"?"Date":"তারিখ",lang()==="en"?"Time":"সময়",
+    lang()==="en"?"Product":"পণ্য",lang()==="en"?"Supplier / Customer":"সরবরাহকারী / ক্রেতা",
+    lang()==="en"?"Quantity":"পরিমাণ",lang()==="en"?"Unit price":"একক দর",
+    lang()==="en"?"Total":"মোট",lang()==="en"?"Paid":"পরিশোধ",lang()==="en"?"Due":"বকেয়া",lang()==="en"?"Action":"কাজ"
+  ],rows.map(item=>{
+    const row=item.row, product=productById.get(String(row.product_id));
+    const date=row.purchase_date||row.sale_date, time=row.purchase_time||row.sale_time||row.created_at;
+    return [
+      item.kind,dateBN(date),esc(storedTime(time,row.created_at)),esc(product?.product_name||"—"),
+      esc(row[item.partyField]||"—"),n(row[quantityField]),money(n(row[item.priceField])),
+      money(n(row.total_amount)),money(n(row.paid_amount)),money(n(row.due_amount)),
+      '<button type="button" class="btn" onclick="editInventoryTransaction(\''+moduleName+'\',\''+item.tableName+'\',\''+esc(row.id)+'\')">সম্পাদনা</button>'
+    ];
+  }));
+}
+function clearInventoryTransactionEdit(formId){
+ const form=$(formId); if(!form)return;
+ form.reset(); form.elements.record_id.value="";
+ $(formId.replace("Form","EditStatus"))?.classList.add("hidden");
+ const moduleName=formId.startsWith("feed")?"Feed":formId.startsWith("agro")?"Agro":"Vet";
+ const side=formId.toLowerCase().includes("purchase")?"Purchase":"Sale";
+ $("cancel"+moduleName+side+"Edit")?.classList.add("hidden");
+ const defaults={feedPurchaseForm:"Purchase Save",feedSaleForm:"Sale Save",agroPurchaseForm:"Save Agro Purchase",agroSaleForm:"Save Agro Sale",vetPurchaseForm:"Save Veterinary Purchase",vetSaleForm:"Save Veterinary Sale"};
+ $(formId+"Submit").textContent=defaults[formId];
+ setToday();
+}
+function cancelInventoryTransactionEdit(formId){clearInventoryTransactionEdit(formId);}
+function editInventoryTransaction(moduleName,tableName,id){
+ const cfg={
+  feed:{purchases:state.feedPurchases,sales:state.feedSales,qty:"quantity_kg",purchasePrice:"purchase_price_per_kg",salePrice:"sale_price_per_kg"},
+  agro:{purchases:state.agroPurchases,sales:state.agroSales,qty:"quantity",purchasePrice:"purchase_price_per_unit",salePrice:"sale_price_per_unit"},
+  vet:{purchases:state.vetPurchases,sales:state.vetSales,qty:"quantity",purchasePrice:"purchase_price_per_unit",salePrice:"sale_price_per_unit"}
+ }[moduleName];
+ if(!cfg||!tableName.startsWith(moduleName+"_"))throw new Error("লেনদেনের মডিউল সঠিক নয়।");
+ const isPurchase=tableName.endsWith("_purchases");
+ const row=(isPurchase?cfg.purchases:cfg.sales).find(item=>String(item.id)===String(id));
+ if(!row)throw new Error("লেনদেনটি পাওয়া যায়নি; তালিকা রিফ্রেশ করুন।");
+ const formId=moduleName+(isPurchase?"PurchaseForm":"SaleForm"),form=$(formId);
+ const dateKey=isPurchase?"purchase_date":"sale_date",timeKey=isPurchase?"purchase_time":"sale_time";
+ const priceKey=isPurchase?cfg.purchasePrice:cfg.salePrice;
+ const priceFormKey=moduleName==="feed"?priceKey:(isPurchase?"purchase_price":"sale_price");
+ const partyKey=isPurchase?"supplier_name":"customer_name";
+ const noteKey=moduleName==="feed"?"notes":"note";
+ for(const [key,value] of Object.entries({
+  record_id:row.id,[dateKey]:row[dateKey]?dateDisplay(row[dateKey]):"",
+  [timeKey]:row[timeKey]||"",product_id:row.product_id,[cfg.qty]:row[cfg.qty],
+  [priceFormKey]:row[priceKey],[partyKey]:row[partyKey]||"",
+  ...(isPurchase?{batch_no:row.batch_no||"",manufacture_date:row.manufacture_date||"",expiry_date:row.expiry_date||""}:{}),
+  paid_amount:row.paid_amount??0,[noteKey]:row.notes||""
+ }))setFormValue(form,key,value);
+ $(formId.replace("Form","EditStatus")).classList.remove("hidden");
+ $(formId+"Submit").textContent="পরিবর্তন সংরক্ষণ";
+ const moduleNameTitle=moduleName[0].toUpperCase()+moduleName.slice(1);
+ $("cancel"+moduleNameTitle+(isPurchase?"Purchase":"Sale")+"Edit").classList.remove("hidden");
+ form.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function inventoryLotTable(products,lots,allocations){
+ const productById=new Map(products.map(product=>[String(product.id),product]));
+ const rows=[...lots].sort((a,b)=>{
+  const ea=a.expiry_date||"9999-12-31",eb=b.expiry_date||"9999-12-31";
+  return ea.localeCompare(eb)||String(a.created_at||"").localeCompare(String(b.created_at||""));
+ });
+ return table(
+  [lang()==="en"?"Product":"পণ্য",lang()==="en"?"Batch No":"ব্যাচ নম্বর",lang()==="en"?"Manufactured":"উৎপাদনের তারিখ",lang()==="en"?"Expiry":"মেয়াদ",lang()==="en"?"Received":"গৃহীত",lang()==="en"?"Allocated":"বিক্রির বরাদ্দ",lang()==="en"?"Remaining":"অবশিষ্ট",lang()==="en"?"Status":"অবস্থা"],
+  rows.map(lot=>{
+   const product=productById.get(String(lot.product_id));
+   const allocated=allocations.filter(a=>String(a.lot_id)===String(lot.id)).reduce((sum,a)=>sum+n(a.quantity),0);
+   const expired=!!lot.expiry_date&&lot.expiry_date<today();
+   const remaining=n(lot.remaining_quantity);
+   const status=expired?(lang()==="en"?"Expired":"মেয়াদোত্তীর্ণ"):remaining<=0?(lang()==="en"?"Depleted":"শেষ"):(lang()==="en"?"Available":"মজুত আছে");
+   return [esc(product?.product_name||"—"),esc(lot.batch_no||"—"),dateBN(lot.manufacture_date),dateBN(lot.expiry_date),n(lot.received_quantity),allocated,remaining,status];
+  })
+ );
+}
+function stockTable(products,purchases,sales,quantityField,moduleName) {
+  return table([lang()==="en"?"Product":"পণ্য",lang()==="en"?"Purchased":"ক্রয়",lang()==="en"?"Sold":"বিক্রি",lang()==="en"?"Stock":"স্টক",...(moduleName?[lang()==="en"?"Action":"কাজ"]:[])],
     products.map(p=>{
       const bought=purchases.filter(x=>String(x.product_id)===String(p.id)).reduce((sum,x)=>sum+n(x[quantityField]),0);
       const sold=sales.filter(x=>String(x.product_id)===String(p.id)).reduce((sum,x)=>sum+n(x[quantityField]),0);
-      return [esc(p.product_name||""),bought,sold,bought-sold];
+      return [esc(p.product_name||""),bought,sold,bought-sold,moduleName?'<button type="button" class="btn" onclick="editInventoryProduct(\''+moduleName+'\',\''+esc(p.id)+'\')">সম্পাদনা</button>':""];
     }));
 }
 function reportHtml(rows) {
@@ -1002,7 +1106,7 @@ async function loadServerAudit(){
  if(!target)return;
  target.textContent="সার্ভার লগ লোড হচ্ছে…";
  try{
-  const result=await sb.from("audit_events").select("id,table_name,record_id,action,actor_user_id,changed_at").order("changed_at",{ascending:false}).limit(100);
+  const result=await sb.from("audit_log").select("id,table_name,record_id,action,actor_user_id,changed_at").order("changed_at",{ascending:false}).limit(100);
   if(result.error)throw result.error;
   const rows=result.data||[];
   target.innerHTML=rows.length?table(["সময় (বাংলাদেশ)","টেবিল","কাজ","রেকর্ড ID","ব্যবহারকারী ID"],
@@ -1089,7 +1193,15 @@ async function updateRow(tableName,id,data,form){
  const result=await sb.from(tableName).update(data).eq("id",id).select("id").maybeSingle();
  if(result.error)throw result.error;
  if(!result.data?.id)throw new Error("রেকর্ডটি আপডেট হয়েছে কি না নিশ্চিত করা যায়নি। অনুমতি বা রেকর্ডের অস্তিত্ব যাচাই করুন।");
- if(form)clearEditState(tableName==="branches"?"branch":"farmer");
+ if(form){
+  if(form.id==="branchForm")clearEditState("branch");
+  else if(form.id==="farmerForm")clearEditState("farmer");
+  else if(form.id==="feedProductForm")clearInventoryProductEdit("feed");
+  else if(form.id==="agroProductForm")clearInventoryProductEdit("agro");
+  else if(form.id==="vetProductForm")clearInventoryProductEdit("vet");
+  else if(/^(feed|agro|vet)(Purchase|Sale)Form$/.test(form.id))clearInventoryTransactionEdit(form.id);
+  else form.reset();
+ }
  logActivity("Update "+tableName);
  toast(lang()==="en"?"Updated successfully":"সফলভাবে আপডেট হয়েছে");
  try { await loadAll(); }
@@ -1603,8 +1715,8 @@ bindForm("qualityReviewForm",async f=>{
 function openMilkQueueDb(){
  return new Promise((resolve,reject)=>{
   if(!("indexedDB" in globalThis)){reject(new Error("এই ব্রাউজারে IndexedDB নেই; অফলাইন সংগ্রহ সারি ব্যবহার করা যাবে না।"));return;}
-  const request=indexedDB.open("muhaimin-milk-collection-queue",1);
-  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("pending"))db.createObjectStore("pending",{keyPath:"id"});};
+  const request=indexedDB.open("muhaimin-milk-collection-queue",2);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("pending"))db.createObjectStore("pending",{keyPath:"id"});if(!db.objectStoreNames.contains("inventory_pending"))db.createObjectStore("inventory_pending",{keyPath:"queue_key"});};
   request.onsuccess=()=>resolve(request.result);
   request.onerror=()=>reject(request.error||new Error("অফলাইন সারি ডেটাবেস খোলা যায়নি।"));
  });
@@ -1623,6 +1735,245 @@ async function milkQueueAction(mode,item){
   tx.oncomplete=()=>db.close();
   tx.onerror=()=>{db.close();reject(tx.error||new Error("অফলাইন সারি লেনদেন ব্যর্থ হয়েছে।"));};
  });
+}
+async function inventoryQueueAction(mode,item){
+ const db=await openMilkQueueDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("inventory_pending",mode==="getAll"?"readonly":"readwrite"),store=tx.objectStore("inventory_pending");
+  const request=mode==="put"?store.put(item):mode==="delete"?store.delete(item):store.getAll();
+  let result;
+  request.onsuccess=()=>{result=request.result;};
+  request.onerror=()=>{db.close();reject(request.error||new Error("Inventory offline queue read/write failed."));};
+  tx.oncomplete=()=>{db.close();resolve(result);};
+  tx.onerror=()=>{db.close();reject(tx.error||new Error("Inventory offline queue transaction failed."));};
+  tx.onabort=()=>{db.close();reject(tx.error||new Error("Inventory offline queue transaction was aborted."));};
+ });
+}
+const INVENTORY_TABLE_STATE={feed_purchases:"feedPurchases",feed_sales:"feedSales",agro_purchases:"agroPurchases",agro_sales:"agroSales",vet_purchases:"vetPurchases",vet_sales:"vetSales"};
+function inventoryQueueStatus(items){
+ const el=$("inventoryQueueStatus");if(!el)return;
+ const userId=localStorage.getItem(OFFLINE_ADMIN_KEY),mine=items.filter(x=>x.user_id===userId);
+ const blocked=mine.filter(x=>x.status==="needs_review").length,pending=mine.length-blocked;
+ el.textContent=mine.length?"Inventory Queue: "+pending+" অপেক্ষমাণ"+(blocked?" · "+blocked+"টি যাচাই/সমাধান প্রয়োজন":"")+"। সার্ভারে নিশ্চিত না হওয়া পর্যন্ত Pending থাকবে।":"Inventory Queue: খালি।";
+}
+async function loadInventoryConflictReview(){
+ const panel=$("inventoryConflictReview");if(!panel)return;
+ if(!navigator.onLine){panel.textContent="Conflict পর্যালোচনার জন্য ইন্টারনেট সংযোগ প্রয়োজন।";return;}
+ try{
+  const sessionResult=await sb.auth.getSession(),user=sessionResult.data?.session?.user;
+  if(!user||localStorage.getItem(OFFLINE_ADMIN_KEY)!==user.id){panel.textContent="যাচাইকৃত Main Admin সেশন প্রয়োজন।";return;}
+  const role=await sb.from("app_user_roles").select("role").eq("user_id",user.id).maybeSingle();
+  if(role.error||role.data?.role!=="main_admin"){panel.textContent="শুধু Main Admin এই Queue পর্যালোচনা করতে পারবেন।";return;}
+  const all=await inventoryQueueAction("getAll");
+  const items=all.filter(x=>x.user_id===user.id&&x.status==="needs_review").sort((a,b)=>a.queued_at.localeCompare(b.queued_at));
+  inventoryQueueStatus(all);
+  if(!items.length){panel.textContent="যাচাই/সমাধানের অপেক্ষায় কোনো Inventory conflict নেই।";return;}
+  const cards=[];
+  for(const item of items){
+   const allowed=Object.prototype.hasOwnProperty.call(INVENTORY_TABLE_STATE,item.table)&&["insert","update"].includes(item.operation)&&item.record_id&&String(item.payload?.id)===String(item.record_id);
+   let server=null,serverError="";
+   if(allowed){
+    const result=await sb.from(item.table).select("*").eq("id",item.record_id).maybeSingle();
+    if(result.error)serverError=String(result.error.message||"Server record পড়া যায়নি");
+    else server=result.data||null;
+   }
+   const localJson=JSON.stringify(item.payload??{},null,2);
+   const serverJson=server?JSON.stringify(server,null,2):"কোনো matching server record পাওয়া যায়নি।";
+   cards.push('<details class="card"><summary>'+esc(item.table||"Unknown table")+' · '+esc(item.operation||"Unknown operation")+' · '+esc(item.record_id||"No record ID")+'</summary><p class="small">কারণ: '+esc(item.last_error||"অজানা conflict")+'</p><p class="small">স্থানীয় Queue payload (এটি এখনো সার্ভারে নিশ্চিত নয়):</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto">'+esc(localJson)+'</pre><p class="small">বর্তমান Server record:</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto">'+esc(serverError||serverJson)+'</pre><div class="row"><button type="button" class="btn" data-copy-inventory-conflict="'+esc(item.queue_key)+'">স্থানীয় তথ্য কপি</button>'+(server?'<button type="button" class="btn danger" data-accept-server-inventory="'+esc(item.queue_key)+'">Server version গ্রহণ ও স্থানীয় Queue বাদ</button>':"")+'</div><p class="small">Server version গ্রহণ করলে শুধু এই ডিভাইসের pending কপি মুছবে; সার্ভারের রেকর্ড পরিবর্তন হবে না। স্থানীয় তথ্য আগে কপি/পর্যালোচনা করুন।</p></details>');
+  }
+  panel.innerHTML=cards.join("");
+  panel.querySelectorAll("[data-copy-inventory-conflict]").forEach(button=>button.addEventListener("click",async()=>{
+   try{
+    const current=(await inventoryQueueAction("getAll")).find(x=>x.queue_key===button.dataset.copyInventoryConflict&&x.user_id===user.id&&x.status==="needs_review");
+    if(!current)throw new Error("Queue item আর পাওয়া যাচ্ছে না।");
+    await navigator.clipboard.writeText(JSON.stringify(current.payload??{},null,2));
+    toast("স্থানীয় Queue তথ্য কপি হয়েছে।");
+   }catch(error){toast("কপি করা যায়নি: "+String(error.message||error));}
+  }));
+  panel.querySelectorAll("[data-accept-server-inventory]").forEach(button=>button.addEventListener("click",async()=>{
+   try{
+    const key=button.dataset.acceptServerInventory;
+    const current=(await inventoryQueueAction("getAll")).find(x=>x.queue_key===key&&x.user_id===user.id&&x.status==="needs_review");
+    if(!current||!Object.prototype.hasOwnProperty.call(INVENTORY_TABLE_STATE,current.table)||!["insert","update"].includes(current.operation)||!current.record_id||String(current.payload?.id)!==String(current.record_id))throw new Error("Queue item, operation, record ID বা অনুমোদিত টেবিল যাচাই ব্যর্থ।");
+    const latest=await sb.from(current.table).select("id").eq("id",current.record_id).maybeSingle();
+    if(latest.error||!latest.data?.id)throw new Error("Server record পুনরায় যাচাই করা যায়নি; Queue রাখা হয়েছে।");
+    if(!window.confirm("আপনি কি নিশ্চিত? এই পদক্ষেপ শুধু স্থানীয় pending কপি মুছবে; Server record অপরিবর্তিত থাকবে। স্থানীয় payload আগে কপি করে নিন।"))return;
+    await inventoryQueueAction("delete",key);
+    const remaining=await inventoryQueueAction("getAll");
+    inventoryQueueStatus(remaining);
+    await loadInventoryConflictReview();
+    toast("Server version গ্রহণ করা হয়েছে; স্থানীয় pending কপি সরানো হয়েছে।");
+   }catch(error){toast("Conflict সমাধান করা যায়নি: "+String(error.message||error));}
+  }));
+ }catch(error){panel.textContent="Conflict তালিকা পড়া যায়নি: "+String(error.message||error);}
+}
+async function hydrateInventoryQueueToState(userId){
+ const items=await inventoryQueueAction("getAll");
+ inventoryQueueStatus(items);
+ for(const item of items.filter(x=>x.user_id===userId)){
+  const stateKey=INVENTORY_TABLE_STATE[item.table];if(!stateKey)continue;
+  const rows=state[stateKey]||[],index=rows.findIndex(row=>String(row.id)===String(item.record_id));
+  const localRow={...item.payload,offline_pending:true,offline_queue_status:item.status||"pending"};
+  if(item.operation==="update"&&index>=0)rows[index]=localRow;
+  else if(item.operation==="insert"&&index<0)rows.unshift(localRow);
+  state[stateKey]=rows;
+ }
+ render();
+}
+async function queueInventoryTransaction(table,operation,recordId,payload,formId,error){
+ const sessionResult=await sb.auth.getSession(),user=sessionResult.data?.session?.user;
+ if(!user||localStorage.getItem(OFFLINE_ADMIN_KEY)!==user.id)throw new Error("অফলাইন Inventory সংরক্ষণের আগে এই ডিভাইসে যাচাইকৃত Main Admin সেশন প্রয়োজন।");
+ const queueKey=user.id+"|"+table+"|"+recordId;
+ const existing=(await inventoryQueueAction("getAll")).find(x=>x.queue_key===queueKey);
+ const item={queue_key:queueKey,user_id:user.id,table,operation:existing?.operation==="insert"?"insert":operation,record_id:recordId,payload:{...payload,id:recordId},form_id:formId,queued_at:existing?.queued_at||new Date().toISOString(),attempts:existing?.attempts||0,status:"pending",last_error:String(error?.message||error||"offline")};
+ await inventoryQueueAction("put",item);
+ const stateKey=INVENTORY_TABLE_STATE[table],rows=state[stateKey]||[],index=rows.findIndex(row=>String(row.id)===String(recordId));
+ const localRow={...item.payload,offline_pending:true,offline_queue_status:"pending"};
+ if(operation==="update"&&index>=0)rows[index]=localRow;else if(operation==="insert"&&index<0)rows.unshift(localRow);
+ state[stateKey]=rows;render();
+ const all=await inventoryQueueAction("getAll");inventoryQueueStatus(all);
+ const form=$(formId);if(form){delete form.dataset.pendingRecordId;form.reset();clearInventoryTransactionEdit(formId);}
+ toast("অফলাইন Inventory লেনদেন এই ডিভাইসে অপেক্ষমাণ হিসেবে সংরক্ষিত হয়েছে; সার্ভারে এখনো জমা হয়নি।");
+}
+function inventoryPayloadMatches(existing,payload){
+ return Object.entries(payload).every(([key,value])=>{
+  if(!(key in existing))return false;
+  const left=existing[key],right=value;
+  if(left===null||left===undefined||right===null||right===undefined)return (left??null)===(right??null);
+  const a=Number(left),b=Number(right);
+  if(Number.isFinite(a)&&Number.isFinite(b)&&String(left).trim()!==""&&String(right).trim()!=="")return Math.abs(a-b)<0.000001;
+  return String(left)===String(right);
+ });
+}
+async function syncInventoryTransactionQueue(){
+ if(!navigator.onLine)return;
+ try{
+  const sessionResult=await sb.auth.getSession(),user=sessionResult.data?.session?.user;
+  if(!user||localStorage.getItem(OFFLINE_ADMIN_KEY)!==user.id)return;
+  const role=await sb.from("app_user_roles").select("role").eq("user_id",user.id).maybeSingle();
+  if(role.error||role.data?.role!=="main_admin")return;
+  const all=await inventoryQueueAction("getAll"),mine=all.filter(x=>x.user_id===user.id&&x.status==="pending").sort((a,b)=>a.queued_at.localeCompare(b.queued_at));
+  let synced=0;
+  for(const item of mine){
+   if(!Object.prototype.hasOwnProperty.call(INVENTORY_TABLE_STATE,item.table)||!["insert","update"].includes(item.operation)||!item.record_id||String(item.payload?.id)!==String(item.record_id)){
+    await inventoryQueueAction("put",{...item,status:"needs_review",last_error:"অনুমোদিত Inventory টেবিল/Operation বা Record ID যাচাই ব্যর্থ; স্বয়ংক্রিয় Sync বন্ধ।"});
+    break;
+   }
+   let result;
+   if(item.operation==="insert"){
+    result=await sb.from(item.table).insert(item.payload).select("id").maybeSingle();
+    if(result.error?.code==="23505"){
+     const existing=await sb.from(item.table).select("*").eq("id",item.record_id).maybeSingle();
+     if(!existing.error&&existing.data&&inventoryPayloadMatches(existing.data,item.payload)){await inventoryQueueAction("delete",item.queue_key);synced++;continue;}
+     await inventoryQueueAction("put",{...item,status:"needs_review",last_error:"একই ID-তে ভিন্ন সার্ভার রেকর্ড পাওয়া গেছে; স্বয়ংক্রিয়ভাবে মেলানো হয়নি।"});break;
+    }
+   }else if(item.operation==="update"){
+    const updatePayload={...item.payload};delete updatePayload.id;
+    result=await sb.from(item.table).update(updatePayload).eq("id",item.record_id).select("id").maybeSingle();
+    if(!result.error&&!result.data?.id){
+     const existing=await sb.from(item.table).select("*").eq("id",item.record_id).maybeSingle();
+     if(!existing.error&&existing.data&&inventoryPayloadMatches(existing.data,item.payload)){await inventoryQueueAction("delete",item.queue_key);synced++;continue;}
+     await inventoryQueueAction("put",{...item,status:"needs_review",last_error:"আপডেটের মূল রেকর্ড পাওয়া যায়নি বা সার্ভারের মান মেলেনি।"});break;
+    }
+   }else{
+    await inventoryQueueAction("put",{...item,status:"needs_review",last_error:"অজানা Queue operation; স্বয়ংক্রিয় Sync বন্ধ।"});break;
+   }
+   if(result?.error){
+    const network=isMilkNetworkError(result.error);
+    await inventoryQueueAction("put",{...item,attempts:(item.attempts||0)+1,status:network?"pending":"needs_review",last_error:String(result.error.message||"Sync failed")});
+    break;
+   }
+   await inventoryQueueAction("delete",item.queue_key);synced++;
+  }
+  const remaining=await inventoryQueueAction("getAll");inventoryQueueStatus(remaining);
+  if(synced){try{await loadAll();}catch(error){console.warn("Inventory queue synced; refresh deferred:",error);}}
+ }catch(error){console.warn("Inventory transaction queue sync deferred:",error);}
+}
+async function insertInventoryTransaction(table,row,form){
+ const result=await sb.from(table).insert(row).select("id").maybeSingle();
+ if(result.error?.code==="23505"){
+  const existing=await sb.from(table).select("*").eq("id",row.id).maybeSingle();
+  if(existing.error&&isMilkNetworkError(existing.error))throw existing.error;
+  if(!existing.error&&existing.data&&inventoryPayloadMatches(existing.data,row)){
+   if(form){delete form.dataset.pendingRecordId;form.reset();}
+   logActivity("Reconciled duplicate INSERT "+table);
+   toast("এই একই লেনদেন সার্ভারে আগে থেকেই সংরক্ষিত আছে; নতুন কপি তৈরি হয়নি।");
+   try{await loadAll();}catch(error){console.warn("Idempotent insert reconciled; refresh deferred:",error);}
+   return;
+  }
+  throw new Error("একই Record ID-তে ভিন্ন সার্ভার তথ্য আছে; নিরাপত্তার জন্য নতুন করে লেখা হয়নি।");
+ }
+ if(result.error)throw result.error;
+ if(form){delete form.dataset.pendingRecordId;form.reset();}
+ logActivity("Insert "+table);
+ toast("সফলভাবে সংরক্ষণ হয়েছে");
+ try{await loadAll();}catch(error){toast("রেকর্ড সংরক্ষিত হয়েছে, তবে তালিকা রিফ্রেশ হয়নি। সংযোগ পরীক্ষা করে পেজ রিফ্রেশ করুন।");}
+}
+async function saveInventoryTransaction(table,operation,recordId,payload,formId){
+ const form=$(formId);
+ const id=recordId||form?.dataset.pendingRecordId||payload.id||crypto.randomUUID(),row={...payload,id};
+ if(!recordId&&form)form.dataset.pendingRecordId=id;
+ if(!navigator.onLine&&table.endsWith("_sales")){
+  if(operation==="update")throw new Error("অফলাইনে বিদ্যমান Sale সম্পাদনা স্থগিত রাখা হয়েছে; অনলাইনে এসে স্টক ও FEFO পুনরায় যাচাই করুন।");
+  const moduleName=table.startsWith("feed_")?"feed":table.startsWith("agro_")?"agro":"vet";
+  const lots=state[moduleName+"Lots"]||[],products=state[moduleName+"Products"]||[],quantityKey=moduleName==="feed"?"quantity_kg":"quantity";
+  const saleDate=row.sale_date||today(),product=products.find(x=>String(x.id)===String(row.product_id)),expiryTracking=product?.expiry_tracking===true;
+  const available=lots.filter(x=>String(x.product_id)===String(row.product_id)&&(x.expiry_date?String(x.expiry_date)>=saleDate:!expiryTracking)).reduce((sum,x)=>sum+Number(x.remaining_quantity||0),0);
+  const queued=await inventoryQueueAction("getAll");
+  const userId=localStorage.getItem(OFFLINE_ADMIN_KEY);
+  const reserved=queued.filter(x=>x.user_id===userId&&x.table===table&&x.status!=="needs_review"&&String(x.payload.product_id)===String(row.product_id)).reduce((sum,x)=>sum+Number(x.payload[quantityKey]||0),0);
+  const requested=Number(row[quantityKey]||0);
+  if(available-reserved<requested)throw new Error("ক্যাশে থাকা নিশ্চিতযোগ্য Lot স্টক যথেষ্ট নয়। অফলাইনে এই Sale Queue করা হয়নি; অনলাইনে স্টক যাচাই করুন।");
+ }
+ try{
+  if(!navigator.onLine)throw new Error("offline");
+  if(operation==="update")await updateRow(table,id,row,form);else await insertInventoryTransaction(table,row,form);
+  if(form)delete form.dataset.pendingRecordId;
+ }catch(error){
+  if(!isMilkNetworkError(error))throw error;
+  await queueInventoryTransaction(table,operation,id,row,formId,error);
+ }
+}
+function inventoryReconciliationSummary(){
+ const configs=[
+  {module:"Feed",purchases:state.feedPurchases,sales:state.feedSales,lots:state.feedLots,allocations:state.feedAllocations,quantity:"quantity_kg",purchasePrice:"purchase_price_per_kg",salePrice:"sale_price_per_kg"},
+  {module:"Agro",purchases:state.agroPurchases,sales:state.agroSales,lots:state.agroLots,allocations:state.agroAllocations,quantity:"quantity",purchasePrice:"purchase_price_per_unit",salePrice:"sale_price_per_unit"},
+  {module:"Veterinary",purchases:state.vetPurchases,sales:state.vetSales,lots:state.vetLots,allocations:state.vetAllocations,quantity:"quantity",purchasePrice:"purchase_price_per_unit",salePrice:"sale_price_per_unit"}
+ ];
+ let stockMismatches=0,amountMismatches=0,transactionRows=0,unlinkedRows=0;
+ const near=(a,b,tolerance)=>Math.abs(Number(a||0)-Number(b||0))>tolerance;
+ for(const cfg of configs){
+  const purchases=(cfg.purchases||[]).filter(x=>!x.offline_pending),sales=(cfg.sales||[]).filter(x=>!x.offline_pending),lots=cfg.lots||[],allocations=cfg.allocations||[];
+  transactionRows+=purchases.length+sales.length;
+  unlinkedRows+=purchases.filter(x=>!x.product_id).length+sales.filter(x=>!x.product_id).length;
+  for(const row of [...purchases,...sales]){
+   const quantity=Number(row[cfg.quantity]||0),price=Number(row[purchases.includes(row)?cfg.purchasePrice:cfg.salePrice]||0);
+   if(near(row.total_amount,quantity*price,0.01)||near(row.due_amount,Number(row.total_amount||0)-Number(row.paid_amount||0),0.01))amountMismatches++;
+  }
+  const productIds=new Set([...purchases,...sales,...lots].map(x=>x.product_id).filter(Boolean));
+  for(const productId of productIds){
+   const productPurchases=purchases.filter(x=>String(x.product_id)===String(productId));
+   const productSales=sales.filter(x=>String(x.product_id)===String(productId));
+   const productLots=lots.filter(x=>String(x.product_id)===String(productId));
+   const lotIds=new Set(productLots.map(x=>String(x.id)));
+   const allocated=allocations.filter(x=>lotIds.has(String(x.lot_id))).reduce((sum,x)=>sum+Number(x.quantity||0),0);
+   const purchased=productPurchases.reduce((sum,x)=>sum+Number(x[cfg.quantity]||0),0);
+   const sold=productSales.reduce((sum,x)=>sum+Number(x[cfg.quantity]||0),0);
+   const received=productLots.reduce((sum,x)=>sum+Number(x.received_quantity||0),0);
+   const remaining=productLots.reduce((sum,x)=>sum+Number(x.remaining_quantity||0),0);
+   if(near(purchased,received,0.001)||near(sold,allocated,0.001)||near(purchased-sold,remaining,0.001)||near(received-remaining,allocated,0.001))stockMismatches++;
+  }
+ }
+ return {verified:state.inventoryDataComplete===true&&navigator.onLine,stockMismatches,amountMismatches,transactionRows,unlinkedRows};
+}
+function renderInventoryReconciliationStatus(){
+ const el=$("inventoryReconciliationStatus");if(!el)return;
+ const r=inventoryReconciliationSummary();
+ if(!r.verified){el.textContent="Inventory হিসাব মিল: NOT VERIFIED — অফলাইন ক্যাশে বা প্রয়োজনীয় টেবিল অনুপলব্ধ; অনলাইনে পূর্ণ ডেটা লোড করুন।";return;}
+ if(!r.transactionRows){el.textContent="Inventory হিসাব মিল: কোনো Purchase/Sale রেকর্ড নেই; পরীক্ষা চালানোর মতো লেনদেন এখনো তৈরি হয়নি।";return;}
+ el.textContent=r.stockMismatches||r.amountMismatches
+  ?"Inventory হিসাব সতর্কতা: Stock/Lot mismatch "+r.stockMismatches+", Amount/Due mismatch "+r.amountMismatches+". কোনো স্বয়ংক্রিয় সংশোধন করা হয়নি।"
+  :"Inventory হিসাব মিল PASS: Stock/Lot ও Total/Due mismatch ০"+(r.unlinkedRows?" · পণ্যবিহীন legacy row "+r.unlinkedRows:"")+".";
 }
 function updateMilkQueueStatus(count){
  const el=$("milkQueueStatus");
@@ -1856,48 +2207,127 @@ bindForm("paymentForm",async f=>insertRow("farmer_payments",{
   payment_date:f.payment_date,payment_time:f.payment_time||currentTime(),farmer_id:f.farmer_id,amount:n(f.amount),payment_method:f.payment_method,
   reference:f.reference,notes:f.notes
 },$("paymentForm")));
+function clearInventoryProductEdit(moduleName){
+ const form=$(moduleName+"ProductForm"); if(!form)return;
+ form.reset(); form.elements.record_id.value="";
+ $(moduleName+"ProductEditStatus")?.classList.add("hidden");
+ $("cancel"+moduleName[0].toUpperCase()+moduleName.slice(1)+"ProductEdit")?.classList.add("hidden");
+ $(moduleName+"ProductSubmit").textContent=moduleName==="feed"?"💾 Product Save":"Product Save";
+ if(moduleName==="feed")$("customFeedWrap").classList.add("hidden");
+}
+function cancelInventoryProductEdit(moduleName){clearInventoryProductEdit(moduleName);}
+function editInventoryProduct(moduleName,id){
+ const config={
+  feed:{rows:state.feedProducts,formId:"feedProductForm"},
+  agro:{rows:state.agroProducts,formId:"agroProductForm"},
+  vet:{rows:state.vetProducts,formId:"vetProductForm"}
+ }[moduleName];
+ if(!config)throw new Error("অজানা পণ্য মডিউল");
+ const row=config.rows.find(item=>String(item.id)===String(id));
+ if(!row)throw new Error("পণ্যটি পাওয়া যায়নি; তালিকা রিফ্রেশ করুন।");
+ const form=$(config.formId);
+ for(const [key,value] of Object.entries(row))if(form.elements.namedItem(key))setFormValue(form,key,value);
+ if(moduleName==="feed"){
+  const options=Array.from($("feedNameSelect").options).map(option=>option.value);
+  if(options.includes(row.product_name)){
+   $("feedNameSelect").value=row.product_name;
+   form.elements.custom_product_name.value="";
+   $("customFeedWrap").classList.add("hidden");
+  }else{
+   $("feedNameSelect").value="অন্যান্য";
+   form.elements.custom_product_name.value=row.product_name;
+   $("customFeedWrap").classList.remove("hidden");
+  }
+ }
+ if(moduleName==="vet"&&row.expiry_date)form.elements.expiry_date.value=dateDisplay(row.expiry_date);
+ $(moduleName+"ProductEditStatus").classList.remove("hidden");
+ $(moduleName+"ProductSubmit").textContent="পরিবর্তন সংরক্ষণ";
+ $("cancel"+moduleName[0].toUpperCase()+moduleName.slice(1)+"ProductEdit").classList.remove("hidden");
+ form.scrollIntoView({behavior:"smooth",block:"start"});
+}
 bindForm("feedProductForm",async f=>{
   const name=f.product_name_select==="অন্যান্য" ? f.custom_product_name : f.product_name_select;
   if(!name)throw new Error("Feed-এর নাম দিন");
-  await insertRow("feed_products",{product_code:f.product_code||null,product_name:name,unit:"kg",
-    purchase_price:n(f.purchase_price||50),sale_price:n(f.sale_price||50),notes:f.notes},$("feedProductForm"));
+  const payload={product_code:f.product_code||null,product_name:name,unit:"kg",
+    purchase_price:n(f.purchase_price===""?50:f.purchase_price),sale_price:n(f.sale_price===""?50:f.sale_price),notes:f.notes};
+  if(f.record_id)await updateRow("feed_products",f.record_id,payload,$("feedProductForm"));
+  else await insertRow("feed_products",payload,$("feedProductForm"));
 });
+const money2=value=>Math.round((Number(value)+Number.EPSILON)*100)/100;
+const validateInventoryAmounts=(quantity,price,paid)=>{
+  if(!Number.isFinite(quantity)||quantity<=0)throw new Error(lang()==="en"?"Quantity must be greater than zero.":"পরিমাণ শূন্যের বেশি হতে হবে।");
+  if(!Number.isFinite(price)||price<0)throw new Error(lang()==="en"?"Unit price cannot be negative.":"একক দাম ঋণাত্মক হতে পারে না।");
+  if(!Number.isFinite(paid)||paid<0)throw new Error(lang()==="en"?"Paid amount cannot be negative.":"পরিশোধের পরিমাণ ঋণাত্মক হতে পারে না।");
+  const total=money2(quantity*price);
+  if(paid>total)throw new Error(lang()==="en"?"Paid amount cannot exceed the transaction total.":"পরিশোধের পরিমাণ মোট মূল্যের বেশি হতে পারবে না।");
+  return {total_amount:total,paid_amount:money2(paid),due_amount:money2(total-paid)};
+};
 bindForm("feedPurchaseForm",async f=>{
-  const quantity=n(f.quantity_kg), price=n(f.purchase_price_per_kg||50), paid=n(f.paid_amount);
-  if(quantity<=0)throw new Error(lang()==="en"?"Quantity must be greater than zero.":"পরিমাণ শূন্যের বেশি হতে হবে।");
-  if(paid<0)throw new Error(lang()==="en"?"Paid amount cannot be negative.":"পরিশোধের পরিমাণ ঋণাত্মক হতে পারে না।");
-  await insertRow("feed_purchases",{purchase_date:f.purchase_date||today(),purchase_time:f.purchase_time||currentTime(),product_id:f.product_id||null,
-    supplier_name:f.supplier_name,quantity_kg:quantity,purchase_price_per_kg:price,
-    paid_amount:paid},$("feedPurchaseForm"));
+  const quantity=n(f.quantity_kg), price=n(f.purchase_price_per_kg), paid=n(f.paid_amount||0);
+  const amounts=validateInventoryAmounts(quantity,price,paid);
+  if(!f.product_id)throw new Error(lang()==="en"?"Select a product first.":"আগে পণ্য নির্বাচন করুন।");
+  const manufactureDate=f.manufacture_date||null, expiryDate=f.expiry_date||null;
+  if(manufactureDate&&expiryDate&&expiryDate<manufactureDate)throw new Error("মেয়াদ শেষের তারিখ উৎপাদনের তারিখের আগে হতে পারে না।");
+  const payload={purchase_date:f.purchase_date||today(),purchase_time:f.purchase_time||currentTime(),product_id:f.product_id,
+    supplier_name:f.supplier_name||null,quantity_kg:quantity,purchase_price_per_kg:price,
+    batch_no:String(f.batch_no||"").trim()||null,manufacture_date:manufactureDate,expiry_date:expiryDate,
+    notes:f.notes||null,...amounts};
+  await saveInventoryTransaction("feed_purchases",f.record_id?"update":"insert",f.record_id,payload,"feedPurchaseForm");
 });
 bindForm("feedSaleForm",async f=>{
-  const quantity=n(f.quantity_kg), price=n(f.sale_price_per_kg||50), paid=n(f.paid_amount);
-  if(quantity<=0)throw new Error(lang()==="en"?"Quantity must be greater than zero.":"পরিমাণ শূন্যের বেশি হতে হবে।");
-  if(paid<0)throw new Error(lang()==="en"?"Paid amount cannot be negative.":"পরিশোধের পরিমাণ ঋণাত্মক হতে পারে না।");
-  await insertRow("feed_sales",{sale_date:f.sale_date||today(),sale_time:f.sale_time||currentTime(),product_id:f.product_id||null,
-    customer_name:f.customer_name,quantity_kg:quantity,sale_price_per_kg:price,
-    paid_amount:paid},$("feedSaleForm"));
+  const quantity=n(f.quantity_kg), price=n(f.sale_price_per_kg), paid=n(f.paid_amount||0);
+  const amounts=validateInventoryAmounts(quantity,price,paid);
+  if(!f.product_id)throw new Error(lang()==="en"?"Select a product first.":"আগে পণ্য নির্বাচন করুন।");
+  const payload={sale_date:f.sale_date||today(),sale_time:f.sale_time||currentTime(),product_id:f.product_id,
+    customer_name:f.customer_name||null,quantity_kg:quantity,sale_price_per_kg:price,notes:f.notes||null,...amounts};
+  await saveInventoryTransaction("feed_sales",f.record_id?"update":"insert",f.record_id,payload,"feedSaleForm");
 });
 bindForm("vetCompanyForm",async f=>insertRow("vet_companies",{company_name:f.company_name,notes:f.notes},$("vetCompanyForm")));
-bindForm("vetProductForm",async f=>insertRow("vet_products",{
-  product_code:f.product_code||null,product_name:f.product_name,company_id:f.company_id||null,unit:f.unit,
-  batch_no:f.batch_no,expiry_date:f.expiry_date||null,purchase_price:n(f.purchase_price),sale_price:n(f.sale_price)
-},$("vetProductForm")));
-bindForm("agroProductForm",async f=>insertRow("agro_products",{
-  product_code:f.product_code||null,product_name:f.product_name,category:f.category,company_name:f.company_name,
-  unit:f.unit,purchase_price:n(f.purchase_price),sale_price:n(f.sale_price)
-},$("agroProductForm")));
+bindForm("vetProductForm",async f=>{
+ const payload={product_code:f.product_code||null,product_name:f.product_name,company_id:f.company_id||null,unit:f.unit,
+  batch_no:f.batch_no,expiry_date:f.expiry_date||null,purchase_price:n(f.purchase_price),sale_price:n(f.sale_price)};
+ if(f.record_id)await updateRow("vet_products",f.record_id,payload,$("vetProductForm"));
+ else await insertRow("vet_products",payload,$("vetProductForm"));
+});
+bindForm("agroProductForm",async f=>{
+ const payload={product_code:f.product_code||null,product_name:f.product_name,category:f.category,company_name:f.company_name,
+  unit:f.unit,purchase_price:n(f.purchase_price),sale_price:n(f.sale_price)};
+ if(f.record_id)await updateRow("agro_products",f.record_id,payload,$("agroProductForm"));
+ else await insertRow("agro_products",payload,$("agroProductForm"));
+});
 const bindInventoryTransaction=(formId,tableName,dateKey,quantityKey,priceKey,partyKey)=>{
   bindForm(formId,async f=>{
-    const quantity=n(f.quantity), price=n(f[priceKey]), paid=n(f.paid_amount);
+  const quantity=n(f[quantityKey]||f.quantity), price=n(f[priceKey]), paid=n(f.paid_amount||0);
     if(!f.product_id)throw new Error(lang()==="en"?"Select a product first.":"আগে পণ্য নির্বাচন করুন।");
-    if(quantity<=0)throw new Error(lang()==="en"?"Quantity must be greater than zero.":"পরিমাণ শূন্যের বেশি হতে হবে।");
-    if(price<0 || paid<0)throw new Error(lang()==="en"?"Price and paid amount cannot be negative.":"দাম ও পরিশোধের পরিমাণ ঋণাত্মক হতে পারে না।");
+    if(tableName==="vet_sales"){
+      const existing=f.record_id?state.vetSales.find(item=>String(item.id)===String(f.record_id)):null;
+      const productChanged=!existing||String(existing.product_id)!==String(f.product_id);
+      if(productChanged){
+        const product=state.vetProducts.find(item=>String(item.id)===String(f.product_id));
+        if(product?.expiry_date && product.expiry_date<today()){
+          throw new Error(lang()==="en"?"This veterinary product is expired and cannot be sold.":"এই ভেটেরিনারি পণ্যের মেয়াদ শেষ; বিক্রি করা যাবে না।");
+        }
+      }
+    }
+    const amounts=validateInventoryAmounts(quantity,price,paid);
+    const isPurchase=tableName.endsWith("_purchases");
     const row={};
-    row[dateKey]=f[dateKey]||today(); row[dateKey.replace("_date","_time")]=f[dateKey.replace("_date","_time")]||currentTime();
-    row.product_id=f.product_id; row.quantity=quantity;
-    row[priceKey]=price; row[partyKey]=f[partyKey]||null; row.paid_amount=paid; row.note=f.note||null;
-    await insertRow(tableName,row,$(formId));
+    row[dateKey]=f[dateKey]||today();
+    row[dateKey.replace("_date","_time")]=f[dateKey.replace("_date","_time")]||currentTime();
+    row.product_id=f.product_id;
+    row[quantityKey]=quantity;
+    row[isPurchase?"purchase_price_per_unit":"sale_price_per_unit"]=price;
+    row[partyKey]=f[partyKey]||null;
+    row.notes=f.note||null;
+    if(isPurchase){
+      const manufactureDate=f.manufacture_date||null, expiryDate=f.expiry_date||null;
+      if(manufactureDate&&expiryDate&&expiryDate<manufactureDate)throw new Error("মেয়াদ শেষের তারিখ উৎপাদনের তারিখের আগে হতে পারে না।");
+      row.batch_no=String(f.batch_no||"").trim()||null;
+      row.manufacture_date=manufactureDate;
+      row.expiry_date=expiryDate;
+    }
+    Object.assign(row,amounts);
+    await saveInventoryTransaction(tableName,f.record_id?"update":"insert",f.record_id,row,formId);
   });
 };
 bindInventoryTransaction("vetPurchaseForm","vet_purchases","purchase_date","quantity","purchase_price","supplier_name");
@@ -2030,8 +2460,9 @@ $("saveOfflineSettings").addEventListener("click",()=>{
    :"অফলাইন ক্যাশে চালু। অনলাইনে তথ্য লোড করে প্রথম ক্যাশে তৈরি করুন।");
  }
 });
-$("retryOfflineSync").addEventListener("click",()=>syncMilkCollectionQueue());
-window.addEventListener("online",()=>{setOfflineModeStatus("ইন্টারনেট ফিরে এসেছে; অপেক্ষমাণ Milk Collection রেকর্ডের অবস্থা যাচাই হচ্ছে। নিরাপত্তা যাচাই না হওয়া পর্যন্ত স্বয়ংক্রিয় পাঠানো বন্ধ আছে।");syncMilkCollectionQueue();});
+$("retryOfflineSync").addEventListener("click",()=>{syncMilkCollectionQueue();syncInventoryTransactionQueue();});
+$("reviewInventoryConflicts").addEventListener("click",loadInventoryConflictReview);
+window.addEventListener("online",()=>{setOfflineModeStatus("ইন্টারনেট ফিরে এসেছে; অপেক্ষমাণ রেকর্ড যাচাই ও Sync হচ্ছে।");syncMilkCollectionQueue();syncInventoryTransactionQueue();});
 window.addEventListener("offline",()=>setOfflineModeStatus("অফলাইন: আগে সংরক্ষিত তথ্য ও দুধ সংগ্রহের ফর্ম ব্যবহার করুন।"));
 $("feedNameSelect").addEventListener("change",()=>$("customFeedWrap").classList.toggle("hidden",$("feedNameSelect").value!=="অন্যান্য"));
 document.querySelectorAll("#nav button").forEach(button=>button.addEventListener("click",()=>{
@@ -2155,6 +2586,7 @@ async function startApp() {
     $("app").classList.remove("hidden");
     const queue=await milkQueueAction("getAll").catch(()=>[]);
     updateMilkQueueStatus(queue.length);
+    await hydrateInventoryQueueToState(user.id).catch(error=>console.warn("Inventory queue restore deferred:",error));
     setOfflineModeStatus("অফলাইন মোড: সর্বশেষ যাচাইকৃত Main Admin সেশনের ক্যাশে তথ্য দেখানো হচ্ছে।");
     return;
   }
@@ -2179,7 +2611,7 @@ async function startApp() {
   $("login").classList.add("hidden");
   $("accessGate").classList.add("hidden");
   $("app").classList.remove("hidden");
-  try { await loadAll(); await syncMilkCollectionQueue(); setOfflineModeStatus(navigator.onLine?"অনলাইন: সর্বশেষ তথ্য লোড হয়েছে।":"অফলাইন: ক্যাশে থাকা তথ্য লোড হয়েছে।"); }
+  try { await loadAll(); await syncMilkCollectionQueue(); await syncInventoryTransactionQueue(); setOfflineModeStatus(navigator.onLine?"অনলাইন: সর্বশেষ তথ্য লোড হয়েছে।":"অফলাইন: ক্যাশে থাকা তথ্য লোড হয়েছে।"); }
   catch(error) {
     const currentSession=await sb.auth.getSession().catch(()=>null);
     const currentUserId=currentSession?.data?.session?.user?.id;
@@ -2190,6 +2622,7 @@ async function startApp() {
       $("accessGate").classList.add("hidden");
       const pending=await milkQueueAction("getAll").catch(()=>[]);
       updateMilkQueueStatus(pending.length);
+      await hydrateInventoryQueueToState(currentUserId).catch(queueError=>console.warn("Inventory queue restore deferred:",queueError));
       setOfflineModeStatus("নেটওয়ার্ক/ডেটাবেস অনুপলব্ধ: শেষ ক্যাশে থেকে অ্যাপ চালু হয়েছে।");
       console.warn("Using previously cached offline data:",error);
       return;
