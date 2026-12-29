@@ -883,7 +883,7 @@ function stockTable(products,purchases,sales,quantityField,moduleName) {
   const bp=purchases.filter(x=>String(x.product_id)===String(product.id)&&String(x.branch_id)===String(branch.id));
   const bs=sales.filter(x=>String(x.product_id)===String(product.id)&&String(x.branch_id)===String(branch.id));
   const bought=bp.reduce((sum,x)=>sum+n(x[quantityField]),0),sold=bs.reduce((sum,x)=>sum+n(x[quantityField]),0);
-  if(bought||sold)rows.push([esc(branch.name),esc(product.product_name||""),bought,sold,bought-sold,moduleName?'<button type="button" class="btn" onclick="editInventoryProduct(\\''+moduleName+'\\',\\''+esc(product.id)+'\\')">সম্পাদনা</button>':""]);
+  if(bought||sold)rows.push([esc(branch.name),esc(product.product_name||""),bought,sold,bought-sold,moduleName?'<button type="button" class="btn" onclick="editInventoryProduct(\''+moduleName+'\',\''+esc(product.id)+'\')">সম্পাদনা</button>':""]);
  }
  return table([lang()==="en"?"Branch":"কেন্দ্র",lang()==="en"?"Product":"পণ্য",lang()==="en"?"Purchased":"ক্রয়",lang()==="en"?"Sold":"বিক্রি",lang()==="en"?"Stock":"স্টক",...(moduleName?[lang()==="en"?"Action":"কাজ"]:[])],rows);
 }
