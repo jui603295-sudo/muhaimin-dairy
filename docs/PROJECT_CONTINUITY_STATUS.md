@@ -419,3 +419,13 @@ Read-only follow-up performed against the current PR #92 head and TEST 2 only:
 - **Decision:** preserve the current safe replay-off state. Next Milk Collection gate is controlled disposable TEST 2 transaction/idempotency testing plus real-JWT role tests; do not use Production data and do not mutate existing TEST 2 business rows for this read-only preflight.
 - Scope: TEST 2 only. No SQL writes, migration, data mutation, Auth/Storage change, PR merge, or deployment.
 
+
+
+### Milk Collection duplicate-retry test harness review — TEST 2, 2026-12-29
+
+- Re-read the checked-in integrity and idempotency migrations. They create the intended partial unique indexes, but their acceptance criteria are comments only; the repository currently has no dedicated executable Milk Collection idempotency test in `supabase/tests/`.
+- A first live TEST 2 duplicate-key probe attempted to insert only an existing `client_record_id`. PostgreSQL rejected the probe earlier at the required `branch_id NOT NULL` constraint (SQLSTATE 23502), before the unique index could be exercised. The statement inserted no row. This is a **test-fixture construction failure**, not evidence that the unique index is broken or passed.
+- Catalog review confirms `milk_collections.id` is the primary key; `branch_id` and `farmer_id` are required foreign keys; `liters > 0`; collection method, quality status and test-result checks are enforced; reviewer/collector user references are nullable. A valid duplicate-key test must build a complete valid row from a controlled TEST 2 branch/farmer fixture (or clone a valid row while replacing the primary key), then deliberately reuse the idempotency UUID / normalized ticket.
+- **Next safe implementation:** add a rollback-only SQL test using a dedicated disposable fixture, explicit `BEGIN` / final `ROLLBACK`, and nested exception blocks that assert the expected unique violation while distinguishing it from NOT NULL, FK and CHECK failures. Include separate-date and separate-branch ticket acceptance, NULL legacy id acceptance, and duplicate UUID rejection. Do not mutate existing business rows or enable Milk Collection queue replay.
+- Latest Browser/Auth run `52432198246` has now completed **FAIL at protected credential preflight**. The exact failing step is `Check protected TEST 2 credentials are configured`; Playwright, Chromium and real browser/JWT checks were skipped. It remains **BLOCKED / NOT RUN**, not an app E2E result.
+- Scope remains TEST 2 only. No persistent row, schema, policy, Auth/Storage setting, PR merge, Production access/change or deployment occurred in this follow-up.
