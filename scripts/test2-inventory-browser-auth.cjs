@@ -78,17 +78,24 @@ async function main() {
         if (!rows?.length) return {available:false};
         editInventoryTransaction(module,module+"_purchases",rows[0].id);
         const form = document.getElementById(module+"PurchaseForm");
+        const normalizeDate = value => value ? String(value).slice(0,10) : "";
         return {
           available:true,
+          recordId:form.dataset.pendingRecordId||"",
+          expectedRecordId:String(rows[0].id),
           batch:form.elements.batch_no?.value||"",
-          manufacture:form.elements.manufacture_date?.value||"",
-          expiry:form.elements.expiry_date?.value||""
+          expectedBatch:rows[0].batch_no||"",
+          manufacture:normalizeDate(form.elements.manufacture_date?.value),
+          expectedManufacture:normalizeDate(rows[0].manufacture_date),
+          expiry:normalizeDate(form.elements.expiry_date?.value),
+          expectedExpiry:normalizeDate(rows[0].expiry_date)
         };
       },moduleName);
       if (editResult.available) {
-        assert.equal(typeof editResult.batch,"string");
-        assert.equal(typeof editResult.manufacture,"string");
-        assert.equal(typeof editResult.expiry,"string");
+        assert.equal(editResult.recordId,editResult.expectedRecordId,moduleName+" edit form must target the selected purchase row");
+        assert.equal(editResult.batch,editResult.expectedBatch,moduleName+" batch number did not restore from the selected row");
+        assert.equal(editResult.manufacture,editResult.expectedManufacture,moduleName+" manufacture date did not restore from the selected row");
+        assert.equal(editResult.expiry,editResult.expectedExpiry,moduleName+" expiry date did not restore from the selected row");
       }
       moduleResults.push({module:moduleName,lotLedgerVisible:true,batchFieldsVisible:true,purchaseEditAvailable:editResult.available});
     }
