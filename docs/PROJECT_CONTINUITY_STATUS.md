@@ -370,3 +370,9 @@ Read-only follow-up performed against the current PR #92 head and TEST 2 only:
 - Reran the corrected SQL test against TEST 2: **PASS** for resolver ACL, pending tenant behavior, and pre-cutover guard.
 - Added a static regression assertion in `scripts/test-branch-membership-authorization.test.cjs` to prevent a hard-coded global policy count from returning.
 - This is a test-definition correction only; no database policy, schema, tenant status or data was changed.
+
+
+### Final CI check for tenant resolver guard
+
+- Static Validation run `52427642004` on commit `ed20b51aa8be104f6b02aa193d4900e51825e1c4`: **SUCCESS**. The new tenant cutover guard regression test passed with the full static suite.
+- Browser/Auth run `52427642020` on the same commit: **FAIL at credential preflight**, with all browser/JWT steps skipped. This remains the only immediate external prerequisite for real Main Admin browser acceptance.
