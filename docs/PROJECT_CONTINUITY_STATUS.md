@@ -320,3 +320,15 @@ Read-only follow-up performed against the current PR #92 head and TEST 2 only:
 6. No TEST 2 SQL write, migration, Auth setting change, data mutation, Storage mutation, PR merge, Production access/change or deployment was performed in this verification.
 
 **Status:** Static validation PASS; Browser/Auth BLOCKED / NOT RUN; Security review IN PROGRESS; populated-ledger/device/staff-JWT acceptance NOT PROVEN; Production UNCHANGED.
+
+
+### Follow-up execution — TEST 2 preflight and CI completion (2026-12-29)
+
+- The fresh Static Validation workflow run `52426845205` completed **SUCCESS**. All 15 validation/test steps completed successfully, including app shell, Branch/Farmer GPS and edit mapping, password recovery flow regression, Storage helper/upload-flow checks, inventory lot/batch and RLS regression, branch membership/Conflict Review regression, and Browser/Auth harness syntax.
+- The corresponding Browser/Auth workflow run `52426845373` completed **FAIL at step 4, credential preflight**. Playwright, Chromium and browser/JWT steps were skipped. This is **BLOCKED / NOT RUN**, not an application E2E result.
+- Executed the existing `supabase/tests/tenant_cutover_preflight.sql` logic as a read-only TEST 2 SQL check. Result: **PASS**. Counts: 1 branch, 1 farmer, 2 milk collections, 0 farmer payments, 0 app_settings rows. All expected pre-cutover tables exist, RLS is enabled, no operational `tenant_id` columns exist, the pending tenant/active owner/Main Admin mapping exists, and the checked Branch/Farmer/Collection/Payment references have no orphans.
+- Additional read-only aggregate: 2 milk collection rows, 4.00 total liters, 0 missing branch IDs, 0 missing farmer IDs, and 0 missing `client_record_id` values. This small TEST fixture is not representative production volume and does not establish full ledger reconciliation.
+- Tenant state remains `pending`; owner membership is `active`; platform role is `main_admin`. The app code still reads `app_settings` using arbitrary `limit(1)` and does not resolve active tenant context before operational queries. Therefore **do not activate the tenant, add operational tenant_id columns, backfill, or change tenant RLS** yet. First implement and verify the server-validated tenant context in every read/write and offline replay path while preserving current Main Admin behavior.
+- A read-only metadata query initially referenced a non-existent `milk_collections.quantity` field; the query was corrected to the actual `liters` column and rerun successfully. No database state was changed by either query.
+
+**Current decision:** Continue TEST 2-only development. Static validation is green; browser-auth acceptance remains blocked by missing protected credentials; tenant activation/cutover remains intentionally blocked by incomplete application tenant context. No Production access/change, data mutation, migration, PR merge or deployment occurred.
