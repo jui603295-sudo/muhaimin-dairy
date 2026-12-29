@@ -4,7 +4,7 @@ begin;
 do $$
 declare
  u uuid:=gen_random_uuid(); b1 uuid; b2 uuid; admin_id uuid; p uuid;
- m text; pt text; st text; q text; pp text; sp text;
+ m text; pt text; st text; q text; pp text; sp text; i integer:=0; products uuid[]:=array[]::uuid[];
  visible_rows integer; rejected boolean;
 begin
  select id into b1 from public.branches order by created_at limit 1;
@@ -16,12 +16,15 @@ begin
  insert into private.branch_memberships(branch_id,user_id,role,status,granted_by)
  values(b1,u,'branch_manager','active',admin_id);
 
+ i:=0;
  foreach m in array array['feed','agro','vet'] loop
+  i:=i+1;p:=products[i];
   pt:=m||'_purchases';st:=m||'_sales';
   if m='feed' then q:='quantity_kg';pp:='purchase_price_per_kg';sp:='sale_price_per_kg';
   else q:='quantity';pp:='purchase_price_per_unit';sp:='sale_price_per_unit';end if;
   execute format('insert into public.%I(product_name) values($1) returning id',m||'_products')
    into p using 'RLS test product '||m||' '||substr(gen_random_uuid()::text,1,6);
+  products:=array_append(products,p);
   execute format('insert into public.%I(branch_id,product_id,purchase_date,%I,%I,paid_amount) values($1,$2,current_date,5,1,0),($3,$2,current_date,5,1,0)',pt,q,pp)
    using b1,p,b2;
  end loop;
