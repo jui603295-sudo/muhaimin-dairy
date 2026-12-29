@@ -7,6 +7,7 @@ const fs = require("node:fs");
 const migration = fs.readFileSync("supabase/migrations/20261128010000_branch_membership_authorization_v1.sql","utf8");
 const sqlTest = fs.readFileSync("supabase/tests/branch_membership_authorization.sql","utf8");
 const browserTest = fs.readFileSync("scripts/test2-inventory-browser-auth.cjs","utf8");
+const tenantResolverSql = fs.readFileSync("supabase/tests/tenant_context_resolver_access.sql","utf8");
 
 test("branch memberships are private, RLS-protected, and cannot be directly mutated by clients", () => {
   assert.match(migration,/create table if not exists private\.branch_memberships/i);
@@ -52,6 +53,12 @@ test("SQL authorization test covers assignment, revoke, role isolation, RLS read
   assert.match(sqlTest,/rollback;/i);
   assert.ok(sqlTest.includes("do " + "$$" + String.fromCharCode(10) + "declare v_branch uuid; v_user uuid;"),"second DO block must use a valid $$ delimiter");
   assert.ok(!sqlTest.includes("do " + "$" + String.fromCharCode(10) + "declare v_branch uuid; v_user uuid;"),"malformed single-$ DO delimiter must not return");
+});
+
+test("tenant cutover guard does not rely on a stale global RLS policy count", () => {
+  assert.match(tenantResolverSql,/tenant_id/);
+  assert.match(tenantResolverSql,/policyname ilike '%tenant%'/i);
+  assert.doesNotMatch(tenantResolverSql,/count\(\*\)\s+from\s+pg_policies[\s\S]*?<>\s*22/i);
 });
 
 test("real-browser Conflict Review test asserts read-only API behavior", () => {
