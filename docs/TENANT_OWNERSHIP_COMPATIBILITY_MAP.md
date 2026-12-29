@@ -77,7 +77,7 @@ Only after the new app is deployed and verified in TEST 2: make required tenant_
 ## 5. Current verification and non-goals
 
 - The initial private tenant foundation is isolated from the public operational tables.
-- `anon` and `authenticated` have no schema USAGE on `private` and no table SELECT privilege.
+- `anon` has no `private` schema USAGE. `authenticated` **does have** `private` schema USAGE and SELECT grants on `private.branch_memberships` and `private.branch_membership_audit`; these tables have RLS enabled and forced, with policies limiting membership rows to the current user or Main Admin and audit rows to Main Admin. `authenticated` has no direct SELECT/INSERT/UPDATE/DELETE grants on `private.tenant_invitations`, `private.tenant_memberships`, or `private.tenants`; these tables also have RLS enabled and forced. Do not describe the entire `private` schema as inaccessible to authenticated users.
 - Existing public RLS policy count remains unchanged at 22.
 - Existing TEST 2 operational fixture counts remained unchanged after foundation migration: 1 branch, 1 farmer, 2 milk collections.
 - This document is a compatibility map, not permission to bulk-backfill, change existing RLS, or enable tenant UI.
@@ -137,3 +137,18 @@ A backend-only resolver and read-only Edge Function have now been added:
 ### Remaining acceptance test
 
 An authenticated end-to-end HTTP invocation with a real TEST 2 user JWT has not yet been performed in this environment. Do not claim the Edge Function's live JWT request/response path is fully tested until that test is run. The frontend must not depend on this endpoint until that acceptance test passes.
+
+
+## 8. Corrected private-schema access review — TEST 2, 2026-12-29
+
+A fresh read-only catalog and ACL inspection corrected the older broad statement in section 5:
+
+- `anon`: no USAGE on `private`.
+- `authenticated`: USAGE on `private` is **granted**.
+- Authenticated SELECT is granted on `private.branch_memberships` and `private.branch_membership_audit`; both have RLS enabled and forced. The membership policy restricts rows to `auth.uid()` or Main Admin; the audit policy restricts SELECT to Main Admin.
+- Authenticated has no direct SELECT/INSERT/UPDATE/DELETE table grants on `private.tenant_invitations`, `private.tenant_memberships`, or `private.tenants`; RLS is enabled and forced on all three.
+- No private table has authenticated INSERT/UPDATE/DELETE grants in the inspected set.
+- Referral SECURITY DEFINER routines have fixed per-function search_path settings and explicit role checks in the inspected definitions. Authenticated EXECUTE grants exist on several customer/admin referral routines, so their function-level checks remain essential. No privilege or function was changed.
+- The SQL setting query did not reveal PostgREST's exposed-schema configuration (returned NULL); therefore this review does not claim whether `private` is exposed through the REST API. Verify API exposure separately before any release.
+
+**Decision:** Treat `private` as a mixed-access schema, not a universally inaccessible schema. Preserve the existing RLS-scoped branch membership reads. Keep tenant tables unavailable to direct authenticated table access until an intentional API contract and real-JWT tests are approved.
