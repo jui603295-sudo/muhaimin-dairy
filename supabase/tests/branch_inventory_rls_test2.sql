@@ -3,7 +3,7 @@
 begin;
 do $$
 declare
- u uuid:=gen_random_uuid(); b1 uuid; b2 uuid; admin_id uuid; p uuid;
+ u uuid:=gen_random_uuid(); viewer_id uuid:=gen_random_uuid(); b1 uuid; b2 uuid; admin_id uuid; p uuid;
  m text; pt text; st text; q text; pp text; sp text; i integer:=0; products uuid[]:=array[]::uuid[];
  visible_rows integer; rejected boolean;
 begin
@@ -60,5 +60,23 @@ begin
   end;
   if not rejected then raise exception 'Branch write RLS failed to reject sibling branch sale for %',m; end if;
  end loop;
-end $$;
+
+ -- Viewer can read only assigned branch data and cannot write.
+ execute 'reset role';
+ insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+ values(viewer_id,'authenticated','authenticated','branch-viewer-'||viewer_id||'@example.invalid','','now()','{}','{}',now(),now());
+ insert into private.branch_memberships(branch_id,user_id,role,status,granted_by)
+ values(b1,viewer_id,'viewer','active',admin_id);
+ perform set_config('request.jwt.claim.sub',viewer_id::text,true);
+ perform set_config('request.jwt.claims',json_build_object('sub',viewer_id::text,'role','authenticated')::text,true);
+ execute 'set local role authenticated';
+ execute 'select count(*) from public.feed_purchases' into visible_rows;
+ if visible_rows<>2 then raise exception 'Viewer branch SELECT RLS failed: expected 2 assigned-branch purchases, got %',visible_rows; end if;
+ rejected:=false;
+ begin
+  execute 'insert into public.feed_purchases(branch_id,product_id,purchase_date,quantity_kg,purchase_price_per_kg,paid_amount) values($1,$2,current_date,1,1,0)' using b1,p;
+ exception when insufficient_privilege then rejected:=true;
+ end;
+ if not rejected then raise exception 'Viewer write RLS failed to reject purchase'; end if;
+end $;
 rollback;
