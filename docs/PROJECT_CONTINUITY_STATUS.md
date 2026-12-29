@@ -332,3 +332,14 @@ Read-only follow-up performed against the current PR #92 head and TEST 2 only:
 - A read-only metadata query initially referenced a non-existent `milk_collections.quantity` field; the query was corrected to the actual `liters` column and rerun successfully. No database state was changed by either query.
 
 **Current decision:** Continue TEST 2-only development. Static validation is green; browser-auth acceptance remains blocked by missing protected credentials; tenant activation/cutover remains intentionally blocked by incomplete application tenant context. No Production access/change, data mutation, migration, PR merge or deployment occurred.
+
+
+### Branch authorization SQL test correction — TEST 2, 2026-12-29
+
+- During a fresh rerun, `supabase/tests/branch_membership_authorization.sql` failed to parse at its final anonymous PL/pgSQL block because the block used an invalid single-`$` delimiter (`DO $` / closing `$;`).
+- Corrected the block to a matching `DO $$ ... $$;` delimiter and reran the complete SQL test against TEST 2. Result: **PASS** — assignment/revoke RPC, audit events, role isolation, assigned-vs-unassigned branch RLS, and operational write denial all passed. The test's final `ROLLBACK` completed; no test fixture was retained.
+- Added a static regression assertion to `scripts/test-branch-membership-authorization.test.cjs` to prevent the malformed delimiter from returning.
+- Fix commit: `14b8a9e16ab0214028621001fb57a12c766d5bb6`; static regression assertion commits: `ab0cbd46f6bd05272cfb7faf5bcaa3a403ff7824` and `17cfefcaf9e5e5a3c427679f27e39281323c784e`.
+- The GitHub Actions workflow for the latest test-only commit has not yet returned a run record; therefore the direct TEST 2 SQL test is PASS, while the new static assertion still awaits CI confirmation.
+
+**Scope:** TEST 2 only. No Production SQL, schema migration, persistent data change, merge or deployment.
