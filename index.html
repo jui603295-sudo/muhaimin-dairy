@@ -2298,14 +2298,33 @@ async function startApp() {
   $("app").classList.add("hidden");
   $("accessGate").classList.add("hidden");
   const sessionResult=await sb.auth.getSession();
-  const user=sessionResult.data && sessionResult.data.session && sessionResult.data.session.user;
+  let user=sessionResult.data && sessionResult.data.session && sessionResult.data.session.user;
   if(!user) {
     $("login").classList.remove("hidden");
     return;
   }
 
+  // Online authorization must use a server-verified Auth user, not only a
+  // locally stored session object. Keep the existing verified-admin offline
+  // snapshot path available when the network is unavailable.
+  let authVerificationError=null;
+  if(navigator.onLine) {
+    try {
+      const verification=await sb.auth.getUser();
+      if(verification.error) throw verification.error;
+      const verifiedUser=verification.data && verification.data.user;
+      if(!verifiedUser || verifiedUser.id!==user.id) {
+        throw new Error("Supabase could not verify the current user.");
+      }
+      user=verifiedUser;
+    } catch(error) {
+      authVerificationError=error;
+    }
+  }
+
   let roleResult;
   try {
+    if(authVerificationError) throw authVerificationError;
     roleResult=await sb.from("app_user_roles").select("role").eq("user_id",user.id).maybeSingle();
   } catch(error) {
     roleResult={error};
