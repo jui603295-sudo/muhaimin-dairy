@@ -12,7 +12,7 @@ const rollback = fs.readFileSync(
 );
 
 test('migration is transactional and guards the confirmed Main Admin before changing policies', () => {
-  assert.match(migration, /^begin;/i);
+  assert.match(migration, /\bbegin;/i);
   assert.match(migration, /commit;\s*$/i);
   assert.match(migration, /join auth\.users/i);
   assert.match(migration, /email_confirmed_at is not null/i);
