@@ -129,3 +129,44 @@ Each task must include:
 ## 7. Current decision
 
 Continue isolated TEST 2 development and acceptance. Keep Production unchanged. Keep PR #92 open until its real browser/JWT and remaining acceptance gates pass. Do not merge the stacked feature chain or deploy Production merely because static CI or Preview is green.
+
+
+## 8. TEST 2 inventory validation update — 2026-12-29 (commit ebabc9c)
+
+### Static validation
+- Commit: `ebabc9c09641a4b97e3da09f997e224a8eb039a5`.
+- Static Validation workflow run: `52479368569`.
+- Result: **SUCCESS**.
+- The static inventory regression suite now asserts offline queue branch-envelope persistence, missing-branch rejection, cross-branch requeue rejection, replay mismatch review state, and branch-scoped offline sale reservation.
+- This is code/static evidence only; it does not prove live browser, Auth, JWT, or real-device behavior.
+
+### Browser/Auth run
+- Workflow run: `52479368570`; job `162349853322`.
+- Result: **FAILURE — deployment access blocker**, not an application authentication result.
+- Repository secret preflight passed; Playwright and Chromium installation passed.
+- Browser navigation returned HTTP 200 but redirected to Vercel SSO login at `vercel.com/login`.
+- The expected TEST environment banner was absent because the app Preview was not reached. The browser test timed out waiting for the banner.
+- No Main Admin login, authenticated JWT, Branch Staff JWT, inventory UI, or browser-side RLS checks were executed.
+- Do not interpret this as Supabase credential failure or as a pass.
+
+### Required access prerequisite
+A narrowly scoped Vercel Trusted Sources rule for GitHub Actions could allow the intended Preview-only E2E workflow to reach the protected Preview without disabling Deployment Protection globally. This is an access-control change and is **not authorized or applied** in this update. Before implementation, obtain explicit owner approval for the exact scope:
+- Repository: `jui603295-sudo/muhaimin-dairy`.
+- Workflow: `TEST 2 Browser and Authenticated JWT`.
+- Branch: `fix/feed-agro-vet-business-workflows-2026-11-28`.
+- Environment: Preview only.
+- No Production bypass and no global protection weakening.
+
+### Current release gate
+- Static Validation: **PASS** for commit `ebabc9c`.
+- Real browser/Auth E2E: **BLOCKED** by Vercel SSO access.
+- Branch Staff real JWT: **NOT TESTED**.
+- Offline queue real-device replay: **NOT TESTED**.
+- PR #92 remains open and unmerged.
+- TEST1 and Production remain untouched.
+
+### Next work after access is approved
+1. Configure only the approved Preview Trusted Sources rule.
+2. Rerun Browser/Auth E2E and inspect the actual browser step outputs.
+3. Fix demonstrated application defects only; rerun relevant static and browser tests.
+4. Continue populated inventory reconciliation and offline replay acceptance in TEST2.
