@@ -376,3 +376,14 @@ Read-only follow-up performed against the current PR #92 head and TEST 2 only:
 
 - Static Validation run `52427642004` on commit `ed20b51aa8be104f6b02aa193d4900e51825e1c4`: **SUCCESS**. The new tenant cutover guard regression test passed with the full static suite.
 - Browser/Auth run `52427642020` on the same commit: **FAIL at credential preflight**, with all browser/JWT steps skipped. This remains the only immediate external prerequisite for real Main Admin browser acceptance.
+
+
+### Latest CI verification — TEST 2 integration branch, 2026-12-29
+
+- Static Validation run `52427707336` on PR #92 head `95f15fdb36f89d40754148d4750a345a862d6b5c`: **SUCCESS**. All 15 validation/test steps completed, including HTML/DOM/PWA, Branch/Farmer GPS and edit mapping, password recovery, private Storage policy/upload flow, inventory lot/batch and RLS regression, branch-membership/Conflict Review regression, and Browser/Auth harness syntax.
+- Browser/Auth run `52427707284` on the same head: **BLOCKED / NOT RUN**. The protected credential preflight failed; Playwright installation, Chromium installation and real browser/JWT tests were skipped. Do not interpret this as an application E2E failure or PASS.
+- PR #92 remains **OPEN / DRAFT / UNMERGED**; base branch is `feat/feed-agro-veterinary-architecture-test2`. The PR is mergeable according to current metadata, but merge is not authorized because Main Admin browser/JWT and other acceptance gates remain incomplete.
+- The branch membership SQL test, inventory schema preflight and tenant resolver preflight corrections are recorded above. Their SQL checks were run against TEST 2; no Production SQL or changes were performed.
+- **Next engineering priority:** continue the TEST 2 tenant-aware application integration audit and real business-ledger/offline acceptance preparation without changing tenant ownership or activating tenant state prematurely. Do not rerun Browser/Auth until both protected TEST 2 repository secrets are configured by the repository owner.
+- **Boundary:** TEST 2 only. Production remains read-only and unchanged; no PR merge or Production deployment occurred.
+
