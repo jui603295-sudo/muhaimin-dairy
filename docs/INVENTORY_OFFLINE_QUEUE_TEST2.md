@@ -176,3 +176,12 @@ The tenant-context resolver migration filename was also aligned with its recorde
 - Post-rollback verification found zero temporary branches and zero temporary products/purchases. No test fixture persisted.
 - TEST 2 has zero persisted rows in the 12 inventory purchase/sale/lot/allocation tables at the time of this check. The current private branch-membership table also has zero rows, so real staff JWT access remains unproven despite the policies being present.
 - Browser/Auth workflow 52475724839 completed with failure at the browser step. Diagnostics show HTTP 200 but final URL vercel.com/login, title Login – Vercel, and no TEST2 banner; credentials preflight and Chromium installation succeeded. This is a Vercel Deployment Protection access blocker, not a successful app/JWT test. Do not bypass protection.
+
+### Branch RLS and Offline Queue branch identity hardening
+
+- Executed a rollback-only TEST 2 authorization test with a temporary Auth user, a branch_manager membership for Branch A, and two branches. Under SET LOCAL ROLE authenticated plus request.jwt.claim.sub/request.jwt.claim.role, Feed, Agro and Veterinary each allowed a purchase in the assigned branch, rejected purchase INSERT into an unassigned branch, and hid rows belonging to the unassigned branch. All fixtures rolled back.
+- Added the repeatable SQL test at supabase/tests/branch_inventory_rls_jwt_test2.sql. This is a simulated authenticated PostgreSQL JWT-claims test; it is not a real sign-in/browser JWT test.
+- Hardened the IndexedDB Inventory Queue envelope: every queued transaction now stores branch_id separately from payload; missing branch identity is rejected; a changed branch on an existing queued record is rejected; replay marks missing/mismatched envelope and payload branch IDs as needs_review instead of sending them to the API.
+- Offline replay remains restricted to verified Main Admin sessions in the current implementation. Branch staff offline replay is not enabled or claimed; it requires the branch membership/auth model and a real user JWT browser test.
+- Static workflow run 52478470635 passed before the latest Queue branch-envelope change. New commits eee7a1f and 76cffe1 require fresh CI before their changes can be considered validated.
+- The Browser/Auth workflow 52478470804 completed with failure: TEST 2 browser request was redirected to Vercel login. This does not establish real app login or live JWT access.
