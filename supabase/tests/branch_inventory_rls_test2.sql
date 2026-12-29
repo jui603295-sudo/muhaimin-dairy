@@ -78,5 +78,5 @@ begin
  exception when insufficient_privilege then rejected:=true;
  end;
  if not rejected then raise exception 'Viewer write RLS failed to reject purchase'; end if;
-end $;
+end $$;
 rollback;
