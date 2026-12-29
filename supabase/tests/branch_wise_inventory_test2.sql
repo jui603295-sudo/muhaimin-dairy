@@ -54,10 +54,10 @@ begin
   exception when check_violation then null;
   end;
 
-  if not exists(select 1 from pg_policies where schemaname='public' and tablename=v_purchase_table and policyname=v_purchase_table||'_branch_manager_insert') then
+  if not exists(select 1 from pg_policies where schemaname='public' and tablename=v_purchase_table and policyname=v_purchase_table||'_branch_insert') then
    raise exception 'Branch manager insert policy missing for %',v_purchase_table;
   end if;
-  if not exists(select 1 from pg_policies where schemaname='public' and tablename=v_sale_table and policyname=v_sale_table||'_branch_manager_update') then
+  if not exists(select 1 from pg_policies where schemaname='public' and tablename=v_sale_table and policyname=v_sale_table||'_branch_update') then
    raise exception 'Branch manager update policy missing for %',v_sale_table;
   end if;
  end loop;
