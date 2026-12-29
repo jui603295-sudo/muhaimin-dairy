@@ -398,3 +398,13 @@ Read-only follow-up performed against the current PR #92 head and TEST 2 only:
 - **Decision:** do not activate tenant, add/backfill operational `tenant_id`, or change operational RLS yet. First build a non-mutating, fail-closed client adapter; prove the resolver with a real TEST 2 JWT; then tenant-scope settings, queue/replay and trusted writes; only after multi-role/cross-tenant negative tests pass should schema cutover be considered.
 - No source code or database was changed in this source re-audit. The previous latest CI result remains Static Validation **SUCCESS** and Browser/Auth **BLOCKED / NOT RUN**. TEST 2 remains the only development target; Production unchanged.
 
+
+
+### CI after tenant frontend integration gate documentation — 2026-12-29
+
+- Push-triggered Static Validation run `52431135302` on commit `37b116e9b03b63887de904633c0c8728518dbcdd`: **SUCCESS**. All 15 validation/test steps passed, including the lot/batch UI + RLS regression suite and branch-membership/Conflict Review regression suite.
+- Browser/Auth run `52431135264` on the same commit: **BLOCKED / NOT RUN** at `Check protected TEST 2 credentials are configured`. Playwright and Chromium installation and the real browser/JWT test were skipped. No application E2E conclusion can be drawn.
+- PR #92 remains **OPEN / DRAFT / UNMERGED**. No merge or deployment was performed.
+- The source re-audit confirms tenant resolver integration remains a genuine application gap, not a reason to cut over the database. Continue with TEST 2 only; preserve the pending tenant and current RLS until real-JWT resolver and application write-path acceptance are complete.
+- No Production access/change, SQL write, schema migration, Auth/Storage mutation or deployment occurred in this CI follow-up.
+
