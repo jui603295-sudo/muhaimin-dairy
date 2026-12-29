@@ -268,14 +268,14 @@ test("Branch-wise Inventory migration adds branch scope, composite integrity, FE
     for (const table of ["purchases","sales","inventory_lots","sale_lot_allocations"]) {
       assert.match(migration,new RegExp(moduleName+"_"+table+" add column if not exists branch_id"));
     }
-    assert.match(migration,new RegExp(moduleName+"_lots_branch_fefo_idx"));
-    assert.match(migration,new RegExp(moduleName+"_allocations_sale_branch_fkey"));
-    assert.match(migration,new RegExp(moduleName+"_allocations_lot_branch_fkey"));
+    assert.match(migration,/m\|\|\'_lots_branch_fefo_idx\'/);
+    assert.match(migration,/m\|\|\'_allocations_sale_branch_fkey\'/);
+    assert.match(migration,/m\|\|\'_allocations_lot_branch_fkey\'/);
   }
   assert.match(migration,/where branch_id=\$1 and product_id=\$2/);
   assert.match(migration,/private\.user_has_branch_role\(branch_id/);
-  assert.match(migration,/branch_manager_insert/);
-  assert.match(migration,/branch_manager_update/);
+  assert.match(migration,/t\|\|\'_branch_manager_insert\'/);
+  assert.match(migration,/t\|\|\'_branch_manager_update\'/);
   assert.match(migration,/prevent_inventory_branch_transfer/);
 });
 
