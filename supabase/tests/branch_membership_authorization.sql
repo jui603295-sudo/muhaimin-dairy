@@ -117,7 +117,7 @@ update public.app_user_roles set role='main_admin'
 where user_id=(select user_id from private.branch_memberships order by granted_at desc limit 1);
 select set_config('request.jwt.claim.sub',(select user_id::text from private.branch_memberships order by granted_at desc limit 1),true);
 select set_config('request.jwt.claims',jsonb_build_object('sub',(select user_id::text from private.branch_memberships order by granted_at desc limit 1),'role','authenticated')::text,true);
-do $
+do $$
 declare v_branch uuid; v_user uuid;
 begin
  select branch_id,user_id into v_branch,v_user from private.branch_memberships order by granted_at desc limit 1;
@@ -131,7 +131,7 @@ begin
    raise exception 'FAIL: revoke audit event missing';
  end if;
 end;
-$;
+$$;
 rollback;
 
 select 'PASS: branch membership RPC, audit, role scoping, RLS read and write-deny checks' as result;
