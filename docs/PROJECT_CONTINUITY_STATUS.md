@@ -361,3 +361,12 @@ Read-only follow-up performed against the current PR #92 head and TEST 2 only:
 - Static Validation run `52427517045` on commit `1c0c1f4215747c5933518513862dbeeb3829c493`: **SUCCESS**. All validation steps completed, including the new stale-column-name regression guard.
 - Browser/Auth run `52427517013` on the same commit: **FAIL at protected credential preflight**. No Playwright, Chromium or real JWT test executed.
 - The subsequent documentation-only commit `a2671dfa076f296daa6828aee46b239530c265f0` has a READY Vercel Preview deployment; this is not a production deployment and does not constitute browser acceptance.
+
+
+### Tenant resolver preflight correction — TEST 2, 2026-12-29
+
+- The read-only `tenant_context_resolver_access.sql` initially failed because it hard-coded a historical expectation of exactly 22 public RLS policies. Current TEST 2 legitimately has additional policies from inventory lot/allocation and branch membership work; the global count is no longer a valid tenant-cutover guard.
+- Replaced the stale count assertion with targeted checks that no operational tenant policy and no operational `tenant_id` column has been introduced before application cutover. This preserves the intended safety boundary without blocking legitimate unrelated policy additions.
+- Reran the corrected SQL test against TEST 2: **PASS** for resolver ACL, pending tenant behavior, and pre-cutover guard.
+- Added a static regression assertion in `scripts/test-branch-membership-authorization.test.cjs` to prevent a hard-coded global policy count from returning.
+- This is a test-definition correction only; no database policy, schema, tenant status or data was changed.
