@@ -32,6 +32,14 @@ Do not put credentials in source files, workflow YAML, PR comments, chat message
 3. Push a new commit to the TEST 2 development branch or run **Actions → TEST 2 Browser and Authenticated JWT → Run workflow**.
 4. Review the workflow summary and test output. Missing credentials produce **NOT RUN**, not PASS.
 
+## Troubleshooting — Invalid login credentials
+
+A browser run can reach the TEST 2 Preview and show the TEST 2 banner while Supabase Auth still rejects the sign-in. The 2026-12-29 run returned HTTP 400 with `error_code=invalid_credentials` from the TEST 2 Auth `/token` endpoint. This is not a Vercel SSO failure.
+
+Database-side read-only inspection found one confirmed, non-deleted, non-banned Auth user and one `app_user_roles` row with `role=main_admin` linked to that Auth user. Therefore, do not create another user, insert a duplicate role, or change role/RLS policy to work around the failed sign-in.
+
+The remaining credential check is the pair stored in GitHub Actions secrets `TEST2_MAIN_ADMIN_EMAIL` and `TEST2_MAIN_ADMIN_PASSWORD`. The repository secret values are not readable by the workflow or this audit. Verify that both secrets match the existing TEST 2 Main Admin account exactly; if the password has changed, update the Actions secret through GitHub Settings using the current TEST 2 password. Never paste credentials into chat, source, issues, or logs. The harness now fails promptly with the visible Supabase login message instead of waiting for the app-ready timeout.
+
 ## Acceptance criteria
 
 - Supabase browser session exists after sign-in; token value is not exposed.
