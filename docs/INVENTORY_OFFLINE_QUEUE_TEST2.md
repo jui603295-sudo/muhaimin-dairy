@@ -140,3 +140,12 @@ The first branch-aware inventory slice is now applied to TEST 2 and committed to
 3. TEST 2 currently has only one persisted branch and zero branch memberships. The two-branch SQL fixtures were temporary and rolled back. A real branch-user account must be assigned by Main Admin and tested through the actual app/Preview before staff access is accepted.
 4. Real-device responsive/mobile, offline restart/replay, lost-response idempotency and recovery tests remain pending. Branch staff offline replay remains disabled.
 5. PR #92 remains open/unmerged. Production and TEST1 were not modified.
+
+
+### Branch Access RPC hardening follow-up — TEST 2
+
+- Added a Main Admin-only Branch Access panel to the Branch page. It resolves a registered user by exact email, assigns one of the four branch roles, lists active/revoked memberships, and revokes access through audited database routines.
+- Added public RPC wrappers with SECURITY INVOKER. Auth-user lookup and private membership operations stay in the private schema behind SECURITY DEFINER functions that independently check the caller's database-backed Main Admin role.
+- Security Advisor after hardening: no public SECURITY DEFINER branch membership RPC warnings. Only the pre-existing private tenant-invitations no-policy INFO and Auth leaked-password-protection WARN remain.
+- `supabase/tests/branch_membership_admin_rpc_test2.sql` executed successfully in a rollback transaction: assign by email, list active membership, revoke, and verify revoked status. No fixture persisted.
+- A first direct RPC test exposed a varchar-to-text return mismatch in the email field; it was corrected in `20261229140000_branch_membership_email_cast_v1`, then the complete RPC rollback test passed.
