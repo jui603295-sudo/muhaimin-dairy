@@ -429,3 +429,10 @@ Read-only follow-up performed against the current PR #92 head and TEST 2 only:
 - **Next safe implementation:** add a rollback-only SQL test using a dedicated disposable fixture, explicit `BEGIN` / final `ROLLBACK`, and nested exception blocks that assert the expected unique violation while distinguishing it from NOT NULL, FK and CHECK failures. Include separate-date and separate-branch ticket acceptance, NULL legacy id acceptance, and duplicate UUID rejection. Do not mutate existing business rows or enable Milk Collection queue replay.
 - Latest Browser/Auth run `52432198246` has now completed **FAIL at protected credential preflight**. The exact failing step is `Check protected TEST 2 credentials are configured`; Playwright, Chromium and real browser/JWT checks were skipped. It remains **BLOCKED / NOT RUN**, not an app E2E result.
 - Scope remains TEST 2 only. No persistent row, schema, policy, Auth/Storage setting, PR merge, Production access/change or deployment occurred in this follow-up.
+
+
+### Farmer payment / milk ledger baseline — TEST 2, 2026-12-29
+
+- Fresh read-only TEST 2 counts: `milk_collections = 2`; `farmer_payments = 0`. The payment table has required `payment_date`, `farmer_id`, `amount`, `payment_method` and `created_at`, with optional reference/notes.
+- **Reconciliation status: NOT TESTABLE with current data.** Zero payment rows means there is no populated payment ledger to compare against farmer collection dues, and the two milk rows alone are insufficient to establish weekly settlement correctness.
+- No payment, collection, farmer, or branch rows were inserted/updated/deleted. Next test must use explicitly disposable TEST 2 fixtures and verify collection valuation, commission, payment allocation, remaining farmer balance, duplicate payment prevention (if supported), and audit evidence; never infer settlement correctness from an empty payment table.
