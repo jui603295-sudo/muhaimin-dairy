@@ -1,90 +1,86 @@
-# Muhaimin Dairy — Environment Parity Roadmap
+# Muhaimin Dairy — Environment Identity and Parity Roadmap
 Updated: 2026-12-29
 Repository: jui603295-sudo/muhaimin-dairy
 
-## Operating decision
+## Environment identity — authoritative safety boundary
 
-Use TEST 2 as the current feature-reference environment because its live database contains the larger, more developed application schema and the accumulated TEST 2 migrations. Do not replace TEST 2 with TEST 1, and do not copy the TEST 2 schema wholesale. Bring TEST 1 forward only by adding missing capabilities through environment-adapted, versioned migrations after the target identity and compatibility are proven.
+| Environment | Supabase project ref | Current interpretation | Allowed work |
+|---|---|---|---|
+| Production | `hhqshslzoznwyprhjzia` | User-designated LIVE project | Read-only inspection only until a separately approved release |
+| TEST 2 | `wpomsmvzylrembojdsxd` | Active feature-reference test project | Isolated development and controlled tests |
+| TEST 1 | Not verified | No distinct project ref established by this audit | Do not target any project until identified |
 
-This is a development baseline decision, not authorization to run migrations against an ambiguous or production database.
+**Correction:** Earlier versions of this document incorrectly labelled `hhqshslzoznwyprhjzia` as TEST 1. It is Production according to the user's established environment instructions. Do not use the old TEST 1 label, and do not run TEST-1 migrations against this ref.
 
-## Directly observed environment state
+## Directly observed schema snapshot
 
-| Check | User-designated TEST 1 | TEST 2 |
+| Check | Production | TEST 2 |
 |---|---:|---:|
-| Supabase project ref | hhqshslzoznwyprhjzia | wpomsmvzylrembojdsxd |
 | Project status | ACTIVE_HEALTHY | ACTIVE_HEALTHY |
-| PostgreSQL | 17.12.0.002 | 17.12.0.002 |
 | Public base tables | 20 | 29 |
 | Private base tables | 0 | 5 |
-| Recorded Supabase migrations | 0 | 30 |
-| RLS policies (latest catalog query) | 23 | 44 |
-| Functions in public/private | 2 | 37 |
-| Non-internal triggers in public/private | 6 | 47 |
+| RLS enabled on listed public tables | Yes | Yes |
+| Migration history | No entries returned by current inspection | 30 entries in prior recorded inspection |
+| Feature reference | Legacy/base schema | More developed feature schema |
 
-Counts are catalog snapshots, not proof that every feature works. TEST 1 has no migration history recorded; that does not mean its database is empty or that it can safely be reset.
+These are structural observations, not proof of feature acceptance or data equivalence. Table row counts returned by schema metadata are not reliable evidence of business data totals under all RLS/visibility conditions.
 
 ## TEST 2 is the current feature reference
 
-TEST 2 includes capabilities not yet present in the TEST 1 catalog, including:
+TEST 2 contains additional structures, including:
 - Tenant foundation and private tenant membership structures.
 - Customer profile and referral/reward foundations.
 - Feed, Agro and Veterinary lot/batch inventory and sale-allocation structures.
-- FEFO allocation and stock integrity trigger functions.
+- FEFO allocation and stock-integrity triggers.
 - Inventory audit triggers and Main Admin read policies.
-- Branch membership authorization foundation and branch membership audit.
-- Additional Farmer/Branch metadata, location and photo fields, and audit structures.
+- Branch membership authorization and branch membership audit.
+- Additional Farmer/Branch metadata, location and photo fields.
 
-The PR #92 implementation and migration files are explicitly TEST 2 scoped. They must not be run unchanged against TEST 1 because the live TEST 1 base schema has different column names and nullability in multiple operational tables.
+TEST 2-only migrations must not be applied unchanged to Production. The operational schemas have materially different column names, nullability and legacy tables. Production-only tables and columns must be preserved.
 
 ## Parity method
 
-1. Preserve the TEST 2 feature set and its existing data. Do not recreate or reset it.
-2. Compare TEST 1 and TEST 2 table-by-table, column-by-column, including types, nullability, defaults, constraints, indexes, triggers, functions, grants, RLS policies, Storage policies and Auth configuration.
-3. For each missing capability, author a new additive migration compatible with the target environment's actual schema. Do not reuse TEST 2-only migration SQL without adaptation.
-4. Apply candidate migrations first in a disposable isolated test database or an explicitly verified non-production target. Run rollback/transaction tests, RLS tests, application validation and authenticated browser tests.
-5. Apply to TEST 1 only after confirming that hhqshslzoznwyprhjzia is not the Production database and that a verified backup/rollback path exists.
-6. Keep TEST 1 and TEST 2 separate for business data, Auth users, Storage objects, credentials and environment variables. Only schema and business logic should converge.
-7. Align GitHub default branch, PR base branch and Vercel Production Branch before enabling automatic Production deployment.
+1. Keep TEST 2 data and schema intact; do not reset or recreate it.
+2. Identify the actual TEST 1 project separately. Never infer it from the Production ref.
+3. Compare schemas table-by-table and column-by-column, including types, nullability, defaults, constraints, indexes, triggers, functions, grants, RLS policies, Storage policies and Auth settings.
+4. For every target, prepare an environment-specific additive migration. Never transplant TEST 2 SQL blindly.
+5. Run candidate migrations in an isolated disposable test database or explicitly verified non-production project.
+6. Apply to any live environment only after exact project identity, verified backup, restore test, rollback and explicit release approval.
+7. Keep business data, Auth users, Storage objects, credentials and environment variables separate between environments.
+8. Reconcile GitHub default branch, PR base branches and Vercel Production Branch before enabling automatic Production deployment.
 
 ## Confirmed release blockers
 
-- PR #92 is open and Draft. Its code describes TEST 2-only inventory and branch authorization work. Its real Browser/Auth acceptance remains blocked until the required protected TEST 2 credentials are available in GitHub Actions; a skipped browser test is NOT RUN, not PASS.
-- PR #93 is a Production-specific Main Admin RLS hardening PR. Its latest app validation run #456 and static safety run #8 both passed, but the migration has not been applied. The PR body identifies hhqshslzoznwyprhjzia as Production, conflicting with the user's designation of that same ref as TEST 1.
-- GitHub repository default branch is currently fix/login-js-syntax-2026-10-16; PRs and Vercel have separately referenced main. This must be reconciled deliberately, not silently changed.
-- Vercel project environment-variable inspection returned no listed variables. Confirm actual project configuration and deployment targets before treating any deployment as Production-ready.
+- PR #92 remains open and Draft. Its scope is TEST 2 Feed/Agro/Veterinary inventory and branch authorization. Browser/Auth acceptance is blocked because GitHub Actions reported both required TEST 2 repository secrets empty.
+- Latest Browser/Auth run `52421383496` failed at credential preflight. Playwright and Chromium/browser/JWT tests did not execute. This is BLOCKED / NOT RUN, not an application test failure and not PASS.
+- Latest validation run `52421383438` succeeded on commit `c9b1b17fa8f351598a487c3cd2c755b379a687a9`. This is static/regression evidence only.
+- PR #93 is Production-specific Main Admin RLS hardening. Static safety checks passed, but no Production migration is authorized by this audit. Its SQL must remain unapplied until backup, exact live role verification, migration review and explicit release approval.
+- GitHub default branch is `fix/login-js-syntax-2026-10-16`, while several PRs and Vercel references use `main`. Do not silently change the default branch.
+- Vercel project is connected and has a READY Preview deployment, but deployment protection/SSO and production target semantics require separate verification.
 
-## Acceptance evidence required
+## Current public-schema differences
 
-For every migration or release, record:
+The current inspection found 29 public base tables in TEST 2 and 20 in Production. TEST 2 includes lot/allocation, customer/referral, audit and app-user structures not present in Production. Production retains `hub_payments`, `issues`, `products`, and `targets`; preserve these legacy tables and their consumers.
+
+Shared operational tables differ materially:
+- Feed/Agro/Veterinary product, purchase and sale columns differ.
+- TEST 2 uses per-unit purchase/sale price columns in Agro/Vet and batch/manufacture/expiry fields.
+- Branches and Farmers have additional address hierarchy, GPS, registration and photo metadata in TEST 2.
+- Milk Collections have additional quality/lab/client-idempotency metadata in TEST 2.
+- Production Farmer Payments has a `payment_time` field not present in TEST 2.
+
+This is a schema-difference inventory, not a migration script. A separate compatibility design must preserve Production-only data and columns.
+
+## Acceptance evidence
+
+For each migration or release, record:
 - Exact project ref and environment.
 - Migration filename/version and applied status.
-- Before/after schema comparison.
+- Before/after schema and data reconciliation.
 - RLS/grant tests for anon, Main Admin and non-admin identities.
-- Authenticated browser evidence, including save/edit/reload and failure paths.
+- Authenticated browser evidence including save/edit/reload and denied paths.
 - GitHub workflow run IDs and conclusions.
 - Vercel deployment ID, commit SHA, target and runtime smoke-test result.
-- Backup and rollback evidence.
+- Backup, restore and rollback evidence.
 
 Never mark a skipped, blocked, simulated-only or unexecuted test as PASS.
-
-## Latest direct public-schema diff
-
-The live catalog comparison identified these public tables present only in TEST 2:
-`agro_inventory_lots`, `agro_sale_lot_allocations`, `app_users`, `audit_events`, `audit_log`, `customer_profiles`, `feed_inventory_lots`, `feed_sale_lot_allocations`, `referral_codes`, `referral_invitations`, `referral_reward_ledger`, `vet_inventory_lots`, `vet_sale_lot_allocations`.
-
-The live catalog comparison identified these public tables present only in TEST 1:
-`hub_payments`, `issues`, `products`, `targets`. These are not disposable differences; preserve them and determine their intended app dependencies before any parity migration.
-
-Shared-table column drift is material:
-- Feed/Agro/Veterinary product tables: TEST 2 has `expiry_tracking`; TEST 1 has legacy `active`, `notes`, and/or `updated_at` columns.
-- Feed/Agro/Veterinary purchase tables: TEST 2 uses `purchase_price_per_unit` for Agro/Vet, `notes`, and batch/manufacture/expiry fields; TEST 1 uses `purchase_price` and `note`.
-- Feed/Agro/Veterinary sales tables: TEST 2 uses `sale_price_per_unit` for Agro/Vet and `notes`; TEST 1 uses `sale_price` and `note`.
-- Branches: TEST 2 has address hierarchy, GPS capture, registration timestamp and photo fields absent from TEST 1.
-- Farmers: TEST 2 has address hierarchy, GPS, registration and photo fields; TEST 1 retains `notes`.
-- Milk Collections: TEST 2 has collection, quality, lab and client idempotency metadata; TEST 1 retains `entered_by`.
-- TEST 1 Farmer Payments has `payment_time`, which is absent in TEST 2.
-
-RLS policy names and shapes also differ. The current TEST 1 catalog still has broad authenticated-user ALL policies on operational tables, while TEST 2 has Main Admin policies and branch-member SELECT policies. Do not transplant policy SQL blindly: validate role helper functions, schema grants, private schema availability and every table's intended access model first.
-
-This diff is a verified structural inventory, not a migration script. A new compatibility migration must preserve TEST 1-only tables and columns while adding missing TEST 2 capabilities with explicit data-safe defaults and verified function/trigger dependencies.
