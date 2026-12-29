@@ -3,7 +3,7 @@
 **Last verified:** 2026-12-29 (live ecosystem and TEST 2 schema/security snapshot)  
 **Repository:** https://github.com/jui603295-sudo/muhaimin-dairy  
 **Current integration PR:** #92 — TEST 2 Feed / Agro / Veterinary workflows  
-**Current PR head:** `35c6b834f8974986a5990ced35d0cff4af9dcd60` (docs audit integrated into TEST 2 branch)  
+**Current PR head:** see the live PR #92 commit list; audit integration commit `35c6b834f8974986a5990ced35d0cff4af9dcd60`.  
 **Environment boundary:** TEST 2 only. Production must remain unchanged.
 
 এই নথি প্রকল্পের বর্তমান যাচাইকৃত অবস্থা, কাজের নথি, প্রমাণ, অসম্পূর্ণ গ্রহণযোগ্যতা পরীক্ষা এবং পরবর্তী নির্ভরতা এক জায়গায় নির্দেশ করে। এটি কোনো ফিচারকে শুধু কোড লেখা বা Static CI পাসের কারণে সম্পূর্ণ ঘোষণা করে না। বিস্তারিত প্রযুক্তিগত নকশা নিজ নিজ নথিতেই থাকবে; এই নথি তাদের সমন্বিত সূচি ও বর্তমান gate।
@@ -36,8 +36,9 @@
 
 ### Latest CI evidence
 
-- **Validation #459:** `52421383438` — success on `c9b1b17fa8f351598a487c3cd2c755b379a687a9`. Static/regression evidence only; it predates the documentation-only audit merge.
-- **Browser/Auth run:** `52421383496` — failed at credential preflight on `c9b1b17fa8f351598a487c3cd2c755b379a687a9`. Both `TEST2_MAIN_ADMIN_EMAIL` and `TEST2_MAIN_ADMIN_PASSWORD` were empty; Playwright, Chromium and real browser/JWT steps were skipped. This is BLOCKED / NOT RUN, not PASS.
+- **Validation #459:** `52421383438` — success on `c9b1b17fa8f351598a487c3cd2c755b379a687a9` (pre-audit baseline).
+- **Validation after audit merge:** `52424261321` — success on `35c6b834f8974986a5990ced35d0cff4af9dcd60`; all listed static HTML/JS, PWA, Branch/Farmer, Storage, inventory lot/batch, branch-membership and browser-harness syntax checks passed.
+- **Browser/Auth run:** `52424261320` — failed at credential preflight on `35c6b834f8974986a5990ced35d0cff4af9dcd60`. Both `TEST2_MAIN_ADMIN_EMAIL` and `TEST2_MAIN_ADMIN_PASSWORD` were empty; Playwright, Chromium and real browser/JWT steps were skipped. This is BLOCKED / NOT RUN, not PASS.
 - **Documentation audit:** PR #94 merged into the TEST 2 inventory branch as commit `35c6b834f8974986a5990ced35d0cff4af9dcd60`. New audit register: `docs/MASTER_ARCHITECTURE_AUDIT_RECOVERY_2026-12-29.md`.
 - **PR #92:** remains open and Draft. No Production merge or deployment is authorized.
 
