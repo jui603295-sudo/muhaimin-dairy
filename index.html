@@ -2307,6 +2307,7 @@ bindForm("feedPurchaseForm",async f=>{
   const quantity=n(f.quantity_kg), price=n(f.purchase_price_per_kg), paid=n(f.paid_amount||0);
   const amounts=validateInventoryAmounts(quantity,price,paid);
   if(!f.product_id)throw new Error(lang()==="en"?"Select a product first.":"আগে পণ্য নির্বাচন করুন।");
+  if(!f.branch_id)throw new Error(lang()==="en"?"Select a branch first.":"আগে কেন্দ্র নির্বাচন করুন।");
   const manufactureDate=f.manufacture_date||null, expiryDate=f.expiry_date||null;
   if(manufactureDate&&expiryDate&&expiryDate<manufactureDate)throw new Error("মেয়াদ শেষের তারিখ উৎপাদনের তারিখের আগে হতে পারে না।");
   const payload={purchase_date:f.purchase_date||today(),purchase_time:f.purchase_time||currentTime(),branch_id:f.branch_id,product_id:f.product_id,
@@ -2319,6 +2320,7 @@ bindForm("feedSaleForm",async f=>{
   const quantity=n(f.quantity_kg), price=n(f.sale_price_per_kg), paid=n(f.paid_amount||0);
   const amounts=validateInventoryAmounts(quantity,price,paid);
   if(!f.product_id)throw new Error(lang()==="en"?"Select a product first.":"আগে পণ্য নির্বাচন করুন।");
+  if(!f.branch_id)throw new Error(lang()==="en"?"Select a branch first.":"আগে কেন্দ্র নির্বাচন করুন।");
   const payload={sale_date:f.sale_date||today(),sale_time:f.sale_time||currentTime(),branch_id:f.branch_id,product_id:f.product_id,
     customer_name:f.customer_name||null,quantity_kg:quantity,sale_price_per_kg:price,notes:f.notes||null,...amounts};
   await saveInventoryTransaction("feed_sales",f.record_id?"update":"insert",f.record_id,payload,"feedSaleForm");
