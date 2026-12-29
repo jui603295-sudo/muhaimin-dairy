@@ -35,7 +35,7 @@ begin
  return private.assign_branch_member(p_branch_id,v_user_id,p_role);
 end $$;
 
-create or replace function private.revoke_branch_member(p_branch_id uuid,p_user_id uuid)
+create or replace function private.revoke_branch_member_rpc(p_branch_id uuid,p_user_id uuid)
 returns boolean language plpgsql security definer set search_path='' as $$
 begin
  if auth.uid() is null or private.current_app_role() is distinct from 'main_admin' then
@@ -55,7 +55,7 @@ returns uuid language sql security invoker set search_path='' as $$
 $$;
 create or replace function public.revoke_branch_member(p_branch_id uuid,p_user_id uuid)
 returns boolean language sql security invoker set search_path='' as $$
- select private.revoke_branch_member(p_branch_id,p_user_id);
+ select private.revoke_branch_member_rpc(p_branch_id,p_user_id);
 $$;
 
 revoke all on function public.list_branch_memberships(uuid) from public,anon;
@@ -67,9 +67,9 @@ grant execute on function public.revoke_branch_member(uuid,uuid) to authenticate
 
 revoke all on function private.list_branch_memberships(uuid) from public,anon;
 revoke all on function private.assign_branch_member_by_email(uuid,text,text) from public,anon;
-revoke all on function private.revoke_branch_member(uuid,uuid) from public,anon;
+revoke all on function private.revoke_branch_member_rpc(uuid,uuid) from public,anon;
 grant execute on function private.list_branch_memberships(uuid) to authenticated;
 grant execute on function private.assign_branch_member_by_email(uuid,text,text) to authenticated;
-grant execute on function private.revoke_branch_member(uuid,uuid) to authenticated;
+grant execute on function private.revoke_branch_member_rpc(uuid,uuid) to authenticated;
 
 commit;
