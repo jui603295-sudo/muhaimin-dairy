@@ -354,3 +354,10 @@ Read-only follow-up performed against the current PR #92 head and TEST 2 only:
 - Current CI run `52427496069` was triggered on commit `d9935c1fef5de25a8f3f8707d78ebbcbf90bc47b` after the preflight correction; final result is pending at the time of this note. The additional static guard commit is `1c0c1f4215747c5933518513862dbeeb3829c493`.
 
 **Decision:** The old column-name findings were test-definition errors, not missing database columns. Branch inventory scope remains a real architecture decision, not a schema migration to perform blindly.
+
+
+### CI result after inventory preflight correction
+
+- Static Validation run `52427517045` on commit `1c0c1f4215747c5933518513862dbeeb3829c493`: **SUCCESS**. All validation steps completed, including the new stale-column-name regression guard.
+- Browser/Auth run `52427517013` on the same commit: **FAIL at protected credential preflight**. No Playwright, Chromium or real JWT test executed.
+- The subsequent documentation-only commit `a2671dfa076f296daa6828aee46b239530c265f0` has a READY Vercel Preview deployment; this is not a production deployment and does not constitute browser acceptance.
