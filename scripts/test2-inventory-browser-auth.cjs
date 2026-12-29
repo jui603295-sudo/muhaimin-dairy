@@ -10,7 +10,7 @@ const vercelOidcToken = process.env.VERCEL_TRUSTED_OIDC_TOKEN;
 
 async function main() {
   for (const [name, value] of Object.entries({TEST2_E2E_BASE_URL:baseURL,TEST2_MAIN_ADMIN_EMAIL:email,TEST2_MAIN_ADMIN_PASSWORD:password,VERCEL_TRUSTED_OIDC_TOKEN:vercelOidcToken})) {
-    if (!value) throw new Error("Required GitHub Actions secret is missing: " + name);
+    if (!value) throw new Error("Required workflow input is missing: " + name);
   }
   const parsed = new URL(baseURL);
   assert.ok(parsed.protocol === "https:", "TEST2_E2E_BASE_URL must be HTTPS");
