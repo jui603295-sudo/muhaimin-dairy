@@ -22,8 +22,24 @@ async function main() {
   page.on("pageerror", error => pageErrors.push(error.message));
 
   try {
-    await page.goto(baseURL, {waitUntil:"domcontentloaded",timeout:60000});
-    await page.locator('[aria-label="TEST environment"]').waitFor({state:"visible",timeout:30000});
+    const response = await page.goto(baseURL, {waitUntil:"domcontentloaded",timeout:60000});
+    try {
+      await page.locator('[aria-label="TEST environment"]').waitFor({state:"visible",timeout:30000});
+    } catch (error) {
+      const diagnostics = await page.evaluate(() => ({
+        title: document.title,
+        url: location.href,
+        readyState: document.readyState,
+        testBannerCount: document.querySelectorAll('[aria-label="TEST environment"]').length,
+        bodyText: (document.body?.innerText || "").replace(/\s+/g," ").slice(0,500)
+      })).catch(() => ({url:page.url(),evaluation:"unavailable"}));
+      console.error("Preview entry diagnostics:", JSON.stringify({
+        httpStatus: response?.status() ?? null,
+        finalUrl: page.url(),
+        ...diagnostics
+      }));
+      throw error;
+    }
     await page.locator("#loginEmail").fill(email);
     await page.locator("#loginPassword").fill(password);
     await page.locator("#loginBtn").click();
