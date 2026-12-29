@@ -50,6 +50,8 @@ test("SQL authorization test covers assignment, revoke, role isolation, RLS read
   assert.match(sqlTest,/unassigned branch/i);
   assert.match(sqlTest,/unexpectedly updated branch data/i);
   assert.match(sqlTest,/rollback;/i);
+  assert.match(sqlTest,/do \\$\\$\\s*declare v_branch uuid; v_user uuid;/i);
+  assert.doesNotMatch(sqlTest,/do \\$\\s*declare v_branch uuid; v_user uuid;/i);
 });
 
 test("real-browser Conflict Review test asserts read-only API behavior", () => {
