@@ -263,7 +263,7 @@ test("Inventory stock, lot ledger, offline sale reservation and reconciliation a
 });
 
 test("Branch-wise Inventory migration adds branch scope, composite integrity, FEFO and RLS", () => {
-  const migration = fs.readFileSync("supabase/migrations/20261229100000_branch_wise_inventory_architecture_v1.sql","utf8");
+  const migration = fs.readFileSync("supabase/migrations/20261229075238_branch_wise_inventory_architecture_v1.sql","utf8");
   for (const moduleName of ["feed","agro","vet"]) {
     for (const table of ["purchases","sales","inventory_lots","sale_lot_allocations"]) {
       assert.match(migration,new RegExp(moduleName+"_"+table+" add column if not exists branch_id"));
@@ -290,7 +290,7 @@ test("Main Admin can assign, list and revoke branch members through audited RPCs
   assert.match(html,/sb\.rpc\("list_branch_memberships"/);
   assert.match(html,/sb\.rpc\("revoke_branch_member"/);
   assert.match(html,/state\.currentRole!=="main_admin"/);
-  const migration=fs.readFileSync("supabase/migrations/20261229120000_branch_membership_admin_rpc_v1.sql","utf8");
+  const migration=fs.readFileSync("supabase/migrations/20261229075529_branch_membership_admin_rpc_v1.sql","utf8");
   assert.match(migration,/private\.assign_branch_member/);
   assert.match(migration,/private\.revoke_branch_member/);
   assert.match(migration,/current_app_role\(\) is distinct from 'main_admin'/);
@@ -308,7 +308,7 @@ test("TEST2 branch inventory RLS evidence covers branch manager and viewer roles
 
 
 test("Public branch membership RPCs are invoker-only and Main Admin authorization stays private", () => {
-  const hardening=fs.readFileSync("supabase/migrations/20261229130000_branch_membership_rpc_invoker_hardening_v1.sql","utf8");
+  const hardening=fs.readFileSync("supabase/migrations/20261229075653_branch_membership_rpc_invoker_hardening_v1.sql","utf8");
   assert.match(hardening,/function public\.list_branch_memberships[\s\S]*?security invoker/i);
   assert.match(hardening,/function public\.assign_branch_member_by_email[\s\S]*?security invoker/i);
   assert.match(hardening,/function public\.revoke_branch_member[\s\S]*?security invoker/i);
