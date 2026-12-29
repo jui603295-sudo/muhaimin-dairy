@@ -2004,7 +2004,6 @@ function inventoryReconciliationSummary(){
    const remaining=productLots.reduce((sum,x)=>sum+Number(x.remaining_quantity||0),0);
    if(near(purchased,received,0.001)||near(sold,allocated,0.001)||near(purchased-sold,remaining,0.001)||near(received-remaining,allocated,0.001))stockMismatches++;
   }
-  }
  }
  return {verified:state.inventoryDataComplete===true&&navigator.onLine,stockMismatches,amountMismatches,transactionRows,unlinkedRows};
 }
