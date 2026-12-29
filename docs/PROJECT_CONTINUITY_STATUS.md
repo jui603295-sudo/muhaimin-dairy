@@ -343,3 +343,14 @@ Read-only follow-up performed against the current PR #92 head and TEST 2 only:
 - The GitHub Actions workflow for the latest test-only commit has not yet returned a run record; therefore the direct TEST 2 SQL test is PASS, while the new static assertion still awaits CI confirmation.
 
 **Scope:** TEST 2 only. No Production SQL, schema migration, persistent data change, merge or deployment.
+
+
+### Inventory schema preflight correction — TEST 2, 2026-12-29
+
+- The inventory preflight initially reported false GAPs because it expected legacy singular `note` and `batch_number` names. Fresh live catalog inspection confirmed the actual schema uses `notes` and `batch_no` consistently in Feed, Agro and Veterinary purchase/sale tables. The corresponding lot tables also use `batch_no`.
+- Corrected `supabase/tests/inventory_modules_preflight_test2.sql` to check the real column names and added a static regression test to prevent stale expected names from returning.
+- Reran the corrected read-only preflight against TEST 2: all 30 required/planned column checks now **PASS**; all 10 inventory operational tables exist and have RLS enabled. No schema or data changes were made.
+- Remaining architecture observation: none of the inspected Feed/Agro/Veterinary catalog, purchase or sale tables has `branch_id`. The preflight reports this as INFO, not a defect. Branch-specific stock ownership is not currently implemented. Before adding it, decide whether inventory is shared centrally or physically owned by a branch; if branch-owned, design location-aware lots, purchase/sale allocation and inter-branch transfer semantics together. Do not add a nullable `branch_id` without defining stock transfer and reconciliation behavior.
+- Current CI run `52427496069` was triggered on commit `d9935c1fef5de25a8f3f8707d78ebbcbf90bc47b` after the preflight correction; final result is pending at the time of this note. The additional static guard commit is `1c0c1f4215747c5933518513862dbeeb3829c493`.
+
+**Decision:** The old column-name findings were test-definition errors, not missing database columns. Branch inventory scope remains a real architecture decision, not a schema migration to perform blindly.
