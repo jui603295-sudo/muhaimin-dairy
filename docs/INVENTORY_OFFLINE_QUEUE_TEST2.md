@@ -106,9 +106,11 @@ The first branch-aware inventory slice is now applied to TEST 2 and committed to
 ### Database and transaction integrity
 
 - Migrations:
-  - `20261229100000_branch_wise_inventory_architecture_v1`: adds NOT NULL `branch_id` to all 12 purchase/sale/lot/allocation tables. It fails closed if any existing inventory rows need an explicit branch backfill.
-  - `20261229110000_branch_inventory_security_indexes_v1`: consolidates branch RLS policies and adds indexes for composite foreign keys.
-  - `20261229120000_branch_membership_admin_rpc_v1`: exposes Main Admin-only list/assign/revoke RPCs backed by the existing audited private membership functions.
+  - `20261229075238_branch_wise_inventory_architecture_v1`: adds NOT NULL `branch_id` to all 12 purchase/sale/lot/allocation tables. It fails closed if any existing inventory rows need an explicit branch backfill.
+  - `20261229075314_branch_inventory_security_indexes_v1`: consolidates branch RLS policies and adds indexes for composite foreign keys.
+  - `20261229075529_branch_membership_admin_rpc_v1`: exposes Main Admin-only list/assign/revoke RPCs backed by the existing audited private membership functions.
+  - `20261229075653_branch_membership_rpc_invoker_hardening_v1`: keeps public membership RPC wrappers SECURITY INVOKER and the authorization check in private Main Admin-only routines.
+  - `20261229075711_branch_membership_email_cast_v1`: corrects the registered-user email return type used by Branch Access lookup.
 - Composite foreign keys enforce that a lot belongs to the same branch as its purchase, and each sale allocation belongs to the same branch as both its sale and lot.
 - Oversell and FEFO allocation now lock and calculate by `branch_id + product_id`; expired/FEFO lot selection is restricted to the selected branch.
 - Purchase/sale branch transfers are rejected. Use an audited reversal and a new transaction instead of moving historical stock between branches.
@@ -148,4 +150,4 @@ The first branch-aware inventory slice is now applied to TEST 2 and committed to
 - Added public RPC wrappers with SECURITY INVOKER. Auth-user lookup and private membership operations stay in the private schema behind SECURITY DEFINER functions that independently check the caller's database-backed Main Admin role.
 - Security Advisor after hardening: no public SECURITY DEFINER branch membership RPC warnings. Only the pre-existing private tenant-invitations no-policy INFO and Auth leaked-password-protection WARN remain.
 - `supabase/tests/branch_membership_admin_rpc_test2.sql` executed successfully in a rollback transaction: assign by email, list active membership, revoke, and verify revoked status. No fixture persisted.
-- A first direct RPC test exposed a varchar-to-text return mismatch in the email field; it was corrected in `20261229140000_branch_membership_email_cast_v1`, then the complete RPC rollback test passed.
+- A first direct RPC test exposed a varchar-to-text return mismatch in the email field; it was corrected in `20261229075711_branch_membership_email_cast_v1`, then the complete RPC rollback test passed.
