@@ -305,3 +305,19 @@ test("TEST2 branch inventory RLS evidence covers branch manager and viewer roles
   assert.match(rls,/insufficient_privilege/);
   for(const moduleName of ["feed","agro","vet"])assert.ok(rls.includes("'"+moduleName+"'"));
 });
+
+
+test("Public branch membership RPCs are invoker-only and Main Admin authorization stays private", () => {
+  const hardening=fs.readFileSync("supabase/migrations/20261229130000_branch_membership_rpc_invoker_hardening_v1.sql","utf8");
+  assert.match(hardening,/function public\.list_branch_memberships[\s\S]*?security invoker/i);
+  assert.match(hardening,/function public\.assign_branch_member_by_email[\s\S]*?security invoker/i);
+  assert.match(hardening,/function public\.revoke_branch_member[\s\S]*?security invoker/i);
+  assert.match(hardening,/function private\.assign_branch_member_by_email[\s\S]*?security definer/i);
+  assert.match(hardening,/function private\.revoke_branch_member_rpc[\s\S]*?security definer/i);
+  const testSql=fs.readFileSync("supabase/tests/branch_membership_admin_rpc_test2.sql","utf8");
+  assert.match(testSql,/set local role authenticated/);
+  assert.match(testSql,/assign_branch_member_by_email/);
+  assert.match(testSql,/list_branch_memberships/);
+  assert.match(testSql,/revoke_branch_member/);
+  assert.match(testSql,/rollback;/i);
+});
