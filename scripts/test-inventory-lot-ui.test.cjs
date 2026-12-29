@@ -100,6 +100,15 @@ test("Purchase edit restores batch metadata without adding batch metadata to sal
   assert.match(source, /\.\.\.\(isPurchase\?\{batch_no:row\.batch_no\|\|""\,manufacture_date:row\.manufacture_date\|\|""\,expiry_date:row\.expiry_date\|\|""\}:\{\}\)/);
 });
 
+test("Browser E2E verifies purchase edit restores exact persisted batch metadata", () => {
+  const browser = fs.readFileSync("scripts/test2-inventory-browser-auth.cjs", "utf8");
+  assert.match(browser, /recordId:form\.dataset\.pendingRecordId/);
+  assert.match(browser, /expectedRecordId:String\(rows\[0\]\.id\)/);
+  assert.match(browser, /assert\.equal\(editResult\.batch,editResult\.expectedBatch/);
+  assert.match(browser, /assert\.equal\(editResult\.manufacture,editResult\.expectedManufacture/);
+  assert.match(browser, /assert\.equal\(editResult\.expiry,editResult\.expectedExpiry/);
+});
+
 test("Feed, Agro, and Veterinary purchase writes persist batch metadata and validate date order", () => {
   assert.match(html, /const payload=\{purchase_date:[\s\S]*?batch_no:String\(f\.batch_no\|\|""\)\.trim\(\)\|\|null,manufacture_date:manufactureDate,expiry_date:expiryDate/);
   const generic = html.slice(html.indexOf("const bindInventoryTransaction="), html.indexOf("// Operational workflows"));
