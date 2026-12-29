@@ -3,8 +3,8 @@
 -- Existing inventory transaction/lot/allocation tables were verified empty before rollout.
 begin;
 
-do $$
-declare t text;
+do $
+declare t text; has_rows boolean;
 begin
  foreach t in array array[
   'feed_purchases','feed_sales','feed_inventory_lots','feed_sale_lot_allocations',
@@ -12,9 +12,10 @@ begin
   'vet_purchases','vet_sales','vet_inventory_lots','vet_sale_lot_allocations'
  ] loop
   if to_regclass('public.'||t) is null then raise exception 'Required inventory table missing: %',t; end if;
-  execute format('select exists(select 1 from public.%I)',t) into strict t;
+  execute format('select exists(select 1 from public.%I)',t) into has_rows;
+  if has_rows then raise exception 'Non-empty inventory table requires an explicit branch backfill before migration: %',t; end if;
  end loop;
-end $$;
+end $;
 
 alter table public.feed_purchases add column if not exists branch_id uuid;
 alter table public.feed_sales add column if not exists branch_id uuid;
