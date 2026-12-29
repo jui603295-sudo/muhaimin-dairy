@@ -209,7 +209,7 @@ test("Server Audit viewer reads the audit_log table written by the server trigge
 });
 
 test("Lot and allocation RLS migration limits client reads to Main Admin and grants no client writes", () => {
-  const migration = fs.readFileSync("supabase/migrations/20261128003400_inventory_lot_main_admin_read_policies_v1.sql", "utf8");
+  const migration = fs.readFileSync("supabase/migrations/20261128003016_inventory_lot_main_admin_read_policies_v1.sql", "utf8");
   assert.match(migration, /private\.current_app_role\(\)\s*=\s*''main_admin''/);
   assert.match(migration, /for select to authenticated/);
   assert.match(migration, /grant select on public\./);
