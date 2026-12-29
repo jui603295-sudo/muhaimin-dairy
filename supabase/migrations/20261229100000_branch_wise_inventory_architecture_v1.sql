@@ -3,7 +3,7 @@
 -- Existing inventory transaction/lot/allocation tables were verified empty before rollout.
 begin;
 
-do $
+do $$
 declare t text; has_rows boolean;
 begin
  foreach t in array array[
@@ -15,7 +15,7 @@ begin
   execute format('select exists(select 1 from public.%I)',t) into has_rows;
   if has_rows then raise exception 'Non-empty inventory table requires an explicit branch backfill before migration: %',t; end if;
  end loop;
-end $;
+end $$;
 
 alter table public.feed_purchases add column if not exists branch_id uuid;
 alter table public.feed_sales add column if not exists branch_id uuid;
@@ -72,15 +72,15 @@ begin
 end $$;
 
 create or replace function public.prevent_inventory_branch_transfer()
-returns trigger language plpgsql security definer set search_path=public,pg_temp as $
+returns trigger language plpgsql security definer set search_path=public,pg_temp as $$
 begin
  if old.branch_id is distinct from new.branch_id then
   raise exception 'Inventory transactions cannot be transferred between branches; use an audited reversal and new transaction' using errcode='23514';
  end if;
  return new;
-end $;
+end $$;
 
-do $
+do $$
 declare m text;
 begin
  foreach m in array array['feed','agro','vet'] loop
@@ -89,7 +89,7 @@ begin
   execute format('drop trigger if exists %I on public.%I',m||'_sale_branch_immutable',m||'_sales');
   execute format('create trigger %I before update of branch_id on public.%I for each row execute function public.prevent_inventory_branch_transfer()',m||'_sale_branch_immutable',m||'_sales');
  end loop;
-end $;
+end $$;
 
 create or replace function public.inventory_lot_allocation_delta()
 returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
