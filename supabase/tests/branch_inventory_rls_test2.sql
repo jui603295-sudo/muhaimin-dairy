@@ -16,9 +16,7 @@ begin
  insert into private.branch_memberships(branch_id,user_id,role,status,granted_by)
  values(b1,u,'branch_manager','active',admin_id);
 
- i:=0;
  foreach m in array array['feed','agro','vet'] loop
-  i:=i+1;p:=products[i];
   pt:=m||'_purchases';st:=m||'_sales';
   if m='feed' then q:='quantity_kg';pp:='purchase_price_per_kg';sp:='sale_price_per_kg';
   else q:='quantity';pp:='purchase_price_per_unit';sp:='sale_price_per_unit';end if;
@@ -33,7 +31,9 @@ begin
  perform set_config('request.jwt.claims',json_build_object('sub',u::text,'role','authenticated')::text,true);
  execute 'set local role authenticated';
 
+ i:=0;
  foreach m in array array['feed','agro','vet'] loop
+  i:=i+1;p:=products[i];
   pt:=m||'_purchases';st:=m||'_sales';
   if m='feed' then q:='quantity_kg';pp:='purchase_price_per_kg';sp:='sale_price_per_kg';
   else q:='quantity';pp:='purchase_price_per_unit';sp:='sale_price_per_unit';end if;
