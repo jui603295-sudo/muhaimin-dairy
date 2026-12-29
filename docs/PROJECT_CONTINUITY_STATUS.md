@@ -1,9 +1,9 @@
 # মুহাইমিন ডেইরি — প্রকল্পের সমন্বিত ধারাবাহিকতা ও বর্তমান অবস্থা
 
-**Last verified:** 2026-12-05 (latest TEST 2 metadata audit)  
+**Last verified:** 2026-12-29 (live ecosystem and TEST 2 schema/security snapshot)  
 **Repository:** https://github.com/jui603295-sudo/muhaimin-dairy  
 **Current integration PR:** #92 — TEST 2 Feed / Agro / Veterinary workflows  
-**Current PR head:** latest branch tip; see live PR #92 commit list  
+**Current PR head:** `35c6b834f8974986a5990ced35d0cff4af9dcd60` (docs audit integrated into TEST 2 branch)  
 **Environment boundary:** TEST 2 only. Production must remain unchanged.
 
 এই নথি প্রকল্পের বর্তমান যাচাইকৃত অবস্থা, কাজের নথি, প্রমাণ, অসম্পূর্ণ গ্রহণযোগ্যতা পরীক্ষা এবং পরবর্তী নির্ভরতা এক জায়গায় নির্দেশ করে। এটি কোনো ফিচারকে শুধু কোড লেখা বা Static CI পাসের কারণে সম্পূর্ণ ঘোষণা করে না। বিস্তারিত প্রযুক্তিগত নকশা নিজ নিজ নথিতেই থাকবে; এই নথি তাদের সমন্বিত সূচি ও বর্তমান gate।
@@ -36,9 +36,10 @@
 
 ### Latest CI evidence
 
-- **Validation #428:** `46097950566` — success on `91db74b6adebf4ae06915e945744647bc4156b2a`. This is static/regression evidence only.
-- **Browser/Auth #95:** `46097950587`, attempt 6 — failure at credential preflight. The log reported both `TEST2_MAIN_ADMIN_EMAIL` and `TEST2_MAIN_ADMIN_PASSWORD` empty. Playwright install, Chromium install and real browser/JWT checks were skipped. This is NOT RUN, not an application-code failure and not a test PASS.
-- **PR #92:** open, Draft, unmerged. Mergeable=true is GitHub metadata, not release approval.
+- **Validation #459:** `52421383438` — success on `c9b1b17fa8f351598a487c3cd2c755b379a687a9`. Static/regression evidence only; it predates the documentation-only audit merge.
+- **Browser/Auth run:** `52421383496` — failed at credential preflight on `c9b1b17fa8f351598a487c3cd2c755b379a687a9`. Both `TEST2_MAIN_ADMIN_EMAIL` and `TEST2_MAIN_ADMIN_PASSWORD` were empty; Playwright, Chromium and real browser/JWT steps were skipped. This is BLOCKED / NOT RUN, not PASS.
+- **Documentation audit:** PR #94 merged into the TEST 2 inventory branch as commit `35c6b834f8974986a5990ced35d0cff4af9dcd60`. New audit register: `docs/MASTER_ARCHITECTURE_AUDIT_RECOVERY_2026-12-29.md`.
+- **PR #92:** remains open and Draft. No Production merge or deployment is authorized.
 
 ## 3. Single next dependency — Main Admin browser/JWT
 
