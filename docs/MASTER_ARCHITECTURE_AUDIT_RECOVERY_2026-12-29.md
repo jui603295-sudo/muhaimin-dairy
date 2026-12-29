@@ -170,3 +170,39 @@ A narrowly scoped Vercel Trusted Sources rule for GitHub Actions could allow the
 2. Rerun Browser/Auth E2E and inspect the actual browser step outputs.
 3. Fix demonstrated application defects only; rerun relevant static and browser tests.
 4. Continue populated inventory reconciliation and offline replay acceptance in TEST2.
+
+
+## 9. Protected Preview E2E access — scoped GitHub OIDC integration, 2026-12-29
+
+Owner authorization was given to continue the app's development, including the narrowly scoped Preview access prerequisite. The following implementation was applied to the TEST 2 project only:
+
+### Vercel project policy
+- Project: `muhaimin-dairy` (`prj_pdqw4QdSWrtsasQEqvzJj1Yoxuzk`), team `chatgpt-36f0`.
+- Configured Trusted Sources provider: `https://token.actions.githubusercontent.com`.
+- Required claims in one rule:
+  - `aud = https://github.com/jui603295-sudo`
+  - `repository = jui603295-sudo/muhaimin-dairy`
+  - `workflow = TEST 2 Browser and Authenticated JWT`
+  - `ref = refs/heads/fix/feed-agro-vet-business-workflows-2026-11-28`
+- Destination Vercel environment: `preview` only.
+- Vercel SSO protection was left enabled; no password bypass, Trusted IP, Production allowance, or global protection relaxation was configured.
+- The project update API accepted the configuration. Its response did not echo the Trusted Sources object, so policy read-back is not independently confirmed by the returned project summary.
+
+### GitHub Actions changes
+- Workflow now requests `id-token: write` and obtains a short-lived GitHub OIDC token through `actions/github-script`.
+- Browser automation attaches `x-vercel-trusted-oidc-idp-token` only to requests matching the exact TEST 2 Preview origin. It is not attached to Supabase or other origins.
+- OIDC token is masked in GitHub Actions and is not written to repository files or logs.
+- Browser/Auth workflow is now triggered by pushes to the one authorized feature branch and manual dispatch. The pull_request trigger was removed because GitHub's pull-request ref does not match the exact branch claim; this avoids broadening the Vercel trust rule.
+- Main Admin credentials remain GitHub repository secrets and are never printed.
+
+### Commits
+- `ad1aad9b8786b66f3dc563818ba92e23e76b4271` — workflow OIDC token request and permission.
+- `41cb450127c496d16387fd1d7e3cc40aa6ec76d9` — Preview-origin-only header injection.
+- `549952a2b0df949a943a3404496d60ee039597ba` — clearer missing-input diagnostic.
+
+### Verification status
+- Configuration/API update accepted: **APPLIED**.
+- SSO remains enabled according to the project update response.
+- Trusted Sources policy read-back: **NOT CONFIRMED** by the summary response.
+- End-to-end browser run on the new OIDC path: **PENDING**.
+- No Supabase database, TEST1, Production database, Production deployment, or PR merge was performed.
