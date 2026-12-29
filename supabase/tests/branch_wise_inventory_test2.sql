@@ -3,7 +3,7 @@ begin;
 do $$
 declare
  v_branch_a uuid; v_branch_b uuid; v_product uuid; v_purchase_a uuid; v_purchase_b uuid;
- v_remaining_a numeric; v_remaining_b numeric; v_bad_sale boolean; v_module text; v_qty text; v_purchase_price text; v_sale_price text;
+ v_remaining_a numeric; v_remaining_b numeric; v_allocation_count integer; v_module text; v_qty text; v_purchase_price text; v_sale_price text;
  v_purchase_table text; v_sale_table text; v_lot_table text; v_alloc_table text;
 begin
  select id into v_branch_a from public.branches order by created_at limit 1;
@@ -38,8 +38,8 @@ begin
   if v_remaining_a<>3 or v_remaining_b<>6 then
    raise exception 'Branch stock isolation failed for %: A %, B %',v_module,v_remaining_a,v_remaining_b;
   end if;
-  execute format('select count(*) from public.%I where branch_id=$1',v_alloc_table) into v_bad_sale using v_branch_a;
-  if v_bad_sale is null then raise exception 'Allocation branch query failed for %',v_module; end if;
+  execute format('select count(*) from public.%I where branch_id=$1',v_alloc_table) into v_allocation_count using v_branch_a;
+  if v_allocation_count<>1 then raise exception 'Expected one allocation in branch A for %, got %',v_module,v_allocation_count; end if;
 
   begin
    execute format('insert into public.%I(branch_id,product_id,sale_date,%I,%I,paid_amount) values($1,$2,current_date,4,8,0)',
