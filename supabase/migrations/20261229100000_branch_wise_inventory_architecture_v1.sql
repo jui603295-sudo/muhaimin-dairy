@@ -71,6 +71,26 @@ begin
  end loop;
 end $$;
 
+create or replace function public.prevent_inventory_branch_transfer()
+returns trigger language plpgsql security definer set search_path=public,pg_temp as $
+begin
+ if old.branch_id is distinct from new.branch_id then
+  raise exception 'Inventory transactions cannot be transferred between branches; use an audited reversal and new transaction' using errcode='23514';
+ end if;
+ return new;
+end $;
+
+do $
+declare m text;
+begin
+ foreach m in array array['feed','agro','vet'] loop
+  execute format('drop trigger if exists %I on public.%I',m||'_purchase_branch_immutable',m||'_purchases');
+  execute format('create trigger %I before update of branch_id on public.%I for each row execute function public.prevent_inventory_branch_transfer()',m||'_purchase_branch_immutable',m||'_purchases');
+  execute format('drop trigger if exists %I on public.%I',m||'_sale_branch_immutable',m||'_sales');
+  execute format('create trigger %I before update of branch_id on public.%I for each row execute function public.prevent_inventory_branch_transfer()',m||'_sale_branch_immutable',m||'_sales');
+ end loop;
+end $;
+
 create or replace function public.inventory_lot_allocation_delta()
 returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_lot_table text := tg_argv[0]; v_rows integer; v_sale_branch uuid; v_lot_branch uuid; v_sale_product uuid; v_lot_product uuid;
