@@ -4,11 +4,10 @@ on:
   workflow_dispatch:
   push:
     branches: ["fix/feed-agro-vet-business-workflows-2026-11-28"]
-  pull_request:
-    branches: ["feat/feed-agro-veterinary-architecture-test2"]
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   browser-auth:
@@ -42,6 +41,16 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Request short-lived Vercel Trusted Sources OIDC token
+        id: vercel_oidc
+        if: steps.preflight.outputs.ready == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const token = await core.getIDToken();
+            core.setSecret(token);
+            core.setOutput('token', token);
+
       - name: Install pinned Playwright dependency
         if: steps.preflight.outputs.ready == 'true'
         run: npm install --no-save --package-lock=false playwright@1.56.1
@@ -56,4 +65,5 @@ jobs:
           TEST2_E2E_BASE_URL: https://muhaimin-dairy-git-fix-feed-agro-vet-busine-f796b6-chatgpt-36f0.vercel.app
           TEST2_MAIN_ADMIN_EMAIL: ${{ secrets.TEST2_MAIN_ADMIN_EMAIL }}
           TEST2_MAIN_ADMIN_PASSWORD: ${{ secrets.TEST2_MAIN_ADMIN_PASSWORD }}
+          VERCEL_TRUSTED_OIDC_TOKEN: ${{ steps.vercel_oidc.outputs.token }}
         run: node scripts/test2-inventory-browser-auth.cjs
