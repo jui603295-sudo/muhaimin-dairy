@@ -287,3 +287,36 @@ Read-only follow-up performed against the current PR #92 head and TEST 2 only:
 **Next owner-controlled gate:** configure `TEST2_MAIN_ADMIN_EMAIL` and `TEST2_MAIN_ADMIN_PASSWORD` as GitHub Actions repository secrets using a dedicated TEST 2 account, never by sending credentials in chat. Then rerun `.github/workflows/test2-browser-auth.yml`. No password, OTP, token, or secret was accessed or recorded here.
 
 **Actions taken:** read-only GitHub PR/workflow and TEST 2 metadata/SQL checks, plus this documentation-only commit on the existing PR #92 branch. No SQL write, Auth/Storage mutation, migration, PR merge, Production access/change, or deployment was performed.
+
+
+## Fresh TEST 2 verification — 2026-12-29 (read-only)
+
+**Target:** Supabase TEST 2 project `wpomsmvzylrembojdsxd` only. Production project `hhqshslzoznwyprhjzia` was not accessed or changed in this verification.
+
+### GitHub CI evidence on current recorded PR #92 candidate
+
+- Static validation run `52424470673`: **SUCCESS**. All job steps passed, including HTML/DOM/PWA checks, Branch/Farmer GPS and edit regressions, password recovery redirect regression, Storage policy/upload-flow regressions, Feed/Agro/Veterinary lot/batch UI and RLS regression, branch-membership/Conflict Review regression, and browser harness syntax.
+- Browser/Auth run `52424470622`: **FAIL at credential preflight / browser tests NOT RUN**. The step `Check protected TEST 2 credentials are configured` failed; Playwright install, Chromium install and read-only browser/JWT test were skipped. This is not an application browser failure and not a PASS.
+- PR #92 was still **Open / Draft / Unmerged** at the latest PR read. Do not merge or deploy based on static validation alone.
+
+### Live TEST 2 schema/security observations
+
+- Fresh schema catalog inspection returned public and private table definitions. RLS was enabled on the listed public tables and on the inspected private membership/audit tables. Catalog metadata is structural evidence only; it does not prove real-user access behavior.
+- Fresh Security/Performance/Health issue scan completed. Findings include:
+  - **Warning:** Supabase Auth leaked-password protection is disabled. This is an Auth project setting; no available connected action in this session can safely change it. It remains OPEN for owner-controlled settings review and subsequent sign-in regression.
+  - **Warning:** seven multiple-permissive-policy findings. The four Branch/Farmer/Milk Collection/Farmer Payment overlaps combine Main Admin access with branch-member SELECT access. The three referral overlaps combine admin access with owner/inviter/invitee SELECT access. PostgreSQL permissive policies are OR-combined; these findings are not automatically authorization bypasses. Preserve the intended access matrix and optimize only after role tests prove equivalent behavior.
+  - **Info:** `private.tenant_invitations` has RLS enabled and no policy. This denies direct client access by default; do not add a broad policy merely to silence the advisor. Confirm the intended private RPC-only access model before any change.
+  - **Info:** unused-index findings were returned. Do not drop indexes from a low-traffic/empty TEST 2 dataset without workload evidence.
+- Read-only catalog review also enumerated SECURITY DEFINER routines and their function settings/ACLs. Examples of intended privileged routines include branch membership assign/revoke, current-role lookup, inventory trigger functions and referral lifecycle routines. No function definition or privilege was changed. Each privileged function still requires least-privilege and role-path verification before release; SECURITY DEFINER itself is not proof of safety.
+- The inventory lot, allocation and branch membership structures remain present. The schema list reported zero rows for several operational tables; this cannot substitute for populated business-ledger reconciliation or Auth-scoped data visibility.
+
+### Decision and next work
+
+1. Keep PR #92 Draft/open/unmerged until Main Admin real-browser/JWT acceptance and remaining business acceptance gates are satisfied.
+2. Do not repeat the Browser/Auth workflow while the two TEST 2 secrets remain absent. The repository owner must configure `TEST2_MAIN_ADMIN_EMAIL` and `TEST2_MAIN_ADMIN_PASSWORD` directly in GitHub Actions Secrets; credentials must not be sent in chat.
+3. Continue work that does not depend on the missing JWT: inspect test harness/code paths, prepare controlled TEST 2 fixture and reconciliation procedure, and audit tenant ownership mapping before proposing any cutover.
+4. Keep the seven policy-overlap findings classified, not blindly consolidated. Any policy change requires Main Admin, staff and owner/invitee negative-path tests.
+5. Keep leaked-password protection and the private tenant invitation access model as explicit owner/security review items.
+6. No TEST 2 SQL write, migration, Auth setting change, data mutation, Storage mutation, PR merge, Production access/change or deployment was performed in this verification.
+
+**Status:** Static validation PASS; Browser/Auth BLOCKED / NOT RUN; Security review IN PROGRESS; populated-ledger/device/staff-JWT acceptance NOT PROVEN; Production UNCHANGED.
