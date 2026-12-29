@@ -111,7 +111,20 @@ a.callBtn{display:inline-block;text-decoration:none;padding:7px 10px;white-space
 <div class="row"><div><label>দেশ / Country<select name="branch_country" id="branchCountry" required><option value="বাংলাদেশ" selected>বাংলাদেশ</option></select></label></div><div><label>বিভাগ / Division<select name="branch_division" id="branchDivision" required><option value="">বিভাগ নির্বাচন</option><option>ঢাকা</option><option>চট্টগ্রাম</option><option>রাজশাহী</option><option>খুলনা</option><option>বরিশাল</option><option>সিলেট</option><option>রংপুর</option><option>ময়মনসিংহ</option></select></label></div></div>
 <div class="row"><div><label>জেলা / District<select name="branch_district" id="branchDistrict"><option value="">আগে বিভাগ নির্বাচন করুন</option></select></label></div><div><label>উপজেলা / থানা<select name="branch_upazila" id="branchUpazila"><option value="">আগে জেলা নির্বাচন করুন</option></select></label></div></div>
 <div class="row"><div><label>ইউনিয়ন / পৌরসভা<select name="branch_union_name" id="branchUnion"><option value="">আগে উপজেলা নির্বাচন করুন</option></select></label></div><div><label>গ্রাম / মহল্লা<input name="branch_village_name" id="branchVillage" autocomplete="address-line2" placeholder="গ্রাম / মহল্লার নাম লিখুন"></label></div></div>
-<p class="small" id="branchAddressStatus" role="status" aria-live="polite">বিভাগ নির্বাচন করলে জেলা, উপজেলা এবং ইউনিয়ন/পৌরসভা ধাপে ধাপে দেখাবে। গ্রামের নাম হাতে লিখুন—উৎস ডেটায় পূর্ণ গ্রামভিত্তিক তালিকা নেই।</p></fieldset><fieldset class="address-fields" id="branchLiveLocationFields"><legend>📍 কেন্দ্রের লাইভ লোকেশন / GPS</legend><p class="small">বোতাম চাপলে ব্রাউজারের অনুমতি নিয়ে বর্তমান স্থানাঙ্ক নেওয়া হবে। লোকেশন ঐচ্ছিক; না নিলেও কেন্দ্র সংরক্ষণ করা যাবে।</p><div class="row"><div><label>অক্ষাংশ / Latitude<input id="branchLatitude" name="branch_latitude" type="number" step="any" readonly placeholder="GPS নিলে পূরণ হবে"></label></div><div><label>দ্রাঘিমাংশ / Longitude<input id="branchLongitude" name="branch_longitude" type="number" step="any" readonly placeholder="GPS নিলে পূরণ হবে"></label></div></div><div class="row"><div><label>GPS নির্ভুলতা (মিটার)<input id="branchLocationAccuracy" name="branch_location_accuracy_m" type="number" step="any" readonly placeholder="—"></label></div><div><label>লোকেশন নেওয়ার সময়<input id="branchLocationCapturedAt" name="branch_location_captured_at" type="text" readonly placeholder="—"></label></div></div><div class="row"><button class="btn" type="button" id="captureBranchLocation">📍 বর্তমান লাইভ লোকেশন নিন</button><button class="btn" type="button" id="clearBranchLocation">লোকেশন মুছুন</button></div><p id="branchLocationStatus" class="small" role="status" aria-live="polite">ব্যবহারকারীর স্পষ্ট অনুমতি ছাড়া লোকেশন নেওয়া হবে না।</p></fieldset><div class="row"><div><label>কেন্দ্রের ছবি / Photo<input name="branch_photo" id="branchPhoto" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></label><small class="small">ছবি ছোট করে ব্যক্তিগত Storage-এ রাখা হবে।</small><img id="branchPhotoPreview" class="hidden" alt="কেন্দ্রের ছবির প্রিভিউ" style="width:100px;height:100px;object-fit:cover;border-radius:10px;margin-top:8px"></div></div><div class="row"><div><label data-i18n="dailyTargetLiters">দৈনিক লক্ষ্য (L)<input name="target_liters" type="number" value="500"></label></div><div><label data-i18n="statusLabel">অবস্থা<select name="status"><option>Active</option><option>Payment Hold</option><option>Machine Hold</option><option>Closed</option></select></label></div></div><label data-i18n="notesLabel">নোট<textarea name="notes"></textarea></label><div class="row"><button class="btn" type="button" id="saveCollectionDraft">📝 ড্রাফট সংরক্ষণ</button><button class="btn" type="button" id="restoreCollectionDraft">↩️ ড্রাফট ফিরিয়ে আনুন</button><button class="btn" type="button" id="clearCollectionDraft">🗑️ ড্রাফট মুছুন</button></div><p class="small">ড্রাফট শুধু এই ডিভাইসের ব্রাউজারে থাকে; এটি Supabase-এ জমা হয় না এবং অন্য ডিভাইসে Sync হয় না। সংবেদনশীল তথ্য শেয়ার করা ডিভাইসে ড্রাফট রেখে যাবেন না।</p><div class="row"><button class="btn primary" id="branchSubmitButton" data-i18n="save">সংরক্ষণ</button><button class="btn hidden" type="button" id="cancelBranchEdit">সম্পাদনা বাতিল</button></div></form></div></section>
+<p class="small" id="branchAddressStatus" role="status" aria-live="polite">বিভাগ নির্বাচন করলে জেলা, উপজেলা এবং ইউনিয়ন/পৌরসভা ধাপে ধাপে দেখাবে। গ্রামের নাম হাতে লিখুন—উৎস ডেটায় পূর্ণ গ্রামভিত্তিক তালিকা নেই।</p></fieldset><fieldset class="address-fields" id="branchLiveLocationFields"><legend>📍 কেন্দ্রের লাইভ লোকেশন / GPS</legend><p class="small">বোতাম চাপলে ব্রাউজারের অনুমতি নিয়ে বর্তমান স্থানাঙ্ক নেওয়া হবে। লোকেশন ঐচ্ছিক; না নিলেও কেন্দ্র সংরক্ষণ করা যাবে।</p><div class="row"><div><label>অক্ষাংশ / Latitude<input id="branchLatitude" name="branch_latitude" type="number" step="any" readonly placeholder="GPS নিলে পূরণ হবে"></label></div><div><label>দ্রাঘিমাংশ / Longitude<input id="branchLongitude" name="branch_longitude" type="number" step="any" readonly placeholder="GPS নিলে পূরণ হবে"></label></div></div><div class="row"><div><label>GPS নির্ভুলতা (মিটার)<input id="branchLocationAccuracy" name="branch_location_accuracy_m" type="number" step="any" readonly placeholder="—"></label></div><div><label>লোকেশন নেওয়ার সময়<input id="branchLocationCapturedAt" name="branch_location_captured_at" type="text" readonly placeholder="—"></label></div></div><div class="row"><button class="btn" type="button" id="captureBranchLocation">📍 বর্তমান লাইভ লোকেশন নিন</button><button class="btn" type="button" id="clearBranchLocation">লোকেশন মুছুন</button></div><p id="branchLocationStatus" class="small" role="status" aria-live="polite">ব্যবহারকারীর স্পষ্ট অনুমতি ছাড়া লোকেশন নেওয়া হবে না।</p></fieldset><div class="row"><div><label>কেন্দ্রের ছবি / Photo<input name="branch_photo" id="branchPhoto" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></label><small class="small">ছবি ছোট করে ব্যক্তিগত Storage-এ রাখা হবে।</small><img id="branchPhotoPreview" class="hidden" alt="কেন্দ্রের ছবির প্রিভিউ" style="width:100px;height:100px;object-fit:cover;border-radius:10px;margin-top:8px"></div></div><div class="row"><div><label data-i18n="dailyTargetLiters">দৈনিক লক্ষ্য (L)<input name="target_liters" type="number" value="500"></label></div><div><label data-i18n="statusLabel">অবস্থা<select name="status"><option>Active</option><option>Payment Hold</option><option>Machine Hold</option><option>Closed</option></select></label></div></div><label data-i18n="notesLabel">নোট<textarea name="notes"></textarea></label><div class="row"><button class="btn" type="button" id="saveCollectionDraft">📝 ড্রাফট সংরক্ষণ</button><button class="btn" type="button" id="restoreCollectionDraft">↩️ ড্রাফট ফিরিয়ে আনুন</button><button class="btn" type="button" id="clearCollectionDraft">🗑️ ড্রাফট মুছুন</button></div><p class="small">ড্রাফট শুধু এই ডিভাইসের ব্রাউজারে থাকে; এটি Supabase-এ জমা হয় না এবং অন্য ডিভাইসে Sync হয় না। সংবেদনশীল তথ্য শেয়ার করা ডিভাইসে ড্রাফট রেখে যাবেন না।</p><div class="row"><button class="btn primary" id="branchSubmitButton" data-i18n="save">সংরক্ষণ</button><button class="btn hidden" type="button" id="cancelBranchEdit">সম্পাদনা বাতিল</button></div></form></div><div class="card hidden" id="branchMembershipAdminPanel">
+<h3>🔐 কেন্দ্রভিত্তিক কর্মী প্রবেশাধিকার / Branch Access</h3>
+<p class="small">শুধু Main Admin এখানে ব্যবহারকারীকে নির্দিষ্ট কেন্দ্রে Branch Manager, Accountant, Collection Staff বা Viewer হিসেবে যুক্ত/বাতিল করতে পারবেন। ইমেইলটি আগে থেকে নিবন্ধিত ChatGPT/Supabase অ্যাকাউন্টের হতে হবে।</p>
+<form id="branchMembershipForm">
+<div class="row">
+<div><label>কেন্দ্র / Branch<select name="branch_id" id="branchMembershipBranch" required></select></label></div>
+<div><label>ব্যবহারকারীর নিবন্ধিত ইমেইল<input name="email" type="email" autocomplete="off" required placeholder="user@example.com"></label></div>
+<div><label>Role<select name="role" required><option value="branch_manager">Branch Manager</option><option value="accountant">Accountant</option><option value="collection_staff">Collection Staff</option><option value="viewer">Viewer</option></select></label></div>
+</div>
+<button class="btn primary" type="submit">কেন্দ্রে প্রবেশাধিকার দিন / Assign Access</button>
+</form>
+<p id="branchMembershipStatus" class="small" role="status" aria-live="polite">শাখা নির্বাচন করলে বর্তমান সদস্যদের তালিকা দেখাবে।</p>
+<div class="tablewrap" id="branchMembershipTable"></div>
+</div></section>
 <section id="farmers" class="page"><div class="card"><h3 data-i18n="addFarmer">👨‍🌾 কৃষক যোগ করুন</h3><form id="farmerForm"><input type="hidden" name="record_id"><p id="farmerEditStatus" class="small hidden" role="status">কৃষক সম্পাদনা চলছে।</p><div class="row"><div><label>Farmer Code<input name="farmer_code" placeholder="F00001" required></label></div><div><label data-i18n="nameLabel">নাম<input name="name" required></label></div></div><div class="row"><div><label data-i18n="mobileLabel">মোবাইল<input name="mobile" required type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"></label></div><div><label>পুরোনো ঠিকানা / অতিরিক্ত ঠিকানা<input name="village" placeholder="ঐচ্ছিক"></label></div></div><div class="row"><div><label>কৃষকের ছবি / Photo<input name="farmer_photo" id="farmerPhoto" type="file" accept="image/*" capture="environment"></label><small class="small">ছবি নির্বাচন/তোলার পর ছোট আকারে সংরক্ষণের জন্য প্রস্তুত হবে।</small><img id="farmerPhotoPreview" class="hidden" alt="কৃষকের ছবির প্রিভিউ" style="width:100px;height:100px;object-fit:cover;border-radius:10px;margin-top:8px"></div><div><label>নিবন্ধনের তারিখ ও সময় / Date &amp; time<input id="farmerRegisteredAt" type="text" readonly></label><label>লাইভ লোকেশন / GPS</label><button class="btn" type="button" id="captureFarmerLocation">📍 বর্তমান লোকেশন নিন</button><small id="farmerLocationStatus" class="small" role="status">বোতাম চাপলে অনুমতি চেয়ে লোকেশন নেওয়া হবে; ব্যাকগ্রাউন্ড ট্র্যাকিং হবে না।</small><input type="hidden" name="latitude"><input type="hidden" name="longitude"><input type="hidden" name="location_accuracy"><input type="hidden" name="location_captured_at"></div></div><fieldset class="address-fields" id="farmerAddressFields"><legend>ঠিকানা / Address — ধাপে ধাপে নির্বাচন</legend>
 <div class="row"><div><label>দেশ / Country<select name="farmer_country" id="farmerCountry" required><option value="বাংলাদেশ" selected>বাংলাদেশ</option></select></label></div><div><label>বিভাগ / Division<select name="farmer_division" id="farmerDivision" required><option value="">বিভাগ নির্বাচন</option><option>ঢাকা</option><option>চট্টগ্রাম</option><option>রাজশাহী</option><option>খুলনা</option><option>বরিশাল</option><option>সিলেট</option><option>রংপুর</option><option>ময়মনসিংহ</option></select></label></div></div>
 <div class="row"><div><label>জেলা / District<select name="farmer_district" id="farmerDistrict"><option value="">আগে বিভাগ নির্বাচন করুন</option></select></label></div><div><label>উপজেলা / থানা<select name="farmer_upazila" id="farmerUpazila"><option value="">আগে জেলা নির্বাচন করুন</option></select></label></div></div>
@@ -216,7 +229,7 @@ sb.auth.onAuthStateChange((event) => {
   }
 });
 const state = {
-  settings: null, milkCollectionSettings: null, branches: [], farmers: [], collections: [], payments: [],
+  settings: null, milkCollectionSettings: null, currentRole: null, branches: [], farmers: [], collections: [], payments: [],
   feedProducts: [], feedPurchases: [], feedSales: [], feedLots: [], feedAllocations: [], vetCompanies: [], vetProducts: [],
   vetPurchases: [], vetSales: [], vetLots: [], vetAllocations: [], agroProducts: [], agroPurchases: [], agroSales: [], agroLots: [], agroAllocations: []
 };
@@ -474,6 +487,13 @@ function renderMilkCollectionSettings(settings){
  }
 }
 async function loadAll() {
+  state.currentRole=null;
+  const sessionRoleResult=await sb.auth.getSession();
+  const sessionUserId=sessionRoleResult.data?.session?.user?.id;
+  if(sessionUserId){
+    const appRoleResult=await sb.from("app_user_roles").select("role").eq("user_id",sessionUserId).maybeSingle();
+    if(!appRoleResult.error)state.currentRole=appRoleResult.data?.role||null;
+  }
   const settingsResult=await sb.from("app_settings").select("*").limit(1).maybeSingle();
   if(settingsResult.error)throw settingsResult.error;
   state.settings=settingsResult.data || {id:null,business_name:"মুহাইমিন ডেইরি",daily_target_liters:2500,default_clr:28,milk_commission:1};
@@ -508,6 +528,7 @@ async function loadAll() {
    state.agroProducts,state.agroPurchases,state.agroSales,state.agroLots,state.agroAllocations]=data;
   state.inventoryDataComplete=unavailable.length===0;
   render();renderInventoryReconciliationStatus();
+  if(state.currentRole==="main_admin")await loadBranchMemberships();
   const sessionForCache=await sb.auth.getSession();
   const cacheUserId=sessionForCache.data?.session?.user?.id;
   if(cacheUserId)saveOfflineSnapshot(cacheUserId);
@@ -728,6 +749,10 @@ function render() {
   $("branchTable").innerHTML=table(["Code",lang()==="en"?"Branch":"কেন্দ্র",lang()==="en"?"Target":"লক্ষ্য",lang()==="en"?"Status":"অবস্থা","GPS / লোকেশন","কাজ"],
     state.branches.map(b=>[esc(b.code),esc(b.name),n(b.target_liters)+" L",esc(b.status||""),locationSummary(b,"location_accuracy_m"),'<button type="button" class="btn" data-record-action="edit-branch" data-record-id="'+esc(b.id)+'">✏️ সম্পাদনা</button>']));
   fill("farmerBranch",state.branches,"name"); fill("collectionBranch",state.branches,"name");
+  const membershipPanel=$("branchMembershipAdminPanel");
+  if(membershipPanel)membershipPanel.classList.toggle("hidden",state.currentRole!=="main_admin");
+  fill("branchMembershipBranch",state.branches,"name");
+  if($("branchMembershipBranch")&&!$("branchMembershipBranch").value&&state.branches.length)$("branchMembershipBranch").value=state.branches[0].id;
   fill("paymentFarmer",state.farmers,"name"); fill("ledgerFarmer",state.farmers,"name");
   updateFarmerSelect();
   renderMilkSmartInsights();
@@ -1613,7 +1638,41 @@ $("clearBranchLocation")?.addEventListener("click",()=>{
   branchLocationStatus.textContent="লোকেশন মুছে দেওয়া হয়েছে।";
 });
 
+async function loadBranchMemberships(){
+ const panel=$("branchMembershipAdminPanel"),target=$("branchMembershipTable"),status=$("branchMembershipStatus"),branchSelect=$("branchMembershipBranch");
+ if(!panel||!target||!branchSelect)return;
+ if(state.currentRole!=="main_admin"){panel.classList.add("hidden");return;}
+ panel.classList.remove("hidden");
+ const branchId=branchSelect.value;
+ if(!branchId){target.innerHTML="";status.textContent="প্রথমে একটি কেন্দ্র তৈরি/নির্বাচন করুন।";return;}
+ status.textContent="কেন্দ্রের সদস্য তালিকা লোড হচ্ছে…";
+ const result=await sb.rpc("list_branch_memberships",{p_branch_id:branchId});
+ if(result.error){status.textContent="সদস্য তালিকা লোড হয়নি: "+(result.error.message||"অনুমতি/সংযোগ যাচাই করুন");target.innerHTML="";return;}
+ const rows=result.data||[];
+ target.innerHTML=table(["ইমেইল","Role","অবস্থা","প্রবেশাধিকার দেওয়ার সময়","কাজ"],rows.map(row=>[
+  esc(row.email||row.user_id),esc(row.role),esc(row.status),esc(row.granted_at||"—"),
+  row.status==="active"?'<button type="button" class="btn danger" data-revoke-branch-member="'+esc(row.user_id)+'" data-branch-id="'+esc(branchId)+'">প্রবেশাধিকার বাতিল</button>':"—"
+ ]));
+ status.textContent="এই কেন্দ্রে "+rows.filter(row=>row.status==="active").length+" জন সক্রিয় সদস্য; মোট "+rows.length+"টি সদস্য রেকর্ড।";
+}
 bindForm("branchForm",f=>saveRecordWithPrivatePhoto("branch",f));
+bindForm("branchMembershipForm",async f=>{
+ if(state.currentRole!=="main_admin")throw new Error("শুধু Main Admin কেন্দ্রের সদস্য পরিচালনা করতে পারবেন।");
+ const result=await sb.rpc("assign_branch_member_by_email",{p_branch_id:f.branch_id,p_email:String(f.email||"").trim(),p_role:f.role});
+ if(result.error)throw result.error;
+ const branchId=f.branch_id,form=$("branchMembershipForm");form.reset();$("branchMembershipBranch").value=branchId;
+ await loadBranchMemberships();
+ toast("কেন্দ্রের প্রবেশাধিকার সংরক্ষিত হয়েছে।");
+});
+$("branchMembershipBranch").addEventListener("change",()=>loadBranchMemberships());
+$("branchMembershipTable").addEventListener("click",async event=>{
+ const button=event.target.closest("[data-revoke-branch-member]");if(!button)return;
+ if(state.currentRole!=="main_admin")return;
+ if(!window.confirm("এই ব্যবহারকারীর নির্বাচিত কেন্দ্রের প্রবেশাধিকার বাতিল করবেন?"))return;
+ const result=await sb.rpc("revoke_branch_member",{p_branch_id:button.dataset.branchId,p_user_id:button.dataset.revokeBranchMember});
+ if(result.error){toast(result.error.message||"প্রবেশাধিকার বাতিল হয়নি।");return;}
+ await loadBranchMemberships();toast("কেন্দ্রের প্রবেশাধিকার বাতিল হয়েছে।");
+});
 bindForm("farmerForm",f=>saveRecordWithPrivatePhoto("farmer",f));
 $("branchTable").addEventListener("click",async event=>{
  const button=event.target.closest('[data-record-action="edit-branch"]');if(!button)return;
