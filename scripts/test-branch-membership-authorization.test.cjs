@@ -50,8 +50,8 @@ test("SQL authorization test covers assignment, revoke, role isolation, RLS read
   assert.match(sqlTest,/unassigned branch/i);
   assert.match(sqlTest,/unexpectedly updated branch data/i);
   assert.match(sqlTest,/rollback;/i);
-  assert.ok(sqlTest.includes("do $\\ndeclare v_branch uuid; v_user uuid;"),"second DO block must use a valid $ delimiter");
-  assert.ok(!sqlTest.includes("do $\\ndeclare v_branch uuid; v_user uuid;"),"malformed single-$ DO delimiter must not return");
+  assert.ok(sqlTest.includes("do " + "$$" + String.fromCharCode(10) + "declare v_branch uuid; v_user uuid;"),"second DO block must use a valid $$ delimiter");
+  assert.ok(!sqlTest.includes("do " + "$" + String.fromCharCode(10) + "declare v_branch uuid; v_user uuid;"),"malformed single-$ DO delimiter must not return");
 });
 
 test("real-browser Conflict Review test asserts read-only API behavior", () => {
