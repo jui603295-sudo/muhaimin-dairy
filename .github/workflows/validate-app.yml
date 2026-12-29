@@ -240,7 +240,7 @@ jobs:
               insertErrorBlock.includes('form.reset()') ||
               failedSaveInsertSource.indexOf('if(result.error)') > failedSaveInsertSource.indexOf('if(form)form.reset()') ||
               !farmerBindSource.includes('insertRow("farmers"') ||
-              !/catch\(error\)\s*\{\s*toast\(/.test(html.slice(html.indexOf('function bindForm('), html.indexOf('$("language")'))) ) {
+              (() => { const bindFormStart = html.indexOf('function bindForm('); const bindFormEnd = html.indexOf('$("language")', bindFormStart); return bindFormStart < 0 || bindFormEnd < 0 || !/catch\(error\)\s*\{\s*toast\(/.test(html.slice(bindFormStart, bindFormEnd)); })() {
             throw new Error('Farmer failed-save path must report the error without resetting the form or clearing photo state; reset is allowed only after insert success.');
           }
 
