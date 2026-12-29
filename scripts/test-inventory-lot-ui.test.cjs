@@ -30,6 +30,16 @@ function extractFunction(name) {
   throw new Error("Unclosed function body: " + name);
 }
 
+test("Inventory TEST 2 preflight uses the actual batch and notes column names", () => {
+  const preflight = fs.readFileSync("supabase/tests/inventory_modules_preflight_test2.sql", "utf8");
+  assert.match(preflight, /'feed_purchases','batch_no'/);
+  assert.match(preflight, /'agro_purchases','batch_no'/);
+  assert.match(preflight, /'feed_purchases','notes'/);
+  assert.match(preflight, /'agro_sales','notes'/);
+  assert.doesNotMatch(preflight, /'batch_number'/);
+  assert.doesNotMatch(preflight, /'note'/);
+});
+
 test("Lot ledgers are mounted for Feed, Agro, and Veterinary", () => {
   for (const id of ["feedLotTable", "agroLotTable", "vetLotTable"]) {
     assert.match(html, new RegExp('id="' + id + '"'));
