@@ -408,3 +408,14 @@ Read-only follow-up performed against the current PR #92 head and TEST 2 only:
 - The source re-audit confirms tenant resolver integration remains a genuine application gap, not a reason to cut over the database. Continue with TEST 2 only; preserve the pending tenant and current RLS until real-JWT resolver and application write-path acceptance are complete.
 - No Production access/change, SQL write, schema migration, Auth/Storage mutation or deployment occurred in this CI follow-up.
 
+
+
+### Milk Collection integrity preflight — TEST 2, 2026-12-29
+
+- Read-only catalog inspection of TEST 2 `branches`, `farmers`, and `milk_collections` confirmed RLS is enabled on all three tables. Existing Main Admin and branch-member SELECT policy definitions are present; no policy or grant was changed.
+- `milk_collections` has a partial unique index on non-null `client_record_id`, and a normalized scale-ticket unique index on (branch_id, collection_date, lower(trim(scale_ticket_no))) for Weighing Scale records. Required foreign keys and positive-liters / nonnegative-rate / quality-status checks are present.
+- Live data preflight: **2 rows**, both with client_record_id; **0 duplicate client_record_id**, **0 duplicate normalized scale tickets**, **0 missing branch IDs**, **0 missing farmer IDs**, **0 invalid liters**. Current quality statuses: 1 Pending, 1 Retest Required.
+- This is only a small TEST fixture and structural/data preflight. It does not prove real-JWT RLS, queue export/import isolation, duplicate retry behavior, or Main Admin/Manager/Staff role acceptance. The Milk Collection offline replay feature flag remains **disabled**; do not enable it based on these checks.
+- **Decision:** preserve the current safe replay-off state. Next Milk Collection gate is controlled disposable TEST 2 transaction/idempotency testing plus real-JWT role tests; do not use Production data and do not mutate existing TEST 2 business rows for this read-only preflight.
+- Scope: TEST 2 only. No SQL writes, migration, data mutation, Auth/Storage change, PR merge, or deployment.
+
