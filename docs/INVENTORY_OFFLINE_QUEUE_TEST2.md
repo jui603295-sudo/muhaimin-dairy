@@ -81,3 +81,19 @@ The inventory lot/batch test suite checks:
 - Main Admin Conflict Review UI is implemented: it compares the local queued payload with the current server snapshot, permits copying the local payload, or discarding only the local pending copy after rechecking the server row. It does not overwrite the server row or perform automatic merge. Real-browser acceptance of this UI remains pending.
 - Offline sale edits are blocked by design.
 - This feature does not complete offline synchronization for all app modules.
+
+
+## 2026-12-29 Purchase edit integrity follow-up — TEST 2
+
+A direct TEST 2 catalog review found that the pre-existing `prevent_stock_purchase_underflow()` BEFORE trigger subtracted the old purchase quantity but did not add the new quantity during same-product UPDATE. Because PostgreSQL's BEFORE trigger query still sees the old stored row, this could incorrectly reject a valid purchase quantity increase after sales.
+
+Two TEST 2 migrations were applied and committed:
+
+- `20261229074453_inventory_purchase_update_consistency_v2`: corrects purchase stock arithmetic for same-product quantity updates and product changes; preserves deterministic product advisory locks; blocks changing a purchase's product after any quantity from its lot has been allocated; rejects non-positive purchase quantity.
+- `20261229020000_feed_transaction_product_required_v1`: makes Feed Purchase/Sale `product_id` NOT NULL, matching Agro/Veterinary and the UI requirement. TEST 2 preflight confirmed both Feed transaction tables had zero rows and zero NULL product IDs before this constraint was applied.
+
+**Direct TEST 2 rollback evidence:** one transaction tested all three modules. For each module, a purchase of 10 followed by a sale of 3 created an expected remaining lot of 7; changing the purchase product was rejected; lowering the purchase quantity below sold quantity was rejected; increasing purchase quantity to 12 succeeded and updated remaining lot quantity to 9. The complete fixture transaction was rolled back. A separate TEST 2 rollback test confirmed Feed Purchase and Sale reject a missing product. Follow-up read-only checks found zero temporary test products and purchases.
+
+**GitHub:** static validation run `52475576199` succeeded on head `d4c766bc84ca027de5fda901453bf0e0e0642b89`. This validates the repository's static regression suite; the direct SQL rollback tests above are separate TEST 2 database evidence.
+
+**Still blocked:** Browser/Auth E2E reaches the Vercel Preview protection redirect (`vercel.com/login`) even though TEST2 credentials, Playwright and Chromium are configured. Real browser JWT acceptance remains NOT VERIFIED. Vercel access must be restored through the authorized project/team connection; do not weaken or bypass Deployment Protection.
