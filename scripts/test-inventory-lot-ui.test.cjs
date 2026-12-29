@@ -65,29 +65,31 @@ test("Lot ledger renderer sorts by expiry and calculates allocation totals", () 
     n: value => Number(value ?? 0) || 0,
     esc: value => String(value ?? ""),
     dateBN: value => value || "—",
+    branchName: id => id === "b1" ? "Branch One" : "Branch Two",
     today: () => "2026-11-28"
   };
   const render = vm.runInNewContext("(" + extractFunction("inventoryLotTable") + ")", context);
   const result = render(
     [{ id: "p1", product_name: "Feed A" }],
     [
-      { id: "late", product_id: "p1", batch_no: "LATE", expiry_date: "2027-02-01", received_quantity: 10, remaining_quantity: 6, created_at: "2026-01-01" },
-      { id: "expired", product_id: "p1", batch_no: "OLD", expiry_date: "2026-11-27", received_quantity: 4, remaining_quantity: 0, created_at: "2026-01-01" },
-      { id: "early", product_id: "p1", batch_no: "EARLY", expiry_date: "2026-12-01", received_quantity: 5, remaining_quantity: 2, created_at: "2026-02-01" }
+      { id: "late", branch_id:"b1", product_id: "p1", batch_no: "LATE", expiry_date: "2027-02-01", received_quantity: 10, remaining_quantity: 6, created_at: "2026-01-01" },
+      { id: "expired", branch_id:"b1", product_id: "p1", batch_no: "OLD", expiry_date: "2026-11-27", received_quantity: 4, remaining_quantity: 0, created_at: "2026-01-01" },
+      { id: "early", branch_id:"b1", product_id: "p1", batch_no: "EARLY", expiry_date: "2026-12-01", received_quantity: 5, remaining_quantity: 2, created_at: "2026-02-01" }
     ],
     [
-      { lot_id: "early", quantity: 2 },
-      { lot_id: "early", quantity: 1 },
-      { lot_id: "late", quantity: 4 }
+      { branch_id:"b1", lot_id: "early", quantity: 2 },
+      { branch_id:"b1", lot_id: "early", quantity: 1 },
+      { branch_id:"b1", lot_id: "late", quantity: 4 }
     ]
   );
   const rows = Array.from(result.rows, row => Array.from(row));
-  assert.deepEqual(rows.map(row => row[1]), ["OLD", "EARLY", "LATE"]);
-  assert.equal(rows[0][7], "Expired");
-  assert.equal(rows[1][5], 3);
-  assert.equal(rows[1][6], 2);
-  assert.equal(rows[2][5], 4);
-  assert.equal(rows[2][6], 6);
+  assert.deepEqual(rows.map(row => row[2]), ["OLD", "EARLY", "LATE"]);
+  assert.equal(rows[0][8], "Expired");
+  assert.equal(rows[1][6], 3);
+  assert.equal(rows[1][7], 2);
+  assert.equal(rows[2][6], 4);
+  assert.equal(rows[2][7], 6);
+  assert.equal(rows[0][0], "Branch One");
 });
 
 test("Purchase forms expose batch, manufacture, and expiry fields; sale forms do not", () => {
@@ -161,10 +163,10 @@ test("Inventory reconciliation compares purchase, sale, lot, allocation, total, 
   assert.match(extractFunction("loadAll"), /renderInventoryReconciliationStatus\(\)/);
   const state = {
     inventoryDataComplete: true,
-    feedPurchases: [{ id:"p1", product_id:"f1", quantity_kg:10, purchase_price_per_kg:10, total_amount:100, paid_amount:50, due_amount:50 }],
-    feedSales: [{ id:"s1", product_id:"f1", quantity_kg:4, sale_price_per_kg:15, total_amount:60, paid_amount:20, due_amount:40 }],
-    feedLots: [{ id:"l1", product_id:"f1", received_quantity:10, remaining_quantity:6 }],
-    feedAllocations: [{ lot_id:"l1", quantity:4 }],
+    feedPurchases: [{ id:"p1", branch_id:"b1", product_id:"f1", quantity_kg:10, purchase_price_per_kg:10, total_amount:100, paid_amount:50, due_amount:50 }],
+    feedSales: [{ id:"s1", branch_id:"b1", product_id:"f1", quantity_kg:4, sale_price_per_kg:15, total_amount:60, paid_amount:20, due_amount:40 }],
+    feedLots: [{ id:"l1", branch_id:"b1", product_id:"f1", received_quantity:10, remaining_quantity:6 }],
+    feedAllocations: [{ branch_id:"b1", lot_id:"l1", quantity:4 }],
     agroPurchases:[], agroSales:[], agroLots:[], agroAllocations:[],
     vetPurchases:[], vetSales:[], vetLots:[], vetAllocations:[]
   };
@@ -231,4 +233,48 @@ test("Inventory conflict review compares local/server snapshots and only allows 
   assert.doesNotMatch(review, /\.from\(current\.table\)\.update\(/);
   assert.doesNotMatch(review, /\.from\(current\.table\)\.delete\(/);
   assert.match(review, /!\["insert","update"\]\.includes\(current\.operation\)/);
+});
+
+
+test("All six Inventory transaction forms require a branch and populate it from authorized branches", () => {
+  for (const formId of ["feedPurchaseForm","feedSaleForm","agroPurchaseForm","agroSaleForm","vetPurchaseForm","vetSaleForm"]) {
+    const form = html.match(new RegExp('<form id="' + formId + '"[\\s\\S]*?<\\/form>'));
+    assert.ok(form, formId + " must exist");
+    assert.match(form[0], /name="branch_id"/);
+    assert.match(form[0], /required/);
+    assert.match(form[0], new RegExp('id="' + formId.replace("Form","Branch") + '"'));
+  }
+  assert.match(extractFunction("render"), /feedPurchaseBranch/);
+  assert.match(extractFunction("editInventoryTransaction"), /branch_id:row\.branch_id/);
+});
+
+test("Inventory stock, lot ledger, offline sale reservation and reconciliation are branch-scoped", () => {
+  const stock = extractFunction("stockTable");
+  assert.match(stock, /String\(x\.branch_id\)===String\(branch\.id\)/);
+  const lot = extractFunction("inventoryLotTable");
+  assert.match(lot, /branchName\(lot\.branch_id\)/);
+  assert.match(lot, /a\.branch_id\)===String\(lot\.branch_id/);
+  const save = extractFunction("saveInventoryTransaction");
+  assert.match(save, /String\(x\.branch_id\)===String\(row\.branch_id\)/);
+  assert.match(save, /String\(x\.payload\.branch_id\)===String\(row\.branch_id\)/);
+  const recon = extractFunction("inventoryReconciliationSummary");
+  assert.match(recon, /branchProductKeys/);
+  assert.match(recon, /String\(x\.branch_id\)===branchId/);
+});
+
+test("Branch-wise Inventory migration adds branch scope, composite integrity, FEFO and RLS", () => {
+  const migration = fs.readFileSync("supabase/migrations/20261229100000_branch_wise_inventory_architecture_v1.sql","utf8");
+  for (const moduleName of ["feed","agro","vet"]) {
+    for (const table of ["purchases","sales","inventory_lots","sale_lot_allocations"]) {
+      assert.match(migration,new RegExp(moduleName+"_"+table+" add column if not exists branch_id"));
+    }
+    assert.match(migration,new RegExp(moduleName+"_lots_branch_fefo_idx"));
+    assert.match(migration,new RegExp(moduleName+"_allocations_sale_branch_fkey"));
+    assert.match(migration,new RegExp(moduleName+"_allocations_lot_branch_fkey"));
+  }
+  assert.match(migration,/where branch_id=\$1 and product_id=\$2/);
+  assert.match(migration,/private\.user_has_branch_role\(branch_id/);
+  assert.match(migration,/branch_manager_insert/);
+  assert.match(migration,/branch_manager_update/);
+  assert.match(migration,/prevent_inventory_branch_transfer/);
 });
