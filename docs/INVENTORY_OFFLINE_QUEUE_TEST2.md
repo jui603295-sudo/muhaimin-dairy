@@ -151,3 +151,17 @@ The first branch-aware inventory slice is now applied to TEST 2 and committed to
 - Security Advisor after hardening: no public SECURITY DEFINER branch membership RPC warnings. Only the pre-existing private tenant-invitations no-policy INFO and Auth leaked-password-protection WARN remain.
 - `supabase/tests/branch_membership_admin_rpc_test2.sql` executed successfully in a rollback transaction: assign by email, list active membership, revoke, and verify revoked status. No fixture persisted.
 - A first direct RPC test exposed a varchar-to-text return mismatch in the email field; it was corrected in `20261229075711_branch_membership_email_cast_v1`, then the complete RPC rollback test passed.
+
+
+
+
+## 2026-12-29 Supabase migration lineage reconciliation
+
+A read-only comparison of TEST 2 `supabase_migrations.schema_migrations` with the PR #92 repository tree found migration filename/version drift. The following 11 inventory/branch migration files were renamed to the exact version/name pairs already recorded as applied in TEST 2:
+
+- Inventory lot foundation, FEFO trigger, purchase guard, internal trigger privilege, lot read policy, and lot audit migrations (TEST 2 versions `20261128002223`, `20261128002252`, `20261128002310`, `20261128002711`, `20261128003016`, `20261128003304`).
+- Branch inventory, branch security indexes, membership RPC, invoker hardening, and email-cast migrations (TEST 2 versions `20261229075238`, `20261229075314`, `20261229075529`, `20261229075653`, `20261229075711`).
+
+The tenant-context resolver migration filename was also aligned with its recorded TEST 2 version/name pair `20261108234457_202611090001_test2_tenant_context_resolver_v1`.
+
+**Remaining lineage gap:** the read-only comparison found 39 applied TEST 2 migrations but only 30 migration files in this repository branch. After filename reconciliation, 21 applied migration version/name pairs still have no exact matching repository file. One additional repository file, `20261128010000_branch_membership_authorization_v1.sql`, is not listed as applied in TEST 2 even though the branch membership objects currently exist; its provenance and idempotency must be reviewed before any push. Do not run `supabase db push`, replay migrations, or reset the project until the missing applied migration sources and the pending membership migration are reconciled against database history. This is a migration-source completeness issue, not evidence that current TEST 2 schema objects are absent.
