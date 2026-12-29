@@ -321,3 +321,21 @@ test("Public branch membership RPCs are invoker-only and Main Admin authorizatio
   assert.match(testSql,/revoke_branch_member/);
   assert.match(testSql,/rollback;/i);
 });
+
+
+test("Offline Inventory queue persists a branch envelope and rejects cross-branch requeue/replay", () => {
+  const queue = extractFunction("queueInventoryTransaction");
+  assert.match(queue, /if\(!payload\.branch_id\)/);
+  assert.match(queue, /branch_id:String\(payload\.branch_id\)/);
+  assert.match(queue, /const existingBranchId=existing\?\.branch_id\|\|existing\?\.payload\?\.branch_id/);
+  assert.match(queue, /if\(existingBranchId&&String\(existingBranchId\)!==String\(payload\.branch_id\)\)/);
+
+  const replay = extractFunction("syncInventoryTransactionQueue");
+  assert.match(replay, /!item\.branch_id\|\|!item\.payload\?\.branch_id\|\|String\(item\.branch_id\)!==String\(item\.payload\.branch_id\)/);
+  assert.match(replay, /status:"needs_review"/);
+  assert.match(replay, /স্বয়ংক্রিয় Sync বন্ধ।"\}\);\s*break;/);
+
+  const save = extractFunction("saveInventoryTransaction");
+  assert.match(save, /String\(x\.branch_id\)===String\(row\.branch_id\)/);
+  assert.match(save, /String\(x\.payload\.branch_id\)===String\(row\.branch_id\)/);
+});
