@@ -387,3 +387,14 @@ Read-only follow-up performed against the current PR #92 head and TEST 2 only:
 - **Next engineering priority:** continue the TEST 2 tenant-aware application integration audit and real business-ledger/offline acceptance preparation without changing tenant ownership or activating tenant state prematurely. Do not rerun Browser/Auth until both protected TEST 2 repository secrets are configured by the repository owner.
 - **Boundary:** TEST 2 only. Production remains read-only and unchanged; no PR merge or Production deployment occurred.
 
+
+
+### Tenant-aware frontend integration gate — source re-audit, 2026-12-29
+
+- Re-read the current PR #92 branch `index.html` and `docs/TENANT_OWNERSHIP_COMPATIBILITY_MAP.md` after the latest CI result.
+- Confirmed in source: `loadAll()` still uses `app_settings.select("*").limit(1).maybeSingle()`; no `tenant-context` invocation or active tenant state is wired into the app; Inventory IndexedDB queue has no tenant identity; shared CRUD and replay remain direct Supabase table operations.
+- The TEST 2 `tenant-context` Edge Function is deployed ACTIVE v3 with `verify_jwt=true`, and source review indicates it validates the bearer token with Auth `getUser(token)` before resolving context through a server-only RPC. However, no real-JWT HTTP invocation has been executed; endpoint behavior remains NOT VERIFIED.
+- The resolver currently returns `write_authority:false`; the TEST 2 tenant remains `pending` and `can_operate=false`. This is the correct fail-closed boundary while frontend and ownership enforcement are incomplete.
+- **Decision:** do not activate tenant, add/backfill operational `tenant_id`, or change operational RLS yet. First build a non-mutating, fail-closed client adapter; prove the resolver with a real TEST 2 JWT; then tenant-scope settings, queue/replay and trusted writes; only after multi-role/cross-tenant negative tests pass should schema cutover be considered.
+- No source code or database was changed in this source re-audit. The previous latest CI result remains Static Validation **SUCCESS** and Browser/Auth **BLOCKED / NOT RUN**. TEST 2 remains the only development target; Production unchanged.
+
