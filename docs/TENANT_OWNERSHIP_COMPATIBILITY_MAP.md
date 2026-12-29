@@ -152,3 +152,27 @@ A fresh read-only catalog and ACL inspection corrected the older broad statement
 - The SQL setting query did not reveal PostgREST's exposed-schema configuration (returned NULL); therefore this review does not claim whether `private` is exposed through the REST API. Verify API exposure separately before any release.
 
 **Decision:** Treat `private` as a mixed-access schema, not a universally inaccessible schema. Preserve the existing RLS-scoped branch membership reads. Keep tenant tables unavailable to direct authenticated table access until an intentional API contract and real-JWT tests are approved.
+
+
+## 9. Follow-up tenant resolver and application integration audit — TEST 2, 2026-12-29
+
+Fresh Supabase management metadata and source inspection show:
+
+- Edge Function `tenant-context` is **ACTIVE, version 3**, with `verify_jwt=true`.
+- Current source validates the bearer token using Supabase Auth `getUser(token)`, derives the user ID from that verified user, then calls the service-role-only `resolve_tenant_context_for_user` RPC. It does not trust request-supplied user or tenant IDs.
+- Response includes platform role, memberships, `can_operate`, and explicitly `write_authority:false`. The service-role key remains server-side in the function environment.
+- The live TEST 2 tenant is still `pending`; active owner membership exists, but `can_operate=false`.
+- No available connected action in this session can invoke the Edge Function with a real TEST 2 user JWT. Therefore the live HTTP request/response path remains **NOT VERIFIED**, notwithstanding the deployed function metadata and source review.
+- Current app `index.html` has no reference to `tenant-context`, no active tenant state, and no tenant identifier in its inventory IndexedDB queue records. `loadAll()` still reads `app_settings` via `.limit(1).maybeSingle()`. Shared `insertRow` / `updateRow` and offline replay continue direct table operations. This independently confirms the application write-path cutover gate remains open.
+
+### Required next implementation sequence
+
+1. Add a non-mutating tenant-context client adapter behind a fail-closed feature flag, with a verified real-JWT Edge Function acceptance test before any operational use.
+2. Resolve and persist only the server-returned active tenant identity in memory; never accept browser-supplied tenant IDs or roles as authorization.
+3. Replace arbitrary `app_settings.limit(1)` selection with a deterministic tenant-aware query only after a trusted context is available, while retaining an explicit single-business Main Admin compatibility path until tested.
+4. Add tenant identity to new offline queue records and require server-side membership/status revalidation on replay; legacy queued records must enter review rather than being guessed into a tenant.
+5. Route writes through a trusted backend boundary and verify referenced branch/farmer/product ownership before adding tenant columns or changing RLS.
+6. Test Main Admin, tenant owner, staff, revoked/suspended membership, cross-tenant IDs, stale offline queue, duplicate retry and no-tenant states with real JWTs.
+7. Only then perform nullable tenant-column migration and deterministic backfill in TEST 2.
+
+**Safety decision:** Do not activate the pending tenant or migrate operational tables yet. The backend resolver exists, but the current browser app and offline queue do not consume tenant context. Do not expose write authority from the resolver; its current read-only contract is correct for this stage.
