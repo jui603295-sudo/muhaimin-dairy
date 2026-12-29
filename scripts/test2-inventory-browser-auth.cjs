@@ -6,9 +6,10 @@ const { chromium } = require("playwright");
 const baseURL = process.env.TEST2_E2E_BASE_URL || "https://muhaimin-dairy-git-fix-feed-agro-vet-busine-f796b6-chatgpt-36f0.vercel.app";
 const email = process.env.TEST2_MAIN_ADMIN_EMAIL;
 const password = process.env.TEST2_MAIN_ADMIN_PASSWORD;
+const vercelOidcToken = process.env.VERCEL_TRUSTED_OIDC_TOKEN;
 
 async function main() {
-  for (const [name, value] of Object.entries({TEST2_E2E_BASE_URL:baseURL,TEST2_MAIN_ADMIN_EMAIL:email,TEST2_MAIN_ADMIN_PASSWORD:password})) {
+  for (const [name, value] of Object.entries({TEST2_E2E_BASE_URL:baseURL,TEST2_MAIN_ADMIN_EMAIL:email,TEST2_MAIN_ADMIN_PASSWORD:password,VERCEL_TRUSTED_OIDC_TOKEN:vercelOidcToken})) {
     if (!value) throw new Error("Required GitHub Actions secret is missing: " + name);
   }
   const parsed = new URL(baseURL);
@@ -17,6 +18,11 @@ async function main() {
 
   const browser = await chromium.launch({headless:true});
   const context = await browser.newContext();
+  // Attach the short-lived OIDC token only to requests for this exact Vercel Preview origin.
+  await context.route(parsed.origin + "/**", async route => {
+    const headers = {...route.request().headers(), "x-vercel-trusted-oidc-idp-token":vercelOidcToken};
+    await route.continue({headers});
+  });
   const page = await context.newPage();
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
