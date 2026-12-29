@@ -97,3 +97,46 @@ Two TEST 2 migrations were applied and committed:
 **GitHub:** static validation run `52475576199` succeeded on head `d4c766bc84ca027de5fda901453bf0e0e0642b89`. This validates the repository's static regression suite; the direct SQL rollback tests above are separate TEST 2 database evidence.
 
 **Still blocked:** Browser/Auth E2E reaches the Vercel Preview protection redirect (`vercel.com/login`) even though TEST2 credentials, Playwright and Chromium are configured. Real browser JWT acceptance remains NOT VERIFIED. Vercel access must be restored through the authorized project/team connection; do not weaken or bypass Deployment Protection.
+
+
+## 2026-12-29 Branch-wise Inventory Architecture — TEST 2
+
+The first branch-aware inventory slice is now applied to TEST 2 and committed to PR #92. It covers Feed, Agro and Veterinary purchases, sales, lots, allocations, branch authorization, Main Admin membership management, and branch-aware UI stock summaries.
+
+### Database and transaction integrity
+
+- Migrations:
+  - `20261229100000_branch_wise_inventory_architecture_v1`: adds NOT NULL `branch_id` to all 12 purchase/sale/lot/allocation tables. It fails closed if any existing inventory rows need an explicit branch backfill.
+  - `20261229110000_branch_inventory_security_indexes_v1`: consolidates branch RLS policies and adds indexes for composite foreign keys.
+  - `20261229120000_branch_membership_admin_rpc_v1`: exposes Main Admin-only list/assign/revoke RPCs backed by the existing audited private membership functions.
+- Composite foreign keys enforce that a lot belongs to the same branch as its purchase, and each sale allocation belongs to the same branch as both its sale and lot.
+- Oversell and FEFO allocation now lock and calculate by `branch_id + product_id`; expired/FEFO lot selection is restricted to the selected branch.
+- Purchase/sale branch transfers are rejected. Use an audited reversal and a new transaction instead of moving historical stock between branches.
+- Purchase product/branch edits after allocated sales remain protected by the lot allocation checks.
+- Branch Manager can create/update purchases and sales only in assigned active branches. Branch Manager, Accountant and Viewer can read their branch's transactions/lots/allocations. Product catalog reads are available to active branch members; product writes remain Main Admin-only. Collection Staff can read product catalog but has no inventory transaction write permission.
+- Main Admin retains full transaction access. Branch membership changes use audited RPCs, not direct private-table access.
+
+### UI integration
+
+- All six Feed/Agro/Veterinary Purchase and Sale forms require a Branch selection.
+- Edit forms restore the saved branch; transaction ledgers show the branch.
+- Stock totals, lot ledgers, lot allocation totals, offline sale stock reservation, and client-side reconciliation group by branch and product. Cross-branch stock is never added together.
+- Branch page includes a Main Admin-only Branch Access panel. Main Admin can assign a registered user by exact email to a branch and choose Branch Manager, Accountant, Collection Staff or Viewer; active membership can be revoked. Assignment/revocation is recorded by the existing membership audit function.
+- Offline Inventory queue payloads and cached stock reservation now include branch identity. Offline replay is still Main Admin-only; branch staff offline replay is NOT IMPLEMENTED/NOT ACCEPTED.
+
+### Direct TEST 2 evidence
+
+- Applied all three migrations to TEST 2 only.
+- `supabase/tests/branch_wise_inventory_test2.sql` executed successfully inside a rollback transaction. For each module, two branches each received 10 units of the same product; Branch A sold 7 and Branch B sold 4. Remaining lot quantities were independently 3 and 6. An additional 4-unit sale in Branch A was rejected; a purchase branch transfer was rejected. All fixtures were rolled back.
+- `supabase/tests/branch_inventory_rls_test2.sql` executed successfully inside a rollback transaction using temporary Auth users and simulated authenticated JWT claims. A Branch Manager could read/write assigned-branch records and was denied sibling-branch purchase/sale writes. A Viewer could read assigned-branch purchases and was denied purchase writes. All fixtures were rolled back.
+- Post-test read-only checks confirmed the original TEST 2 branch count remained 1, membership count remained 0, and all 12 inventory purchase/sale/lot/allocation tables remained empty.
+- Supabase Security Advisor no longer reports the new branch-transfer trigger function as publicly executable. Remaining Security Advisor findings are pre-existing: `private.tenant_invitations` has RLS enabled with no policies, and leaked-password protection is disabled.
+- Performance Advisor no longer reports unindexed foreign keys for the new composite inventory constraints. Existing unused-index notices and multiple-policy notices on unrelated Branch/Farmer/Milk/Referral tables remain outside this inventory change.
+
+### Remaining acceptance gates
+
+1. GitHub static validation must pass on the final branch head, including the expanded inventory UI/RLS tests.
+2. Browser/Auth E2E is still blocked by Vercel Deployment Protection redirecting to `vercel.com/login`; real browser JWT acceptance is NOT VERIFIED. Do not bypass protection.
+3. TEST 2 currently has only one persisted branch and zero branch memberships. The two-branch SQL fixtures were temporary and rolled back. A real branch-user account must be assigned by Main Admin and tested through the actual app/Preview before staff access is accepted.
+4. Real-device responsive/mobile, offline restart/replay, lost-response idempotency and recovery tests remain pending. Branch staff offline replay remains disabled.
+5. PR #92 remains open/unmerged. Production and TEST1 were not modified.
