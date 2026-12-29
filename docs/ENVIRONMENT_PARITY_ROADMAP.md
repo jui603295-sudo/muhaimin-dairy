@@ -67,3 +67,24 @@ For every migration or release, record:
 - Backup and rollback evidence.
 
 Never mark a skipped, blocked, simulated-only or unexecuted test as PASS.
+
+## Latest direct public-schema diff
+
+The live catalog comparison identified these public tables present only in TEST 2:
+`agro_inventory_lots`, `agro_sale_lot_allocations`, `app_users`, `audit_events`, `audit_log`, `customer_profiles`, `feed_inventory_lots`, `feed_sale_lot_allocations`, `referral_codes`, `referral_invitations`, `referral_reward_ledger`, `vet_inventory_lots`, `vet_sale_lot_allocations`.
+
+The live catalog comparison identified these public tables present only in TEST 1:
+`hub_payments`, `issues`, `products`, `targets`. These are not disposable differences; preserve them and determine their intended app dependencies before any parity migration.
+
+Shared-table column drift is material:
+- Feed/Agro/Veterinary product tables: TEST 2 has `expiry_tracking`; TEST 1 has legacy `active`, `notes`, and/or `updated_at` columns.
+- Feed/Agro/Veterinary purchase tables: TEST 2 uses `purchase_price_per_unit` for Agro/Vet, `notes`, and batch/manufacture/expiry fields; TEST 1 uses `purchase_price` and `note`.
+- Feed/Agro/Veterinary sales tables: TEST 2 uses `sale_price_per_unit` for Agro/Vet and `notes`; TEST 1 uses `sale_price` and `note`.
+- Branches: TEST 2 has address hierarchy, GPS capture, registration timestamp and photo fields absent from TEST 1.
+- Farmers: TEST 2 has address hierarchy, GPS, registration and photo fields; TEST 1 retains `notes`.
+- Milk Collections: TEST 2 has collection, quality, lab and client idempotency metadata; TEST 1 retains `entered_by`.
+- TEST 1 Farmer Payments has `payment_time`, which is absent in TEST 2.
+
+RLS policy names and shapes also differ. The current TEST 1 catalog still has broad authenticated-user ALL policies on operational tables, while TEST 2 has Main Admin policies and branch-member SELECT policies. Do not transplant policy SQL blindly: validate role helper functions, schema grants, private schema availability and every table's intended access model first.
+
+This diff is a verified structural inventory, not a migration script. A new compatibility migration must preserve TEST 1-only tables and columns while adding missing TEST 2 capabilities with explicit data-safe defaults and verified function/trigger dependencies.
