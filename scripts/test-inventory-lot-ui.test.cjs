@@ -278,3 +278,30 @@ test("Branch-wise Inventory migration adds branch scope, composite integrity, FE
   assert.match(migration,/branch_manager_update/);
   assert.match(migration,/prevent_inventory_branch_transfer/);
 });
+
+
+test("Main Admin can assign, list and revoke branch members through audited RPCs", () => {
+  assert.match(html,/id="branchMembershipAdminPanel"/);
+  assert.match(html,/id="branchMembershipForm"/);
+  assert.match(html,/name="branch_id"/);
+  assert.match(html,/name="email"/);
+  for(const role of ["branch_manager","accountant","collection_staff","viewer"])assert.ok(html.includes('value="'+role+'"'),role);
+  assert.match(html,/sb\.rpc\("assign_branch_member_by_email"/);
+  assert.match(html,/sb\.rpc\("list_branch_memberships"/);
+  assert.match(html,/sb\.rpc\("revoke_branch_member"/);
+  assert.match(html,/state\.currentRole!=="main_admin"/);
+  const migration=fs.readFileSync("supabase/migrations/20261229120000_branch_membership_admin_rpc_v1.sql","utf8");
+  assert.match(migration,/private\.assign_branch_member/);
+  assert.match(migration,/private\.revoke_branch_member/);
+  assert.match(migration,/current_app_role\(\) is distinct from 'main_admin'/);
+  assert.match(migration,/grant execute .* to authenticated/i);
+});
+
+test("TEST2 branch inventory RLS evidence covers branch manager and viewer roles", () => {
+  const rls=fs.readFileSync("supabase/tests/branch_inventory_rls_test2.sql","utf8");
+  assert.match(rls,/set local role authenticated/);
+  assert.match(rls,/branch_manager/);
+  assert.match(rls,/viewer/);
+  assert.match(rls,/insufficient_privilege/);
+  for(const moduleName of ["feed","agro","vet"])assert.ok(rls.includes("'"+moduleName+"'"));
+});
