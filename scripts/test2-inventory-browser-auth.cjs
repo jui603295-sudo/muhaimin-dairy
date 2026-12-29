@@ -49,22 +49,16 @@ async function main() {
     await page.locator("#loginEmail").fill(email);
     await page.locator("#loginPassword").fill(password);
     await page.locator("#loginBtn").click();
-    try {
-      await page.waitForFunction(() => {
-        const app = document.querySelector("#app");
-        return !!app && !app.classList.contains("hidden");
-      }, null, {timeout:60000});
-    } catch (error) {
-      const diagnostics = await page.evaluate(() => ({
-        title: document.title,
-        url: location.href,
-        readyState: document.readyState,
-        appPresent: !!document.querySelector("#app"),
-        appClass: document.querySelector("#app")?.className || null,
-        bodyText: (document.body?.innerText || "").replace(/\\s+/g," ").slice(0,900)
-      })).catch(() => ({url:page.url(),evaluation:"unavailable"}));
-      console.error("Post-login app diagnostics:", JSON.stringify({finalUrl:page.url(),...diagnostics}));
-      throw error;
+    const loginOutcome = await page.waitForFunction(() => {
+      const app = document.querySelector("#app");
+      if (app && !app.classList.contains("hidden")) return "app_ready";
+      const message = document.querySelector("#loginMsg")?.textContent?.trim();
+      return message ? "login_rejected" : null;
+    }, null, {timeout:60000});
+    const loginOutcomeValue = await loginOutcome.jsonValue();
+    if (loginOutcomeValue !== "app_ready") {
+      const message = await page.locator("#loginMsg").innerText().catch(() => "No login message available");
+      throw new Error("Supabase sign-in was rejected before app access: " + message);
     }
 
     const auth = await page.evaluate(async () => {
