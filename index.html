@@ -1865,7 +1865,8 @@ async function queueInventoryTransaction(table,operation,recordId,payload,formId
  if(!payload.branch_id)throw new Error("অফলাইন Inventory Queue-তে কেন্দ্রের পরিচয় ছাড়া লেনদেন রাখা যাবে না।");
  const queueKey=user.id+"|"+table+"|"+recordId;
  const existing=(await inventoryQueueAction("getAll")).find(x=>x.queue_key===queueKey);
- if(existing&&existing.branch_id&&String(existing.branch_id)!==String(payload.branch_id))throw new Error("একই Queue Record অন্য কেন্দ্রে স্থানান্তর করা যাবে না; conflict review প্রয়োজন।");
+ const existingBranchId=existing?.branch_id||existing?.payload?.branch_id;
+ if(existingBranchId&&String(existingBranchId)!==String(payload.branch_id))throw new Error("একই Queue Record অন্য কেন্দ্রে স্থানান্তর করা যাবে না; conflict review প্রয়োজন।");
  const item={queue_key:queueKey,user_id:user.id,table,branch_id:String(payload.branch_id),operation:existing?.operation==="insert"?"insert":operation,record_id:recordId,payload:{...payload,id:recordId},form_id:formId,queued_at:existing?.queued_at||new Date().toISOString(),attempts:existing?.attempts||0,status:"pending",last_error:String(error?.message||error||"offline")};
  await inventoryQueueAction("put",item);
  const stateKey=INVENTORY_TABLE_STATE[table],rows=state[stateKey]||[],index=rows.findIndex(row=>String(row.id)===String(recordId));
