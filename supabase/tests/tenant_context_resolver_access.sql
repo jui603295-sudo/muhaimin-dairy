@@ -58,13 +58,30 @@ begin
     raise exception 'FAIL: resolver search_path is not pinned';
   end if;
 
-  if (select count(*) from pg_policies where schemaname = 'public') <> 22 then
-    raise exception 'FAIL: public RLS policy count changed';
+  -- Inventory and branch authorization migrations legitimately add public policies.
+  -- Guard the actual cutover boundary instead of a stale global policy-count snapshot.
+  if exists (
+    select 1 from pg_policies
+    where schemaname='public'
+      and tablename in (
+        'app_settings','branches','farmers','milk_collections','farmer_payments',
+        'feed_products','feed_purchases','feed_sales',
+        'vet_companies','vet_products','vet_purchases','vet_sales',
+        'agro_products','agro_purchases','agro_sales','audit_log','audit_events'
+      )
+      and policyname ilike '%tenant%'
+  ) then
+    raise exception 'FAIL: operational tenant RLS policy was added before application cutover';
   end if;
   if exists (
     select 1 from information_schema.columns
     where table_schema='public'
-      and table_name in ('branches','farmers','milk_collections')
+      and table_name in (
+        'app_settings','branches','farmers','milk_collections','farmer_payments',
+        'feed_products','feed_purchases','feed_sales',
+        'vet_companies','vet_products','vet_purchases','vet_sales',
+        'agro_products','agro_purchases','agro_sales','audit_log','audit_events'
+      )
       and column_name='tenant_id'
   ) then
     raise exception 'FAIL: operational tenant cutover was applied prematurely';
