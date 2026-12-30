@@ -272,6 +272,9 @@ jobs:
       - name: Test Feed, Agro, and Veterinary lot/batch UI and RLS regression coverage
         run: node --test scripts/test-inventory-lot-ui.test.cjs
 
+      - name: Test Milk Collection quality acceptance accounting regression
+        run: node --test scripts/test-milk-quality-acceptance.test.cjs
+
       - name: Test TEST 2 branch membership authorization and Conflict Review coverage
         run: node --test scripts/test-branch-membership-authorization.test.cjs
 
