@@ -890,7 +890,7 @@ function stockTable(products,purchases,sales,quantityField,moduleName) {
 function reportHtml(rows) {
   const from=$("reportFrom") ? dateISO($("reportFrom").value) : "";
   const to=$("reportTo") ? dateISO($("reportTo").value) : "";
-  const filtered=rows.filter(x=>x.accepted!==false && (!from || x.collection_date>=from) && (!to || x.collection_date<=to));
+  const filtered=rows.filter(x=>x.accepted===true&&x.quality_status==="Accepted" && (!from || x.collection_date>=from) && (!to || x.collection_date<=to));
   const total=filtered.reduce((sum,x)=>sum+n(x.liters),0);
   const commission=total*n(state.settings ? state.settings.milk_commission : 1);
   const detailTable=table(
@@ -911,11 +911,11 @@ function renderMilkSmartInsights(formValues=null){
  const date=typed.collection_date||today();
  const branchId=typed.branch_id||$("collectionBranch")?.value||"";
  const branch=state.branches.find(b=>String(b.id)===String(branchId));
- const acceptedToday=state.collections.filter(x=>x.collection_date===date&&x.accepted!==false&&(!branchId||String(x.branch_id)===String(branchId)));
+ const acceptedToday=state.collections.filter(x=>x.collection_date===date&&x.accepted===true&&x.quality_status==="Accepted"&&(!branchId||String(x.branch_id)===String(branchId)));
  const liters=acceptedToday.reduce((sum,x)=>sum+n(x.liters),0);
  const goal=n(branch?.target_liters||state.settings?.daily_target_liters||2500);
  const pending=state.collections.filter(x=>x.collection_date===date&&(!branchId||String(x.branch_id)===String(branchId))&&(x.quality_status==="Pending"||x.quality_status==="Retest Required"||x.quality_status==="Quarantined"||(!x.quality_status&&x.accepted===false))).length;
- const lowClr=state.collections.filter(x=>x.collection_date===date&&x.accepted!==false&&x.clr!==null&&x.clr!==undefined&&x.clr!==""&&(!branchId||String(x.branch_id)===String(branchId))&&n(x.clr)<n(state.settings?.default_clr??28)).length;
+ const lowClr=state.collections.filter(x=>x.collection_date===date&&x.accepted===true&&x.quality_status==="Accepted"&&x.clr!==null&&x.clr!==undefined&&x.clr!==""&&(!branchId||String(x.branch_id)===String(branchId))&&n(x.clr)<n(state.settings?.default_clr??28)).length;
  const abnormal=state.collections.filter(x=>x.collection_date===date&&(!branchId||String(x.branch_id)===String(branchId))&&(x.smell_check==="Abnormal"||x.visual_check==="Abnormal"||x.adulteration_test==="Fail"||x.quality_status==="Rejected")).length;
  const expected=state.farmers.find(f=>String(f.id)===String(typed.farmer_id||$("collectionFarmer")?.value||""));
  const typedLiters=n(typed.liters);
@@ -1145,18 +1145,18 @@ function renderLedger() {
     return;
   }
   const entries=[];
-  state.collections.filter(x=>String(x.farmer_id)===String(id) && x.accepted!==false && inRange(x.collection_date)).forEach(x=>entries.push({
+  state.collections.filter(x=>String(x.farmer_id)===String(id) && x.accepted===true&&x.quality_status==="Accepted" && inRange(x.collection_date)).forEach(x=>entries.push({
     date:x.collection_date,time:storedTime(x.collection_time,x.created_at),type:lang()==="en"?"Milk":"দুধ",debit:n(x.liters)*n(x.purchase_rate),credit:0,detail:n(x.liters)+" L × "+money(x.purchase_rate)+"/L"
   }));
   state.payments.filter(x=>String(x.farmer_id)===String(id) && inRange(x.payment_date)).forEach(x=>entries.push({
     date:x.payment_date,time:storedTime(x.payment_time,x.created_at),type:lang()==="en"?"Payment":"পেমেন্ট",debit:0,credit:n(x.amount),detail:x.payment_method||""
   }));
   entries.sort((a,b)=>String(a.date).localeCompare(String(b.date)) || String(a.time).localeCompare(String(b.time)) || (a.debit===0 ? 1 : -1));
-  const totalLiters=state.collections.filter(x=>String(x.farmer_id)===String(id) && x.accepted!==false && inRange(x.collection_date)).reduce((sum,x)=>sum+n(x.liters),0);
+  const totalLiters=state.collections.filter(x=>String(x.farmer_id)===String(id) && x.accepted===true&&x.quality_status==="Accepted" && inRange(x.collection_date)).reduce((sum,x)=>sum+n(x.liters),0);
   const totalMilk=entries.reduce((sum,x)=>sum+x.debit,0);
   const totalPaid=entries.reduce((sum,x)=>sum+x.credit,0);
   const beforeStart=date=>!!from && !!date && date<from;
-  const openingMilk=state.collections.filter(x=>String(x.farmer_id)===String(id) && x.accepted!==false && beforeStart(x.collection_date)).reduce((sum,x)=>sum+n(x.liters)*n(x.purchase_rate),0);
+  const openingMilk=state.collections.filter(x=>String(x.farmer_id)===String(id) && x.accepted===true&&x.quality_status==="Accepted" && beforeStart(x.collection_date)).reduce((sum,x)=>sum+n(x.liters)*n(x.purchase_rate),0);
   const openingPaid=state.payments.filter(x=>String(x.farmer_id)===String(id) && beforeStart(x.payment_date)).reduce((sum,x)=>sum+n(x.amount),0);
   const openingBalance=openingMilk-openingPaid;
   const closingBalance=openingBalance+totalMilk-totalPaid;
