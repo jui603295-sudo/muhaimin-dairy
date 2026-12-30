@@ -736,7 +736,7 @@ function render() {
   $("targetView").textContent=Number(state.settings.daily_target_liters ?? 2500).toLocaleString()+" L";
   $("clrView").textContent=state.settings.default_clr ?? 28;
   $("commissionView").textContent=money(state.settings.milk_commission ?? 1);
-  const collectedToday=state.collections.filter(x=>x.collection_date===today() && x.accepted!==false);
+  const collectedToday=state.collections.filter(x=>x.collection_date===today() && x.accepted===true && x.quality_status==="Accepted");
   const liters=collectedToday.reduce((sum,x)=>sum+n(x.liters),0);
   $("todayLiters").textContent=liters.toLocaleString()+" L";
   $("todayCommission").textContent=money(liters*n(state.settings.milk_commission ?? 1));
